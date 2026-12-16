@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Plataforma financiera EMCOSALUD</title>
-<meta name="claude:search" content="Plataforma financiera privada de una cooperativa de salud colombiana, con módulos en pestañas: estados financieros NIIF para Pymes con notas e indicadores a partir del balance de prueba, impuestos, reportes a la Superintendencia de Salud e información exógena. Se cargan archivos Excel y se descargan informes en Excel, Word y PDF. Colores institucionales azul marino y verde con el logo de la entidad.">
+<meta name="claude:search" content="Plataforma financiera privada de una cooperativa de salud colombiana, con módulos en pestañas: estados financieros NIIF para Pymes con notas e indicadores a partir del balance de prueba, impuestos con borrador de la declaración de ReteICA, reportes a la Superintendencia de Salud e información exógena. Se cargan archivos Excel y se descargan informes en Excel, Word y PDF. Colores institucionales azul marino y verde con el logo de la entidad.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -131,6 +131,18 @@ details.cfg summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44p
 input.fu{width:9.5em;text-align:right;font-variant-numeric:tabular-nums;font-size:14px;padding:4px 6px;border:1px solid var(--ln);border-radius:4px;background:var(--bg)}
 input.fu.man{border-color:var(--grs);background:color-mix(in srgb,var(--grs) 10%,var(--bg))}
 tr.nb td{color:var(--mut)}
+.f350{border:1.5px solid #222;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;max-width:1000px;margin-top:10px;color-scheme:light}
+.f350 .fhd{display:grid;grid-template-columns:110px 1fr 130px;align-items:end;padding:10px 12px 8px;border-bottom:1px solid #777}
+.f350 .fnit{font-size:10px;font-weight:700}.f350 .ftit{text-align:center;display:grid;gap:2px}.f350 .ftit b{font-size:19px;letter-spacing:.01em}.f350 .ftit small{font-size:10px;font-weight:700}.f350 .ftit strong{font-size:13px;line-height:1.2}
+.f350 .fno{display:grid;justify-items:end;gap:4px}.f350 .fno span{font-size:11px;font-weight:700;color:#c0362c}.f350 .fno em{font-style:normal;background:#42543c;color:#fff;font-weight:700;font-size:20px;width:100%;text-align:center;padding:3px 0}
+.f350 .frow{display:grid;grid-template-columns:1fr;border-bottom:1px solid #999}.f350 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}.f350 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}.f350 .g4{grid-template-columns:repeat(4,minmax(0,1fr))}.f350 .g5{grid-template-columns:repeat(5,minmax(0,1fr))}.f350 .g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.f350 .fl{border-right:1px solid #999;padding:2px 5px 3px;min-height:34px;display:grid;align-content:space-between}.f350 .fl:last-child{border-right:0}.f350 .fl span{font-size:9px;line-height:1.15;color:#222}.f350 .fl b{font-size:13px}
+.f350 .fsec{display:grid;grid-template-columns:28px minmax(0,1fr);border-bottom:1px solid #777}.f350 .fside{background:#f2f2f2;border-right:1px solid #999;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;font-size:10px;font-weight:700;padding:4px 0}
+.f350 .ftab{width:100%;border-collapse:collapse;font-size:12px}.f350 .ftab td{border:1px solid #aaa;padding:4px 6px;color:#000;vertical-align:middle}.f350 .ftab td.n{font-weight:700;font-variant-numeric:tabular-nums;width:9.5em}.f350 .ftab td.fn{width:2.4em;text-align:center;font-weight:700}
+.f350 .ftab tr.fh td{background:#d9d9d9;font-weight:700;text-align:center;font-size:11px}.f350 .ftab tr.ft td{background:#ededed;font-weight:700}.f350 .ffoot{margin:0;padding:8px;text-align:center;font-size:11px;font-weight:700}
+@media(max-width:700px){.f350 .g4,.f350 .g5,.f350 .g6{grid-template-columns:repeat(2,minmax(0,1fr))}.f350 .fhd{grid-template-columns:1fr}.f350 .fno{justify-items:stretch}.f350 .ftit b{font-size:16px}}
+.nbar{display:flex;height:12px;min-width:120px;background:color-mix(in srgb,var(--ac) 7%,var(--bg));border-radius:2px;overflow:hidden}.nbar i{display:block;height:100%;background:var(--nv)}.nbar i.o{background:color-mix(in srgb,var(--grs) 60%,var(--bg))}
+table.ri td.w,table.ri th.w{width:22%}
 .pend{background:color-mix(in srgb,var(--warn) 14%,var(--bg));border-left:3px solid var(--warn);padding:10px 12px;font-size:14px;margin:0 0 14px}
 @media(max-width:860px){.top,.vis{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.row2{grid-template-columns:minmax(0,1fr)}tr.a td:nth-child(2){padding-left:10px}}
@@ -208,7 +220,7 @@ tr.nb td{color:var(--mut)}
 <div class="mod" id="m-supersalud" hidden><div class="hero band"><div class="wrap"><p class="kick">Módulo 3</p><h1>Reportes Supersalud</h1><p class="sub">Empresa Cooperativa de Servicios de Salud Emcosalud · NIT 800.006.150-6 · Vigilado Supersalud · Grupo C1 · Paso 4 del plan</p></div></div><main class="band"><div class="wrap"><p class="lead">Cada formato se va a llenar desde el balance y los informes de SIIMED, con validaciones antes de descargar el archivo listo para cargar. Para armarlos necesito la plantilla vigente de cada uno.</p><div class="cards"><div class="card"><span class="per">Formato Supersalud</span><h3>FT001</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card g"><span class="per">Formato Supersalud</span><h3>FT003</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Formato Supersalud</span><h3>FT004</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card g"><span class="per">Formato Supersalud</span><h3>FT006</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Formato Supersalud</span><h3>FT008</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card g"><span class="per">Formato Supersalud</span><h3>FT010</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Formato Supersalud</span><h3>FT018</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card g"><span class="per">Formato Supersalud</span><h3>FT025</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Formato Supersalud</span><h3>GT010</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div></div></div></main></div>
 <div class="mod" id="m-exogena" hidden><div class="hero band"><div class="wrap"><p class="kick">Módulo 4</p><h1>Información exógena</h1><p class="sub">Empresa Cooperativa de Servicios de Salud Emcosalud · NIT 800.006.150-6 · Vigilado Supersalud · DIAN, distrital y municipal · Paso 4 del plan</p></div></div><main class="band"><div class="wrap"><p class="lead">A partir del balance por terceros del año, la página va a armar los formatos de reporte con validación de NIT y cuantías, y los descargará en el formato que pide cada entidad.</p><div class="sect"><h2>DIAN, anual</h2><div class="cards"><div class="card"><span class="per">Pagos y abonos</span><h3>1001</h3><p>Pagos o abonos en cuenta y retenciones practicadas.</p><ul><li>Balance por terceros de gastos y costos</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Retenciones que le practicaron</span><h3>1003</h3><p>Retenciones en la fuente que le practicaron a la entidad.</p><ul><li>Auxiliar de anticipos de impuestos por tercero</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">IVA</span><h3>1005 y 1006</h3><p>IVA descontable y generado por tercero.</p><ul><li>Auxiliares de IVA por tercero</li></ul><span class="st">En construcción</span></div><div class="card g"><span class="per">Ingresos recibidos</span><h3>1007</h3><p>Ingresos por tercero.</p><ul><li>Balance por terceros de ingresos</li></ul><span class="st">En construcción</span></div><div class="card g"><span class="per">Saldos</span><h3>1008 y 1009</h3><p>Cuentas por cobrar y por pagar al 31 de diciembre.</p><ul><li>Balance por terceros a diciembre</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Según obligación</span><h3>Otros formatos</h3><p>Los demás formatos que te correspondan según la resolución vigente.</p><ul><li>Lista de formatos que presentan</li></ul><span class="st">En construcción</span></div></div></div><div class="sect"><h2>Distrital y municipal</h2><div class="cards"><div class="card g"><span class="per">Anual por municipio</span><h3>Exógena municipal</h3><p>Información que pide cada municipio donde opera la entidad.</p><ul><li>Formato y resolución de cada municipio</li><li>Balance por terceros del año</li></ul><span class="st">En construcción</span></div></div></div></div></main></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -696,27 +708,54 @@ const hdr=(t,p)=>[ENT,NIT,t,p,'(Cifras expresadas en pesos colombianos)','Vigila
 const sigLines=()=>[[S.sig.g,'Gerente'],[S.sig.c,S.sig.ct],[S.sig.r,S.sig.rt+' · '+S.sig.rd]];
 const raw=(rep,i,x)=>{if(x==null||x==='')return '';if(typeof x==='object')return 'p' in x?+(x.p*100).toFixed(2):+x.x.toFixed(2);if(typeof x==='number')return /%/.test(rep.cols[i])?+(x*100).toFixed(2):Math.round(x);return x};
 const SHEET={esf:'Comparativo SIF FRA',eri:'Comparativo RI',ecp:'Cambios en el patrimonio',efe:'Flujo de efectivo',ind:'Indicadores'};
+// ---------- estilo institucional para Excel ----------
+const XC={nv:'05317E',gr:'5AAE22',ink:'0E1C38',lb:'E8EEF8',lg:'E6F2DC',ln:'C9D3E3',red:'C0362C',rl:'FBE3E1',am:'A35A00',al:'FDF0DC'};
+function xs(ws,o={}){
+ if(!ws['!ref'])return ws;const R=XLSX.utils.decode_range(ws['!ref']),nc=o.nc||R.e.c+1,bd={style:'thin',color:{rgb:XC.ln}},B={top:bd,bottom:bd,left:bd,right:bd};
+ const at=(r,c)=>{const a=XLSX.utils.encode_cell({r,c});if(!ws[a])ws[a]={t:'s',v:''};return ws[a]};
+ const ti=o.title||0,hd=new Set(o.head||[]),K=o.kinds||{},tab=o.tab||[ti,R.e.r];
+ for(let r=R.s.r;r<=R.e.r;r++)for(let c=0;c<nc;c++){const a=XLSX.utils.encode_cell({r,c}),cell=ws[a];
+  const inTab=r>=tab[0]&&r<=tab[1]&&(o.noblank?cell&&cell.v!=='':true);
+  if(r<ti){if(!cell)continue;cell.s={font:{name:'Arial',sz:r===0?13:r===2?12:9,bold:r<3,color:{rgb:r===2||r===0?XC.nv:XC.ink}},alignment:{horizontal:o.left?'left':'center'}};continue}
+  if(hd.has(r)){const x=at(r,c);x.s={font:{name:'Arial',sz:9,bold:true,color:{rgb:'FFFFFF'}},fill:{fgColor:{rgb:XC.nv}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:{...B,bottom:{style:'medium',color:{rgb:XC.gr}}}};continue}
+  if(!cell&&!K[r])continue;const x=cell||at(r,c),k=K[r],num=typeof x.v==='number';
+  const st={font:{name:'Arial',sz:9,color:{rgb:XC.ink}},alignment:{vertical:'top',horizontal:num?'right':'left',wrapText:!num&&String(x.v).length>60},border:inTab&&r>=ti?B:{}};
+  if(num&&!x.z)x.z=Number.isInteger(x.v)?'#,##0;[Red]-#,##0':'#,##0.00;[Red]-#,##0.00';
+  if(k==='h'){st.font={...st.font,bold:true,sz:10,color:{rgb:XC.nv}};st.fill={fgColor:{rgb:XC.lb}}}
+  else if(k==='t'){st.font={...st.font,bold:true,color:{rgb:XC.nv}};st.fill={fgColor:{rgb:XC.lg}};st.border={...B,top:{style:'thin',color:{rgb:XC.gr}},bottom:{style:'medium',color:{rgb:XC.gr}}}}
+  else if(k==='g')st.font={...st.font,bold:true};
+  else if(k==='n')st.font={...st.font,italic:true,color:{rgb:'55627A'}};
+  const v=String(x.v);
+  if(/^(Cumple|Correcto|Sí)$/.test(v)){st.fill={fgColor:{rgb:XC.lg}};st.font={...st.font,bold:true,color:{rgb:'2F6E0E'}};st.alignment.horizontal='center'}
+  if(/^(No cumple|Error)$/.test(v)){st.fill={fgColor:{rgb:XC.rl}};st.font={...st.font,bold:true,color:{rgb:XC.red}};st.alignment.horizontal='center'}
+  if(/^Revisar$/.test(v)){st.fill={fgColor:{rgb:XC.al}};st.font={...st.font,bold:true,color:{rgb:XC.am}};st.alignment.horizontal='center'}
+  x.s=st}
+ if(ti){ws['!merges']=(ws['!merges']||[]).concat([...Array(ti).keys()].filter(r=>ws[XLSX.utils.encode_cell({r,c:0})]).map(r=>({s:{r,c:0},e:{r,c:nc-1}})))}
+ if(o.filter!=null)ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:o.filter,c:0},e:{r:o.fend??R.e.r,c:nc-1}})};
+ ws['!rows']=ws['!rows']||[];for(const r of hd)ws['!rows'][r]={hpt:30};if(ti)ws['!rows'][0]={hpt:20};
+ return ws}
 function xlsx(){
  const wb=XLSX.utils.book_new();
  for(const rep of REPS){
   const aoa=[...hdr(rep.title,rep.per).map(x=>[x]),[],rep.cols.map(String),...rep.rows.map(r=>r.cells.map((x,i)=>raw(rep,i,x))),[],[rep.id==='ind'?'':'LAS NOTAS A LOS ESTADOS FINANCIEROS SON PARTE INTEGRAL DE LA INFORMACION'],[],...sigLines().map(s=>[s[0],s[1]])];
   const ws=XLSX.utils.aoa_to_sheet(aoa);
   ws['!cols']=rep.cols.map((c,i)=>({wch:(rep.id==='esf'||rep.id==='eri')?[8,62,7,18,18,18,12][i]:rep.id==='ind'?[30,48,22,16,16,12,70][i]:i===0?52:20}));
-  for(const k in ws){if(k[0]==='!')continue;const c=ws[k];if(typeof c.v==='number')c.z=Number.isInteger(c.v)?'#,##0':'#,##0.00'}
+  for(const k in ws){if(k[0]==='!')continue;const c=ws[k];if(typeof c.v==='number')c.z=Number.isInteger(c.v)?'#,##0;[Red]-#,##0':'#,##0.00;[Red]-#,##0.00'}
+  const ti=hdr(rep.title,rep.per).length,K={};rep.rows.forEach((r,i)=>{K[ti+2+i]=r.kind==='a'?'':r.kind});xs(ws,{title:ti,head:[ti+1],kinds:K,tab:[ti+1,ti+1+rep.rows.length],nc:rep.cols.length});
   XLSX.utils.book_append_sheet(wb,ws,SHEET[rep.id]);
  }
- const bal=XLSX.utils.aoa_to_sheet([['CUENTA','DESCRIPCION','SALDO ANTERIOR','DEBITO','CREDITO','NUEVO SALDO'],...S.cur.rows]);XLSX.utils.book_append_sheet(wb,bal,'Insumo balance '+yr('d1'));
+ const bal=xs(XLSX.utils.aoa_to_sheet([['CUENTA','DESCRIPCION','SALDO ANTERIOR','DEBITO','CREDITO','NUEVO SALDO'],...S.cur.rows]),{head:[0],filter:0});bal['!cols']=[{wch:12},{wch:60},{wch:18},{wch:18},{wch:18},{wch:18}];XLSX.utils.book_append_sheet(wb,bal,'Insumo balance '+yr('d1'));
  return new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'}));
 }
 const COVER=()=>[`Contiene las principales políticas aprobadas por el consejo directivo, la regulación sobre las NIIF y el estado comparativo de las principales cuentas de los Estados Financieros ${mesTxt('d1')} de ${yr('d1')}-${yr('d2')}.`];
 function docxXml(){
  const x=s=>esc(s);
- const p=(t,o={})=>`<w:p><w:pPr>${o.c?'<w:jc w:val="center"/>':'<w:jc w:val="both"/>'}<w:spacing w:after="${o.a??80}"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/>${o.b?'<w:b/>':''}<w:sz w:val="${o.s||20}"/></w:rPr><w:t xml:space="preserve">${x(t)}</w:t></w:r></w:p>`;
+ const p=(t,o={})=>`<w:p><w:pPr>${o.c?'<w:jc w:val="center"/>':'<w:jc w:val="both"/>'}<w:spacing w:after="${o.a??80}"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/>${o.b?'<w:b/>':''}${o.b&&(o.s||20)>=20?'<w:color w:val="05317E"/>':''}<w:sz w:val="${o.s||20}"/></w:rPr><w:t xml:space="preserve">${x(t)}</w:t></w:r></w:p>`;
  const brk='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
  const tbl=(rep)=>{const cols=rep.cols;const nn=cols.map((_,i)=>rep.rows.some(r=>typeof r.cells[i]==='number'||(r.cells[i]&&typeof r.cells[i]==='object')));
-  const tc=(t,i,b,sh)=>`<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/>${sh?'<w:shd w:val="clear" w:color="auto" w:fill="EFEFEF"/>':''}</w:tcPr><w:p><w:pPr><w:spacing w:after="0"/>${nn[i]?'<w:jc w:val="right"/>':''}</w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/>${b?'<w:b/>':''}<w:sz w:val="16"/></w:rPr><w:t xml:space="preserve">${x(t)}</w:t></w:r></w:p></w:tc>`;
-  return `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders><w:top w:val="single" w:sz="8" w:color="000000"/><w:bottom w:val="single" w:sz="8" w:color="000000"/><w:insideH w:val="single" w:sz="2" w:color="BBBBBB"/></w:tblBorders></w:tblPr><w:tblGrid>${cols.map(()=>'<w:gridCol/>').join('')}</w:tblGrid>`+
-  `<w:tr>${cols.map((c,i)=>tc(String(c),i,1,1)).join('')}</w:tr>`+rep.rows.map(r=>`<w:tr>${r.cells.map((c,i)=>tc(txt(rep,i,c,1),i,r.kind!=='a',r.kind==='t'||r.kind==='h')).join('')}</w:tr>`).join('')+'</w:tbl>'};
+  const tc=(t,i,b,sh)=>`<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/>${sh?`<w:shd w:val="clear" w:color="auto" w:fill="${sh===1?'05317E':'E8EEF8'}"/>`:''}</w:tcPr><w:p><w:pPr><w:spacing w:after="0"/>${nn[i]?'<w:jc w:val="right"/>':''}</w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/>${b?'<w:b/>':''}${sh===1?'<w:color w:val="FFFFFF"/>':sh===2?'<w:color w:val="05317E"/>':''}<w:sz w:val="16"/></w:rPr><w:t xml:space="preserve">${x(t)}</w:t></w:r></w:p></w:tc>`;
+  return `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders><w:top w:val="single" w:sz="8" w:color="05317E"/><w:bottom w:val="single" w:sz="12" w:color="5AAE22"/><w:insideH w:val="single" w:sz="2" w:color="C9D3E3"/></w:tblBorders></w:tblPr><w:tblGrid>${cols.map(()=>'<w:gridCol/>').join('')}</w:tblGrid>`+
+  `<w:tr>${cols.map((c,i)=>tc(String(c),i,1,1)).join('')}</w:tr>`+rep.rows.map(r=>`<w:tr>${r.cells.map((c,i)=>tc(txt(rep,i,c,1),i,r.kind!=='a',r.kind==='t'||r.kind==='h'?2:0)).join('')}</w:tr>`).join('')+'</w:tbl>'};
  const sg=()=>p('',{a:600})+sigLines().map(s=>p(s[0],{c:1,b:1,a:0})+p(s[1],{c:1,a:300})).join('');
  let body=p('',{a:2400})+p('NOTAS A LOS ESTADOS FINANCIEROS',{c:1,b:1,s:44,a:120})+p('EMCOSALUD',{c:1,b:1,s:36,a:600})+COVER().map(t=>p(t,{c:1,s:24})).join('')+p(`${ENT} · ${NIT}`,{c:1,s:18,a:0})+brk;
  body+=p('NOTAS A LOS ESTADOS FINANCIEROS SEPARADOS',{c:1,b:1,s:24,a:60})+p(`Al ${fecha('d1')} y ${yr('d2')} · Cifras expresadas en pesos colombianos`,{c:1,s:18,a:240});
@@ -796,9 +835,9 @@ function paramRows(){
 function noteRows(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith('emco.n2.'))continue;const o=JSON.parse(localStorage.getItem(k)||'{}')||{};for(const f in o)if(o[f]!=null&&o[f]!=='')out.push([k.slice(8),f,String(o[f])])}}catch(e){}return out.sort((a,b)=>a[0].localeCompare(b[0],'es',{numeric:true}))}
 function paramXlsx(){
  const wb=XLSX.utils.book_new();
- const a=XLSX.utils.aoa_to_sheet([['Clave','Parámetro','Valor'],...paramRows()]);a['!cols']=[{wch:24},{wch:52},{wch:40}];
+ const a=xs(XLSX.utils.aoa_to_sheet([['Clave','Parámetro','Valor'],...paramRows()]),{head:[0]});a['!cols']=[{wch:24},{wch:52},{wch:40}];
  XLSX.utils.book_append_sheet(wb,a,'Parametros');
- const b=XLSX.utils.aoa_to_sheet([['Nota','Campo','Texto'],...noteRows()]);b['!cols']=[{wch:10},{wch:10},{wch:100}];
+ const b=xs(XLSX.utils.aoa_to_sheet([['Nota','Campo','Texto'],...noteRows()]),{head:[0]});b['!cols']=[{wch:10},{wch:10},{wch:100}];
  XLSX.utils.book_append_sheet(wb,b,'Textos de notas');
  const c=XLSX.utils.aoa_to_sheet([['Cómo usar este archivo'],['Edita solo la columna Valor de la hoja Parametros y luego impórtalo en Ajustes > Importar parámetros desde Excel.'],['Las claves de la columna Clave no se deben cambiar. Montos en pesos sin puntos de miles; IPC en porcentaje (5,1 = 5,1%).'],['La hoja Textos de notas guarda los textos de notas que editaste en la página; si la dejas vacía, se usan los textos del modelo.']]);c['!cols']=[{wch:120}];
  XLSX.utils.book_append_sheet(wb,c,'Instrucciones');
@@ -817,7 +856,7 @@ function importParams(buf){
   else if(k==='ipc'){const x=num(val);if(isFinite(x))S.ipc=x/100;else ok=false}
   else if(k==='unidades'){const x=num(val);if([1,1e3,1e6].includes(x))S.unit=x;else ok=false}
   else if(k.startsWith('firma_')&&SIGN[k.slice(6)]){S.sig[k.slice(6)]=String(val??'')}
-  else if(k.startsWith('ri_')&&k.slice(3) in RI.cfg){const q=k.slice(3);RI.cfg[q]=['tc','ts','te','san','dpp','int'].includes(q)?num(val):String(val??'').trim();LS.set('ri.cfg',RI.cfg)}
+  else if(k.startsWith('ri_')&&k.slice(3) in RI.cfg){const q=k.slice(3);RI.cfg[q]=['tc','ts','te','dev','san','int'].includes(q)?num(val):String(val??'').trim();LS.set('ri.cfg',RI.cfg)}
   else ok=false;
   if(ok)n++;else bad.push(k);
  }
@@ -830,7 +869,7 @@ $('pexp').addEventListener('click',async()=>{try{await saveFile(`Parametros_EEFF
 $('pimp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const r=importParams(new Uint8Array(await f.arrayBuffer()));cfgUI();all();riCfgUI();riView();$('pmsg').textContent=`Importados ${r.n} parámetros${r.nt?` y ${r.nt} textos de notas`:''} de ${f.name}.${r.bad.length?' Revisa: '+r.bad.join(', '):''}`}catch(x){$('pmsg').textContent='No se pudo importar: '+(x.message||x)}e.target.value=''});
 // ---------- Módulo Impuestos: ReteICA Neiva ----------
 const RI={bal:LS.get('ri.bal',null),ret:LS.get('ri.ret',null),aux:LS.get('ri.aux',null),
- cfg:Object.assign({pal:'NEIVA, HUILA, IBAGUE',tc:4,ts:3.5,te:3.5,nit:'891180009',srv:'220116060506',com:'220116060507',fmax:'',op:'Inicial',corr:'',san:0,dpp:0,int:0,dcc:'',rcc:'',rtp:'92359T'},LS.get('ri.cfg',{}))};
+ cfg:Object.assign({pal:'NEIVA, HUILA, IBAGUE',tc:4,ts:3.5,te:3.5,nit:'891180009',srv:'220116060506',com:'220116060507',fmax:'',op:'Inicial',corr:'',dev:0,san:0,int:0,dcc:'',rcc:'',rtp:'92359T'},LS.get('ri.cfg',{}))};
 const RIMES=MES.map(m=>m[0].toUpperCase()+m.slice(1));
 const RIC=[
  {k:'VENTAS',t:'com',sp:'cc',d:'Ventas de Emcofarmas (410107) netas de devoluciones (410190)'},
@@ -922,9 +961,9 @@ function riCalc(){
  R.rc={b:R.ret.filter(x=>x.tipo==='Compras').reduce((a,x)=>a+x.b,0),v:R.ret.filter(x=>x.tipo==='Compras').reduce((a,x)=>a+x.v,0)};
  // formulario
  const r3=x=>Math.round(x/1000)*1000,F={};
- F[8]=[0,0];F[9]=[r3(R.rc.b),r3(R.rc.v)];F[10]=[r3(R.rs.b),r3(R.rs.v)];F[11]=[F[8][0]+F[9][0]+F[10][0],F[8][1]+F[9][1]+F[10][1]];
+ F[7]=[0,0];F[8]=[r3(R.rc.b),r3(R.rc.v)];F[9]=[r3(R.rs.b),r3(R.rs.v)];F[10]=[F[7][0]+F[8][0]+F[9][0],F[7][1]+F[8][1]+F[9][1]];F[11]=r3(+cf.dev||0);
  F[12]=[0,0];F[13]=[r3(R.ven.N),r3(R.ven.ar)];F[14]=[r3(R.esc.N+R.otN),r3(R.esc.ar+R.otA)];F[15]=[F[12][0]+F[13][0]+F[14][0],F[12][1]+F[13][1]+F[14][1]];
- F[16]=F[11][1];F[17]=F[15][1];F[18]=r3(+cf.san||0);F[19]=F[16]+F[17]+F[18];F[20]=0;F[21]=r3(+cf.dpp||0);F[22]=r3(+cf.int||0);F[23]=F[19]+F[20]-F[21]+F[22];R.F=F;
+ F[16]=F[10][1]-F[11];F[17]=F[15][1];F[18]=r3(+cf.san||0);F[19]=F[16]+F[17]+F[18];F[20]=F[19];F[21]=r3(+cf.int||0);F[22]=F[20]+F[21];R.F=F;
  // validaciones
  const per=RI.bal.per;if(per&&per.m1!==per.m2)R.chk.push(['e',`El balance cargado es acumulado (${per.txt}). Carga el balance solo del mes: los ingresos saldrían de ${per.m2-per.m1+1} meses.`]);
  if(RI.ret&&RI.ret.per&&per&&(RI.ret.per.m2!==per.m2||RI.ret.per.y!==per.y))R.chk.push(['e','El informe de bases de retención es de otro periodo que el balance.']);
@@ -938,60 +977,145 @@ function riCalc(){
  const dsc=R.conc.find(x=>x.k==='DESCUENTOS COMERCIALES');if(dsc&&dsc.T&&dsc.man==null)R.chk.push(['w','Descuentos comerciales no tienen centro de costo: digita la parte de fuera de Neiva si aplica.']);
  const no=R.conc.filter(x=>x.t==='no'&&Math.abs(x.T)>=1);if(no.length)R.chk.push(['','No entran a la base, por política de la entidad: '+no.filter(x=>x.k!=='OTROS INGRESOS').map(x=>`${x.k.toLowerCase()} $${nf.format(x.T)}`).join(', ')+'.']);const ot=no.find(x=>x.k==='OTROS INGRESOS');if(ot)R.chk.push(['w',`Hay ingresos sin concepto asignado por $${nf.format(ot.T)} (cuentas ${ot.acc.join(', ')}): revisa si deben ir a la base.`]);
  return R}
-function riKpis(R){const k=[['Total a pagar',R.F[23]],['Autorretenciones',R.F[17]],['Retenciones practicadas',R.F[16]],['Base gravable Neiva',R.F[13][0]+R.F[14][0]]];
+function riKpis(R){const k=[['Total a pagar',R.F[22]],['Autorretenciones',R.F[17]],['Retenciones practicadas',R.F[16]],['Base gravable Neiva',R.F[13][0]+R.F[14][0]]];
  $('ri-kpis').innerHTML=k.map(([t,x])=>`<div class="kpi"><b>${t}</b><span class="big">$${nf.format(x)}</span></div>`).join('')}
 function riView(){
  const R=riCalc(),cf=RI.cfg,mes=RIMES[(+$('ri-m').value||1)-1];
- if(!R.ok){$('ri-kpis').innerHTML='';$('ri-view').innerHTML='<div class="doc"><h2>Empieza cargando los archivos del mes</h2><p>1. Balance de prueba por subcategoría solo del mes a declarar (por ejemplo, del 1 al 30 de noviembre).</p><p>2. Informe "Bases de retención detallado-cuenta" del mismo mes.</p><p>3. Auxiliar de ingresos por centro de costo del mes, para separar los ingresos de Neiva de los de otros municipios. Sin él, puedes digitar los valores de fuera de Neiva.</p><p class="cap">Los archivos se procesan solo en tu navegador.</p></div>';return}
- riKpis(R);$('ri-ttl').textContent=`ReteICA Neiva · ${mes} de ${$('ri-y').value}: total a pagar $${nf.format(R.F[23])}`;
- const n=x=>nf.format(Math.round(x)),inc=R.conc;
- const t1=`<div class="sect"><h2>Ingresos del mes y base en Neiva</h2><p class="cap">Fuera de Neiva sale del auxiliar: van a Neiva los centros de costo cuyo nombre dice ${esc(cf.pal)}; puedes escribir otro valor y queda guardado para este periodo.</p><div class="scroll"><table><thead><tr><th>Concepto</th><th class="n">Total del mes</th><th class="n">Fuera de Neiva</th><th class="n">Neiva</th><th class="n">Tarifa ‰</th><th class="n">Autorretención</th></tr></thead><tbody>${inc.map(x=>`<tr class="${x.t==='no'?'nb':''}"><td>${esc(x.k)}<br><small class="cap">${esc(x.d)}</small></td><td class="n">${n(x.T)}</td><td class="n">${x.t==='no'?'':`<input class="fu${x.man!=null?' man':''}" data-k="${esc(x.k)}" inputmode="decimal" value="${n(x.F)}" aria-label="Fuera de Neiva ${esc(x.k)}">`}</td><td class="n">${x.t==='no'?'No se incluye':n(x.N)}</td><td class="n">${x.t==='no'?'':String(x.tar).replace('.',',')}</td><td class="n">${x.t==='no'?'':n(x.ar)}</td></tr>`).join('')}
- <tr class="t"><td>Total incluido en la base</td><td class="n">${n(inc.filter(x=>x.t!=='no').reduce((a,x)=>a+x.T,0))}</td><td class="n">${n(inc.filter(x=>x.t!=='no').reduce((a,x)=>a+x.F,0))}</td><td class="n">${n(inc.filter(x=>x.t!=='no').reduce((a,x)=>a+x.N,0))}</td><td></td><td class="n">${n(inc.reduce((a,x)=>a+x.ar,0))}</td></tr></tbody></table></div></div>`;
- const t2=`<div class="sect"><h2>Retenciones practicadas</h2><div class="scroll"><table><thead><tr><th>Cuenta</th><th>Tarifa</th><th>Tipo</th><th class="n">Movimientos</th><th class="n">Base</th><th class="n">Retención</th></tr></thead><tbody>${R.ret.map(x=>`<tr><td>${x.c}</td><td>${esc(x.d)}</td><td>${x.tipo}</td><td class="n">${x.n}</td><td class="n">${n(x.b)}</td><td class="n">${n(x.v)}</td></tr>`).join('')||'<tr><td colspan="6" class="cap">Sin informe de bases de retención.</td></tr>'}<tr class="t"><td colspan="4">Total</td><td class="n">${n(R.rs.b+R.rc.b)}</td><td class="n">${n(R.rs.v+R.rc.v)}</td></tr></tbody></table></div></div>`;
- const fr=riForm(R);
- const t3=`<div class="sect"><h2>Formulario 350 · borrador</h2><p class="cap">Valores aproximados a miles como en la declaración. Año ${esc($('ri-y').value)}, periodo ${esc($('ri-m').value)}${cf.fmax?`, fecha máxima ${esc(cf.fmax)}`:''}.</p><div class="scroll"><table><thead><tr><th>Renglón</th><th>Concepto</th><th class="n">Base</th><th class="n">Valor</th></tr></thead><tbody>${fr.map(r=>`<tr class="${r[4]||''}"><td>${r[0]}</td><td>${esc(r[1])}</td><td class="n">${r[2]==null?'':n(r[2])}</td><td class="n">${r[3]==null?'':n(r[3])}</td></tr>`).join('')}</tbody></table></div></div>`;
+ if(!R.ok){$('ri-kpis').innerHTML='';$('ri-view').innerHTML='<div class="doc"><h2>Empieza cargando los archivos del mes</h2><p>1. Balance de prueba por subcategoría solo del mes a declarar (por ejemplo, del 1 al 30 de noviembre).</p><p>2. Informe "Bases de retención detallado-cuenta" del mismo mes.</p><p>3. Auxiliar de ingresos por centro de costo, para separar los ingresos de Neiva de los de otros municipios. Sin él, puedes digitar los valores de fuera de Neiva.</p><p class="cap">Los archivos se procesan solo en tu navegador.</p></div>';return}
+ riKpis(R);$('ri-ttl').textContent=`ReteICA Neiva · ${mes} de ${$('ri-y').value}: total a pagar $${nf.format(R.F[22])}`;
+ const n=x=>nf.format(Math.round(x)),inc=R.conc.filter(x=>x.t!=='no'),out=R.conc.filter(x=>x.t==='no');
+ const mx=Math.max(1,...inc.map(x=>x.T));
+ const bar=x=>{const t=Math.abs(x.N)+Math.abs(x.F)||1,pn=Math.max(0,x.N)/t*100;return `<div class="nbar" title="Neiva ${n(x.N)} · fuera ${n(x.F)}"><i style="width:${pn.toFixed(2)}%"></i><i class="o" style="width:${(Math.max(0,x.F)/t*100).toFixed(2)}%"></i></div><small class="cap">${x.T?pn.toFixed(1).replace('.',','):'0'}% Neiva</small>`};
+ const t1=`<div class="sect"><h2>De dónde sale la base: ingresos del mes</h2><p class="cap">Van a Neiva los centros de costo cuyo nombre dice ${esc(cf.pal)}. Puedes corregir la columna "Fuera de Neiva"; el valor digitado queda en verde y se guarda para este mes.</p>
+ <div class="leg"><span style="--c:var(--nv)">Neiva</span><span style="--c:color-mix(in srgb,var(--grs) 60%,var(--bg))">Fuera de Neiva</span></div>
+ <div class="scroll"><table class="ri"><thead><tr><th>Concepto</th><th class="n">Total del mes</th><th class="n">Fuera de Neiva</th><th class="n">Neiva</th><th class="w">Reparto</th><th class="n">‰</th><th class="n">Autorretención</th></tr></thead><tbody>${inc.map(x=>`<tr><td><b>${esc(x.k[0]+x.k.slice(1).toLowerCase())}</b><br><small class="cap">${esc(x.d)}</small></td><td class="n">${n(x.T)}</td><td class="n"><input class="fu${x.man!=null?' man':''}" data-k="${esc(x.k)}" inputmode="decimal" value="${n(x.F)}" aria-label="Fuera de Neiva ${esc(x.k)}"></td><td class="n">${n(x.N)}</td><td class="w">${bar(x)}</td><td class="n">${String(x.tar).replace('.',',')}</td><td class="n"><b>${n(x.ar)}</b></td></tr>`).join('')}
+ <tr class="t"><td>Total en la base</td><td class="n">${n(inc.reduce((a,x)=>a+x.T,0))}</td><td class="n">${n(inc.reduce((a,x)=>a+x.F,0))}</td><td class="n">${n(inc.reduce((a,x)=>a+x.N,0))}</td><td></td><td></td><td class="n">${n(inc.reduce((a,x)=>a+x.ar,0))}</td></tr></tbody></table></div>
+ ${out.length?`<p class="cap">No entran a la base: ${out.map(x=>`${esc(x.k.toLowerCase())} $${n(x.T)}`).join(' · ')}.</p>`:''}</div>`;
+ const rmx=Math.max(1,...R.ret.map(x=>x.v));
+ const t2=`<div class="sect"><h2>Retenciones que practicamos</h2><div class="scroll"><table class="ri"><thead><tr><th>Cuenta</th><th>Tarifa</th><th>Tipo</th><th class="n">Mov.</th><th class="n">Base</th><th class="n">Retención</th><th class="w"></th></tr></thead><tbody>${R.ret.map(x=>`<tr><td>${x.c}</td><td>${esc(x.d)}</td><td>${x.tipo}</td><td class="n">${x.n}</td><td class="n">${n(x.b)}</td><td class="n"><b>${n(x.v)}</b></td><td class="w"><div class="nbar"><i style="width:${(x.v/rmx*100).toFixed(2)}%"></i></div></td></tr>`).join('')||'<tr><td colspan="7" class="cap">Sin informe de bases de retención.</td></tr>'}<tr class="t"><td colspan="4">Total</td><td class="n">${n(R.rs.b+R.rc.b)}</td><td class="n">${n(R.rs.v+R.rc.v)}</td><td></td></tr></tbody></table></div></div>`;
  const t4=`<div class="sect"><h2>Validaciones</h2><ul class="checks">${R.chk.map(c=>`<li class="${c[0]}">${esc(c[1])}</li>`).join('')}</ul></div>`;
- $('ri-view').innerHTML=t3+t1+t2+t4;
+ $('ri-view').innerHTML=`<div class="sect"><h2>Formulario 350 · borrador</h2><p class="cap">Mismo orden y renglones del formulario de la Alcaldía de Neiva, con valores aproximados a miles. Es un borrador para revisar: la declaración se presenta y firma en el portal de la Alcaldía.</p>${riFormHtml(R)}</div>`+t1+t2+t4;
 }
 function riForm(R){const F=R.F;return [
- ['','B. Retenciones',null,null,'h'],[8,'Retención por actividades industriales',...F[8]],[9,'Retención por actividades comerciales',...F[9]],[10,'Retención por actividades de servicios',...F[10]],[11,'Totales retenciones',...F[11],'t'],
- ['','Autorretenciones',null,null,'h'],[12,'Autorretención por actividades industriales',...F[12]],[13,'Autorretención por actividades comerciales',...F[13]],[14,'Autorretención por actividades de servicios',...F[14]],[15,'Totales autorretenciones',...F[15],'t'],
- [16,'Total retenciones practicadas en el periodo',null,F[16]],[17,'Total autorretenciones practicadas en el periodo',null,F[17]],[18,'Más sanciones',null,F[18]],[19,'Total saldo a cargo (16 + 17 + 18)',null,F[19],'t'],
- ['','C. Pagos',null,null,'h'],[20,'Valor a pagar',null,F[20]],[21,'Descuento por pronto pago',null,F[21]],[22,'Intereses de mora',null,F[22]],[23,'Total a pagar',null,F[23],'t']]}
+ ['','TIPO ACTIVIDAD DE RETENCIÓN','BASE DE LIQUIDACIÓN','VALOR DE LIQUIDACIÓN','th'],[7,'RETENCIÓN POR ACTIVIDADES INDUSTRIALES',...F[7]],[8,'RETENCIÓN POR ACTIVIDADES COMERCIALES',...F[8]],[9,'RETENCIÓN POR ACTIVIDADES DE SERVICIOS',...F[9]],[10,'TOTAL RETENCIONES',...F[10],'t'],[11,'MENOS DEVOLUCIONES POR OPERACIONES ANULADAS, RESCINDIDAS O RESUELTAS',null,F[11]],
+ ['','TIPO ACTIVIDAD DE AUTORETENCIÓN','BASE DE LIQUIDACIÓN','VALOR DE LIQUIDACIÓN','th'],[12,'AUTORETENCIÓN POR ACTIVIDADES INDUSTRIALES',...F[12]],[13,'AUTORETENCIÓN POR ACTIVIDADES COMERCIALES',...F[13]],[14,'AUTORETENCIÓN POR ACTIVIDADES DE SERVICIOS',...F[14]],[15,'TOTAL AUTORETENCIONES',...F[15],'t'],
+ ['','LIQUIDACIÓN PRIVADA',null,null,'th'],[16,'TOTAL RETENCIONES PRACTICADAS EN EL PERIODO (Renglón 10-11)',null,F[16]],[17,'TOTAL AUTORETENCIONES PRACTICADAS EN EL PERIODO',null,F[17]],[18,'MAS SANCIONES',null,F[18]],[19,'TOTAL SALDO A CARGO (Renglón 16+17+18)',null,F[19],'t'],
+ [20,'VALOR A PAGAR',null,F[20],'p'],[21,'INTERESES DE MORA',null,F[21],'p'],[22,'TOTAL A PAGAR (Renglón 20+21)',null,F[22],'pt']]}
+function riHead(){const cf=RI.cfg,[y,m]=[$('ri-y').value,+$('ri-m').value];return {y,m,per:RIMES[m-1].slice(0,3).toUpperCase(),fmax:cf.fmax||'',op:/corr/i.test(cf.op)?'c':'i'}}
+function riFormHtml(R){const h=riHead(),cf=RI.cfg,n=x=>x==null?'':nf.format(Math.round(x)),fr=riForm(R);
+ const L=(l,v,cls)=>`<div class="fl${cls?' '+cls:''}"><span>${l}</span><b>${esc(v??'')}</b></div>`;
+ const bRows=fr.filter(r=>!(r[0]>=20)),cRows=fr.filter(r=>r[0]>=20);
+ const row=r=>r[4]==='th'?`<tr class="fh"><td colspan="2">${esc(r[1])}</td><td>${r[2]?esc(r[2]):''}</td><td>${r[3]?esc(r[3]):''}</td></tr>`:`<tr class="${/t/.test(r[4]||'')?'ft':''}"><td class="fn">${r[0]}</td><td>${esc(r[1])}</td><td class="n">${r[2]==null?'':n(r[2])}</td><td class="n">${n(r[3])}</td></tr>`;
+ return `<div class="f350" role="figure" aria-label="Borrador del formulario 350">
+ <div class="fhd"><div class="fnit">NIT: 891180009-1</div><div class="ftit"><b>ALCALDÍA MUNICIPAL DE NEIVA HUILA</b><small>SECRETARIA DE HACIENDA</small><strong>DECLARACIÓN DE RETENCIÓN Y AUTORETENCIÓN<br>DEL IMPUESTO DE INDUSTRIA Y COMERCIO</strong></div><div class="fno"><span>BORRADOR</span><em>350</em></div></div>
+ <div class="frow g6">${L('DEPARTAMENTO','HUILA')}${L('MUNICIPIO/DISTRITO','NEIVA')}${L('AÑO GRAVABLE',h.y)}${L('PERIODO',h.per)}${L('FECHA MÁXIMA PRESENT.',h.fmax)}${L('NÚMERO DE FORMULARIO','')}</div>
+ <div class="frow g4">${L('OPCIÓN DE USO · DECLARACIÓN INICIAL',h.op==='i'?'X':'')}${L('DECLARACIÓN DE CORRECCIÓN',h.op==='c'?'X':'')}${L('No. DE DECLARACIÓN A CORREGIR',cf.corr)}${L('FECHA DE PRESENTACIÓN DE LA DECLARACIÓN A CORREGIR','')}</div>
+ <div class="fsec"><div class="fside">A. INFORMACIÓN DEL DECLARANTE</div><div class="fbody">
+  <div class="frow">${L('1 · APELLIDOS Y NOMBRES DEL DECLARANTE O RAZÓN SOCIAL','EMCOSALUD U.P.S.','w')}</div>
+  <div class="frow g5">${L('2 · TIPO DE DOCUMENTO','NIT  X')}${L('No. DOCUMENTO','800006150')}${L('D.V.','6')}${L('¿ES CONSORCIO O UNIÓN TEMPORAL?','')}${L('¿ACTIVIDADES A TRAVÉS DE PATRIMONIO AUTÓNOMO?','')}</div>
+  <div class="frow g2">${L('3 · DIRECCIÓN DE NOTIFICACIÓN','CL 4 10 A 23')}${L('DEPARTAMENTO / MUNICIPIO','HUILA · NEIVA')}</div>
+  <div class="frow g4">${L('4 · TELÉFONO','8632041')}${L('5 · CORREO ELECTRÓNICO','emcosalud@emcosalud.com')}${L('6 · No. ESTABLECIMIENTOS','8')}${L('7 · ACTIVIDAD ECONÓMICA PRINCIPAL','305')}</div>
+ </div></div>
+ <div class="fsec"><div class="fside">B. CONCEPTO</div><div class="fbody"><table class="ftab">${bRows.map(row).join('')}</table></div></div>
+ <div class="fsec"><div class="fside">C. PAGOS</div><div class="fbody"><table class="ftab">${cRows.map(row).join('')}</table></div></div>
+ <div class="fsec"><div class="fside">D. FIRMAS</div><div class="fbody"><div class="frow g3">${L('FIRMA DEL DECLARANTE','')}${L('FIRMA DEL CONTADOR','')}${L('FIRMA DEL REVISOR FISCAL','X')}</div>
+  <div class="frow g2">${L('NOMBRE',S.sig.g)}${L('NOMBRE',S.sig.r)}</div><div class="frow g4">${L('C.C.',cf.dcc)}${L('C.E.','')}${L('C.C.',cf.rcc)}${L('No. T.P.',cf.rtp)}</div></div></div>
+ <p class="ffoot">***DOCUMENTO NO VÁLIDO PARA PRESENTAR EN BANCOS*** · Borrador de trabajo generado por la Plataforma financiera EMCOSALUD</p></div>`}
 function riCfgUI(){const c=RI.cfg,f=(id,l,v,h)=>`<label>${l}<input type="text" id="ric-${id}" value="${esc(v)}">${h?`<small class="cap">${h}</small>`:''}</label>`;
- $('ri-cfgf').innerHTML=f('pal','Centros de costo que se declaran en Neiva (palabras en el nombre)',c.pal,'Va a Neiva todo centro de costo cuyo nombre contenga alguna de estas palabras. Sepáralas con coma.')+f('tc','Tarifa autorretención comercial (‰)',c.tc)+f('ts','Tarifa autorretención servicios (‰)',c.ts)+f('te','Tarifa escuela de salud (‰)',c.te)+f('srv','Cuenta ReteICA servicios',c.srv)+f('com','Cuenta ReteICA compras',c.com)+f('nit','NIT que se excluye (pago de la declaración)',c.nit)+f('fmax','Fecha máxima de presentación',c.fmax,'Tómala del calendario tributario de Neiva.')+f('op','Opción de uso (Inicial o Corrección)',c.op)+f('corr','No. de declaración a corregir',c.corr)+f('san','Sanciones',c.san)+f('dpp','Descuento por pronto pago',c.dpp)+f('int','Intereses de mora',c.int)+f('dcc','Cédula del declarante',c.dcc)+f('rcc','Cédula del revisor fiscal',c.rcc)+f('rtp','Tarjeta profesional del revisor',c.rtp)}
+ $('ri-cfgf').innerHTML=f('pal','Centros de costo que se declaran en Neiva (palabras en el nombre)',c.pal,'Va a Neiva todo centro de costo cuyo nombre contenga alguna de estas palabras. Sepáralas con coma.')+f('tc','Tarifa autorretención comercial (‰)',c.tc)+f('ts','Tarifa autorretención servicios (‰)',c.ts)+f('te','Tarifa escuela de salud (‰)',c.te)+f('srv','Cuenta ReteICA servicios',c.srv)+f('com','Cuenta ReteICA compras',c.com)+f('nit','NIT que se excluye (pago de la declaración)',c.nit)+f('fmax','Fecha máxima de presentación',c.fmax,'Tómala del calendario tributario de Neiva.')+f('op','Opción de uso (Inicial o Corrección)',c.op)+f('corr','No. de declaración a corregir',c.corr)+f('dev','Renglón 11: devoluciones por operaciones anuladas',c.dev)+f('san','Renglón 18: sanciones',c.san)+f('int','Renglón 21: intereses de mora',c.int)+f('dcc','Cédula del declarante',c.dcc)+f('rcc','Cédula del revisor fiscal',c.rcc)+f('rtp','Tarjeta profesional del revisor',c.rtp)}
 function riSetPer(p){if(!p)return;$('ri-y').value=p.y;$('ri-m').value=p.m2;LS.set('ri.per',{y:p.y,m:p.m2})}
 async function riLoad(inp,kind,lab){const f=inp.files[0];if(!f)return;$('ri-msg').textContent='Leyendo '+f.name+'…';
- try{const buf=new Uint8Array(await f.arrayBuffer());
-  if(f.size>15e6)$('ri-msg').textContent=`Leyendo ${f.name} (${Math.round(f.size/1e6)} MB), puede tardar un minuto…`;await new Promise(r=>setTimeout(r,30));
+ try{if(f.size>15e6)$('ri-msg').textContent=`Leyendo ${f.name} (${Math.round(f.size/1e6)} MB), puede tardar un minuto…`;await new Promise(r=>setTimeout(r,30));const buf=new Uint8Array(await f.arrayBuffer());
   if(kind==='bal'){const r=riParseBal(buf);RI.bal={m:r.m,per:r.per,name:f.name};LS.set('ri.bal',RI.bal);riSetPer(r.per);$(lab).textContent=`Cargado: ${f.name}${r.per?` · ${r.per.txt}`:''}`}
   else if(kind==='ret'){const r=riParseRet(buf);RI.ret={L:r.L,per:r.per,name:f.name};LS.set('ri.ret',RI.ret);if(!RI.bal)riSetPer(r.per);$(lab).textContent=`Cargado: ${f.name} · ${r.L.length} movimientos`}
   else{const r=riParseAux(buf,+$('ri-y').value,+$('ri-m').value);RI.aux={agg:r.agg,n:r.n,skip:r.skip,name:f.name};LS.set('ri.aux',RI.aux);$(lab).textContent=`Cargado: ${f.name} · hoja ${r.sheet} · ${nf.format(r.n)} movimientos de ${RIMES[$('ri-m').value-1].toLowerCase()}`}
   $('ri-msg').textContent='';riView()}catch(e){$('ri-msg').textContent='No se pudo leer el archivo: '+(e.message||e)}inp.value=''}
-function riXlsx(){const R=riCalc();if(!R.ok)throw new Error('carga primero el balance del mes');const wb=XLSX.utils.book_new(),mes=RIMES[$('ri-m').value-1],y=$('ri-y').value,cf=RI.cfg;
- const H=[[ENT],[NIT],['PAPEL DE TRABAJO RETENCIÓN Y AUTORRETENCIÓN ICA NEIVA'],[`Periodo: ${mes} de ${y}`],[]];
- const s1=[...H,['CONCEPTO','TOTAL DEL MES','FUERA DE NEIVA','NEIVA','TARIFA x MIL','AUTORRETENCIÓN','ORIGEN FUERA DE NEIVA','NOTA'],...R.conc.map(x=>[x.k,Math.round(x.T*100)/100,x.t==='no'?null:Math.round(x.F*100)/100,x.t==='no'?null:Math.round(x.N*100)/100,x.t==='no'?null:x.tar,x.t==='no'?null:Math.round(x.ar*100)/100,x.t==='no'?'No se incluye':x.man!=null?'Digitado':x.sp==='cc'&&x.auxT!=null?'Auxiliar por centro de costo':'Todo Neiva',x.d]),[],
-  ['AUTORRETENCIONES','BASE','VALOR'],['Ingresos ventas Neiva (comercial)',Math.round(R.ven.N),Math.round(R.ven.ar*1000)/1000],['Ingresos escuela de salud',Math.round(R.esc.N),Math.round(R.esc.ar*1000)/1000],['Ingresos certificados, odontología, recobros, particulares y cuenta 42',Math.round(R.otN*100)/100,Math.round(R.otA*1000)/1000],['Total autorretenciones',Math.round((R.ven.N+R.esc.N+R.otN)*100)/100,Math.round((R.ven.ar+R.esc.ar+R.otA)*1000)/1000],[],
-  ['RETENCIONES','BASE','VALOR'],['Retenciones por compras',Math.round(R.rc.b),Math.round(R.rc.v)],['Retenciones por servicios',Math.round(R.rs.b),Math.round(R.rs.v)],['Total retenciones',Math.round(R.rc.b+R.rs.b),Math.round(R.rc.v+R.rs.v)],[],['TOTAL A PAGAR (formulario)',null,R.F[23]]];
- const a=XLSX.utils.aoa_to_sheet(s1);a['!cols']=[{wch:44},{wch:18},{wch:18},{wch:18},{wch:12},{wch:16},{wch:26},{wch:70}];XLSX.utils.book_append_sheet(wb,a,'RESUMEN');
- const s2=[['ALCALDÍA MUNICIPAL DE NEIVA · SECRETARÍA DE HACIENDA'],['DECLARACIÓN DE RETENCIÓN Y AUTORRETENCIÓN DEL IMPUESTO DE INDUSTRIA Y COMERCIO (350)'],[],['Departamento','HUILA','Municipio','NEIVA'],['Año gravable',+y,'Periodo',+$('ri-m').value],['Fecha máxima',cf.fmax,'Opción de uso',cf.op+(cf.corr?` · corrige ${cf.corr}`:'')],['Declarante','EMPRESA COOPERATIVA DE SERVICIOS DE SALUD EMCOSALUD','NIT','800.006.150-6'],['Actividad económica principal',305],[],['RENGLÓN','CONCEPTO','BASE','VALOR'],...riForm(R).map(r=>[r[0],r[1],r[2],r[3]]),[],['Firma del declarante',S.sig.g,'C.C.',cf.dcc],['Firma del revisor fiscal',S.sig.r,'C.C. / T.P.',`${cf.rcc} / ${cf.rtp}`]];
- const b=XLSX.utils.aoa_to_sheet(s2);b['!cols']=[{wch:26},{wch:56},{wch:18},{wch:18}];XLSX.utils.book_append_sheet(wb,b,'FORMULARIO 350');
- const L=(RI.ret&&RI.ret.L)||[];const s3=[['COMPROBANTE','FECHA','CUENTA','TARIFA','NIT','NOMBRE','DESCRIPCIÓN','BASE','%','VALOR','INCLUIDA','MOTIVO'],...L.map(l=>[l.cp,l.f,l.c,l.cd,l.nit,l.no,l.de,l.b,l.t,l.v,l.inc?'Sí':'No',l.why]),[],['TOTAL POR CUENTA'],['CUENTA','TARIFA','TIPO','MOVIMIENTOS','BASE','RETENCIÓN'],...R.ret.map(x=>[x.c,x.d,x.tipo,x.n,Math.round(x.b),Math.round(x.v)])];
- const c=XLSX.utils.aoa_to_sheet(s3);c['!cols']=[{wch:22},{wch:11},{wch:16},{wch:18},{wch:12},{wch:34},{wch:50},{wch:14},{wch:7},{wch:11},{wch:9},{wch:30}];XLSX.utils.book_append_sheet(wb,c,'BASES DE RETE');
- if(RI.aux&&RI.aux.agg){const s4=[['CONCEPTO','CENTRO DE COSTO','MUNICIPIO','VALOR']];for(const [k,o] of Object.entries(RI.aux.agg))for(const [cc,vv] of Object.entries(o))s4.push([k,cc,riIsN(cc)?'NEIVA':'FUERA',Math.round(-vv*100)/100]);const d=XLSX.utils.aoa_to_sheet(s4);d['!cols']=[{wch:36},{wch:46},{wch:10},{wch:18}];XLSX.utils.book_append_sheet(wb,d,'INGRESOS POR CC')}
- const s5=[['ESTADO','VALIDACIÓN'],...R.chk.map(x=>[x[0]==='e'?'Error':x[0]==='w'?'Revisar':'Correcto',x[1]])];const e=XLSX.utils.aoa_to_sheet(s5);e['!cols']=[{wch:10},{wch:120}];XLSX.utils.book_append_sheet(wb,e,'VALIDACIONES');
+function riXlsx(){const R=riCalc();if(!R.ok)throw new Error('carga primero el balance del mes');const wb=XLSX.utils.book_new(),mes=RIMES[$('ri-m').value-1],y=$('ri-y').value,cf=RI.cfg,h=riHead();
+ const T=t=>[[ENT],[NIT],[t],[`Periodo: ${mes} de ${y} · Cifras en pesos colombianos`],[]];
+ // RESUMEN
+ const inc=R.conc.filter(x=>x.t!=='no'),out=R.conc.filter(x=>x.t==='no'),r2=x=>Math.round(x*100)/100;
+ const s1=[...T('PAPEL DE TRABAJO RETENCIÓN Y AUTORRETENCIÓN ICA · NEIVA'),
+  ['LECTURA RÁPIDA','',''],['Total a pagar (renglón 22)',R.F[22],''],['Autorretenciones (renglón 17)',R.F[17],''],['Retenciones practicadas (renglón 16)',R.F[16],''],['Base gravable autorretención Neiva',R.F[15][0],''],[],
+  ['CONCEPTO','TOTAL DEL MES','FUERA DE NEIVA','NEIVA','% NEIVA','TARIFA x MIL','AUTORRETENCIÓN','ORIGEN FUERA DE NEIVA'],
+  ...inc.map(x=>[x.k,r2(x.T),r2(x.F),r2(x.N),x.T?x.N/x.T:0,x.tar,r2(x.ar),x.man!=null?'Digitado':x.sp==='cc'&&x.auxT!=null?'Auxiliar por centro de costo':'Todo Neiva']),
+  ['TOTAL EN LA BASE',r2(inc.reduce((a,x)=>a+x.T,0)),r2(inc.reduce((a,x)=>a+x.F,0)),r2(inc.reduce((a,x)=>a+x.N,0)),'','',r2(inc.reduce((a,x)=>a+x.ar,0)),''],
+  ...out.map(x=>[x.k,r2(x.T),'','','','','','No se incluye en la base']),[],
+  ['AUTORRETENCIONES','BASE','VALOR'],['Ventas Neiva (comercial)',r2(R.ven.N),r2(R.ven.ar)],['Escuela de salud',r2(R.esc.N),r2(R.esc.ar)],['Certificados, odontología, recobros, particulares y cuenta 42',r2(R.otN),r2(R.otA)],['TOTAL AUTORRETENCIONES',r2(R.ven.N+R.esc.N+R.otN),r2(R.ven.ar+R.esc.ar+R.otA)],[],
+  ['RETENCIONES','BASE','VALOR'],['Retenciones por compras',r2(R.rc.b),r2(R.rc.v)],['Retenciones por servicios',r2(R.rs.b),r2(R.rs.v)],['TOTAL RETENCIONES',r2(R.rc.b+R.rs.b),r2(R.rc.v+R.rs.v)]];
+ const a=XLSX.utils.aoa_to_sheet(s1),K={},hd=[];s1.forEach((r,i)=>{if(i<5)return;const v=String(r[0]||'');if(['LECTURA RÁPIDA','CONCEPTO','AUTORRETENCIONES','RETENCIONES'].includes(v))hd.push(i);else if(/^TOTAL/.test(v))K[i]='t';else if(r[7]==='No se incluye en la base')K[i]='n'});
+ xs(a,{title:4,head:hd,kinds:K,nc:8});for(const k in a){if(k[0]==='!')continue;const c=XLSX.utils.decode_cell(k);if(c.c===4&&typeof a[k].v==='number'&&c.r>12){a[k].z='0.0%'}}
+ for(let r=6;r<=9;r++){const c=a[XLSX.utils.encode_cell({r,c:1})];if(c){c.z='"$" #,##0';c.s={...c.s,font:{name:'Arial',sz:12,bold:true,color:{rgb:XC.nv}},fill:{fgColor:{rgb:r===6?XC.lg:XC.lb}}}}}
+ a['!cols']=[{wch:52},{wch:18},{wch:17},{wch:18},{wch:9},{wch:9},{wch:16},{wch:28}];XLSX.utils.book_append_sheet(wb,a,'RESUMEN');
+ // FORMULARIO
+ const fr=riForm(R),s2=[['ALCALDÍA MUNICIPAL DE NEIVA HUILA'],['SECRETARIA DE HACIENDA'],['DECLARACIÓN DE RETENCIÓN Y AUTORETENCIÓN DEL IMPUESTO DE INDUSTRIA Y COMERCIO · 350 · BORRADOR'],['NIT: 891180009-1'],[],
+  ['DEPARTAMENTO','MUNICIPIO/DISTRITO','AÑO GRAVABLE','PERIODO','FECHA MÁXIMA PRESENT.','OPCIÓN DE USO'],['HUILA','NEIVA',+y,h.per,h.fmax,h.op==='c'?`Corrección ${cf.corr||''}`:'Declaración inicial'],[],
+  ['A. INFORMACIÓN DEL DECLARANTE','','',''],['1','Apellidos y nombres o razón social','EMCOSALUD U.P.S.',''],['2','NIT','800006150','DV 6'],['3','Dirección de notificación','CL 4 10 A 23 · NEIVA, HUILA',''],['4','Teléfono','8632041',''],['5','Correo electrónico','emcosalud@emcosalud.com',''],['6','No. establecimientos','8','Actividad 305'],[],
+  ['B. CONCEPTO','','',''],...fr.filter(r=>!(r[0]>=20)).map(r=>[r[0]===''?'':r[0],r[1],r[4]==='th'?(r[2]||''):r[2],r[4]==='th'?(r[3]||''):r[3]]),[],['C. PAGOS','','',''],...fr.filter(r=>r[0]>=20).map(r=>[r[0],r[1],null,r[3]]),[],
+  ['D. FIRMAS','','',''],['','Firma del declarante',S.sig.g,`C.C. ${cf.dcc||''}`],['','Firma del revisor fiscal',S.sig.r,`C.C. ${cf.rcc||''} · T.P. ${cf.rtp||''}`],[],['***DOCUMENTO NO VÁLIDO PARA PRESENTAR EN BANCOS*** · Borrador de trabajo']];
+ const b=XLSX.utils.aoa_to_sheet(s2),FK={},Fh=[];s2.forEach((r,i)=>{const v=String(r[1]||''),z=String(r[0]||'');if(/^[A-D]\. /.test(z)||i===5||/^TIPO ACTIVIDAD|^LIQUIDACI/.test(v))Fh.push(i);else if(/^TOTAL/.test(v))FK[i]='t'});
+ xs(b,{title:4,head:Fh,kinds:FK,nc:6,tab:[5,s2.length-2]});
+ for(const k in b){if(k[0]==='!')continue;const c=b[k];if(c.s&&Fh.includes(XLSX.utils.decode_cell(k).r)){c.s.fill={fgColor:{rgb:'D9D9D9'}};c.s.font={...c.s.font,color:{rgb:'000000'}};c.s.border={}}if(c.s&&FK[XLSX.utils.decode_cell(k).r]){c.s.fill={fgColor:{rgb:'EDEDED'}};c.s.font={...c.s.font,color:{rgb:'000000'}}}}
+ b['!cols']=[{wch:14},{wch:62},{wch:20},{wch:22},{wch:18},{wch:20}];XLSX.utils.book_append_sheet(wb,b,'FORMULARIO 350');
+ // BASES DE RETE
+ const L=(RI.ret&&RI.ret.L)||[],s3=[...T('BASES DE RETENCIÓN ICA NEIVA'),['COMPROBANTE','FECHA','CUENTA','TARIFA','NIT','NOMBRE','DESCRIPCIÓN','BASE','%','VALOR','INCLUIDA','MOTIVO'],...L.map(l=>[l.cp,l.f,l.c,l.cd,l.nit,l.no,l.de,l.b,l.t,l.v,l.inc?'Sí':'No',l.why]),[],['TOTAL POR CUENTA'],['CUENTA','TARIFA','TIPO','MOVIMIENTOS','BASE','RETENCIÓN'],...R.ret.map(x=>[x.c,x.d,x.tipo,x.n,Math.round(x.b),Math.round(x.v)]),['TOTAL','','','',Math.round(R.rs.b+R.rc.b),Math.round(R.rs.v+R.rc.v)]];
+ const c=XLSX.utils.aoa_to_sheet(s3),h2=5+L.length+3;const CK={};CK[h2-1]='h';CK[s3.length-1]='t';L.forEach((l,i)=>{if(!l.inc)CK[5+1+i]='n'});
+ xs(c,{title:4,head:[5,h2],kinds:CK,nc:12,filter:5,fend:5+L.length});c['!cols']=[{wch:22},{wch:11},{wch:16},{wch:18},{wch:12},{wch:34},{wch:50},{wch:14},{wch:7},{wch:11},{wch:9},{wch:30}];XLSX.utils.book_append_sheet(wb,c,'BASES DE RETE');
+ // INGRESOS POR CC
+ if(RI.aux&&RI.aux.agg){const rows=[];for(const [k,o] of Object.entries(RI.aux.agg))for(const [cc,vv] of Object.entries(o))rows.push([k,cc,riIsN(cc)?'NEIVA':'FUERA',Math.round(-vv*100)/100]);rows.sort((p,q)=>p[0].localeCompare(q[0])||p[2].localeCompare(q[2])||q[3]-p[3]);
+  const s4=[...T('INGRESOS DEL MES POR CENTRO DE COSTO'),['CONCEPTO','CENTRO DE COSTO','MUNICIPIO','VALOR'],...rows];const d=XLSX.utils.aoa_to_sheet(s4);xs(d,{title:4,head:[5],nc:4,filter:5});
+  rows.forEach((r,i)=>{const x=d[XLSX.utils.encode_cell({r:6+i,c:2})];if(x)x.s={...x.s,font:{name:'Arial',sz:9,bold:true,color:{rgb:r[2]==='NEIVA'?XC.nv:'2F6E0E'}},fill:{fgColor:{rgb:r[2]==='NEIVA'?XC.lb:XC.lg}},alignment:{horizontal:'center'}}});
+  d['!cols']=[{wch:36},{wch:46},{wch:11},{wch:18}];XLSX.utils.book_append_sheet(wb,d,'INGRESOS POR CC')}
+ const s5=[...T('VALIDACIONES DEL CÁLCULO'),['ESTADO','VALIDACIÓN'],...R.chk.map(x=>[x[0]==='e'?'Error':x[0]==='w'?'Revisar':'Correcto',x[1]])];const e=XLSX.utils.aoa_to_sheet(s5);xs(e,{title:4,head:[5],nc:2});e['!cols']=[{wch:12},{wch:120}];XLSX.utils.book_append_sheet(wb,e,'VALIDACIONES');
  return new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array'}))}
-function riPdf(){const R=riCalc();if(!R.ok)throw new Error('carga primero el balance del mes');const doc=new window.jspdf.jsPDF({unit:'pt',format:'letter'}),W=doc.internal.pageSize.getWidth(),cf=RI.cfg,mes=RIMES[$('ri-m').value-1],y=$('ri-y').value,n=x=>x==null?'':nf.format(Math.round(x));
- const LG=document.querySelector('.brand img').src;try{doc.addImage(LG,'JPEG',36,22,62,37)}catch(e){}
- doc.setTextColor(5,49,126);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('ALCALDÍA MUNICIPAL DE NEIVA · SECRETARÍA DE HACIENDA',W/2,40,{align:'center'});doc.setFontSize(9);doc.text('Declaración de retención y autorretención del impuesto de industria y comercio · Borrador',W/2,54,{align:'center'});
- doc.setTextColor(14,28,56);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text(`Declarante: ${ENT} · ${NIT} · Año ${y} · Periodo ${$('ri-m').value} (${mes})${cf.fmax?' · Fecha máxima '+cf.fmax:''} · ${cf.op}`,W/2,68,{align:'center'});
- doc.setDrawColor(90,174,34);doc.setLineWidth(1.5);doc.line(36,76,W-36,76);doc.setDrawColor(0);doc.setLineWidth(.5);
- const st={theme:'plain',styles:{fontSize:8,cellPadding:2.5},headStyles:{fontStyle:'bold',textColor:[5,49,126],lineWidth:{bottom:1},lineColor:[5,49,126]},margin:{left:36,right:36}};
- const fr=riForm(R);doc.autoTable({...st,startY:86,head:[['Renglón','Concepto','Base','Valor']],body:fr.map(r=>[r[0],r[1],n(r[2]),n(r[3])]),columnStyles:{2:{halign:'right'},3:{halign:'right'}},didParseCell:d=>{if(d.section!=='body')return;const k=fr[d.row.index][4];if(k){d.cell.styles.fontStyle='bold';d.cell.styles.fillColor=[232,238,248];d.cell.styles.textColor=[5,49,126]}}});
- doc.autoTable({...st,startY:doc.lastAutoTable.finalY+16,head:[['Concepto','Total del mes','Fuera de Neiva','Neiva','‰','Autorretención']],body:R.conc.map(x=>[x.k,n(x.T),x.t==='no'?'':n(x.F),x.t==='no'?'No se incluye':n(x.N),x.t==='no'?'':String(x.tar).replace('.',','),x.t==='no'?'':n(x.ar)]),columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'}}});
- let yy=doc.lastAutoTable.finalY+50;if(yy>700){doc.addPage();yy=80}const cw=(W-72)/2;[[S.sig.g,'Declarante · C.C. '+(cf.dcc||'')],[S.sig.r,`Revisor fiscal · C.C. ${cf.rcc||''} · T.P. ${cf.rtp||''}`]].forEach((s,i)=>{const cx=36+cw*i+cw/2;doc.line(cx-100,yy,cx+100,yy);doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text(s[0],cx,yy+11,{align:'center'});doc.setFont('helvetica','normal');doc.text(s[1],cx,yy+22,{align:'center'})});
- doc.setFontSize(7);doc.setTextColor(120);doc.text('Documento de trabajo generado por la Plataforma financiera EMCOSALUD. No válido para presentar ni pagar.',W/2,760,{align:'center'});
+function riPdf(){const R=riCalc();if(!R.ok)throw new Error('carga primero el balance del mes');
+ const doc=new window.jspdf.jsPDF({unit:'pt',format:'letter'}),W=doc.internal.pageSize.getWidth(),cf=RI.cfg,h=riHead(),n=x=>x==null?'':nf.format(Math.round(x)),X0=30,X1=W-30,FW=X1-X0;
+ const G=[217,217,217],LG=[242,242,242],LN=[110,110,110],DK=[66,84,60];
+ const line=(x,y,w,hh,fill)=>{doc.setDrawColor(...LN);doc.setLineWidth(.5);if(fill){doc.setFillColor(...fill);doc.rect(x,y,w,hh,'FD')}else doc.rect(x,y,w,hh)};
+ const tx=(t,x,y,o={})=>{doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(o.s||7);doc.setTextColor(...(o.c||[0,0,0]));doc.text(String(t??''),x,y,o.a?{align:o.a,angle:o.ang}:o.ang?{angle:o.ang}:undefined)};
+ const fld=(x,y,w,hh,l,v,o={})=>{line(x,y,w,hh,o.fill);tx(l,x+2,y+6,{s:4.6});tx(v,o.r?x+w-3:x+3,y+hh-3.5,{s:o.vs||7.5,b:1,a:o.r?'right':undefined})};
+ // watermark
+ doc.saveGraphicsState&&doc.saveGraphicsState();try{doc.setGState(new doc.GState({opacity:.08}))}catch(e){}tx('BORRADOR',W/2,470,{s:110,b:1,c:[5,49,126],a:'center',ang:35});try{doc.setGState(new doc.GState({opacity:1}))}catch(e){}doc.restoreGraphicsState&&doc.restoreGraphicsState();
+ // encabezado
+ let y=24;tx('NIT: 891180009-1',X0,y+46,{s:5.5,b:1});tx('ALCALDÍA MUNICIPAL DE NEIVA HUILA',W/2,y+12,{s:13,b:1,a:'center'});tx('SECRETARIA DE HACIENDA',W/2,y+22,{s:6.5,b:1,a:'center'});tx('DECLARACIÓN DE RETENCIÓN Y AUTORETENCIÓN',W/2,y+34,{s:9,b:1,a:'center'});tx('DEL IMPUESTO DE INDUSTRIA Y COMERCIO',W/2,y+45,{s:9,b:1,a:'center'});
+ tx('BORRADOR',X1-4,y+12,{s:9,b:1,c:[192,54,44],a:'right'});doc.setFillColor(...DK);doc.rect(X1-110,y+34,110,20,'F');tx('350',X1-55,y+49,{s:14,b:1,c:[255,255,255],a:'center'});
+ y=82;const c6=[90,90,80,70,90,FW-420];let x=X0;[['DEPARTAMENTO','HUILA'],['MUNICIPIO/DISTRITO','NEIVA'],['AÑO GRAVABLE',h.y],['PERIODO',h.per],['FECHA MÁXIMA PRESENT.',h.fmax],['NÚMERO DE FORMULARIO','']].forEach((f,i)=>{fld(x,y,c6[i],20,f[0],f[1]);x+=c6[i]});
+ y+=20;x=X0;[[60,'Opción de uso',''],[110,'DECLARACIÓN INICIAL',h.op==='i'?'X':''],[120,'DECLARACIÓN DE CORRECCIÓN',h.op==='c'?'X':''],[130,'No. DE DECLARACIÓN A CORREGIR',cf.corr],[FW-420,'FECHA DE PRESENTACIÓN DE DECLARACIÓN A CORREGIR','']].forEach(f=>{fld(x,y,f[0],18,f[1],f[2]);x+=f[0]});
+ // secciones
+ const SW=22,side=(y0,hh,t)=>{line(X0,y0,SW,hh,LG);doc.setFont('helvetica','bold');doc.setFontSize(6);const w=doc.getTextWidth(t);tx(t,X0+14,y0+hh/2+w/2,{s:6,b:1,ang:90})};
+ const IW=FW-SW,IX=X0+SW;
+ y+=24;let y0=y;
+ const nr=(num,yy,hh)=>{line(IX,yy,16,hh);tx(num,IX+8,yy+hh/2+2.5,{s:7,b:1,a:'center'})};
+ nr('1',y,20);fld(IX+16,y,IW-16,20,'APELLIDOS Y NOMBRES DEL DECLARANTE O RAZÓN SOCIAL','EMCOSALUD U.P.S.');y+=20;
+ nr('2',y,20);x=IX+16;[[90,'TIPO DOC.','NIT  X'],[100,'No. DOCUMENTO','800006150'],[40,'D.V.','6'],[110,'ES CONSORCIO O UNIÓN TEMPORAL?',''],[IW-16-340,'REALIZA ACTIVIDADES A TRAVÉS DE PATRIMONIO AUTÓNOMO?','']].forEach(f=>{fld(x,y,f[0],20,f[1],f[2]);x+=f[0]});y+=20;
+ nr('3',y,20);fld(IX+16,y,(IW-16)/2,20,'DIRECCIÓN DE NOTIFICACIÓN','CL 4 10 A 23');fld(IX+16+(IW-16)/2,y,(IW-16)/2,20,'DEPARTAMENTO Y MUNICIPIO DE NOTIFICACIÓN','HUILA · NEIVA');y+=20;
+ nr('4',y,20);x=IX+16;[[100,'TELÉFONO','8632041'],[180,'5 · CORREO ELECTRÓNICO','emcosalud@emcosalud.com'],[100,'6 · No. ESTABLECIMIENTOS','8'],[IW-16-380,'ACTIVIDAD ECONÓMICA PRINCIPAL','305']].forEach(f=>{fld(x,y,f[0],20,f[1],f[2]);x+=f[0]});y+=20;
+ side(y0,y-y0,'A. INFORMACIÓN');
+ // B concepto
+ y+=4;y0=y;const CB=110,CV=110,CL=IW-16-CB-CV,fr=riForm(R);
+ const frow=(r,hh)=>{if(r[4]==='th'){line(IX,y,IW,hh,G);tx(r[1],IX+16+CL/2,y+hh/2+2.5,{s:6.5,b:1,a:'center'});if(r[2]){tx(r[2],IX+16+CL+CB/2,y+hh/2+2.5,{s:6.5,b:1,a:'center'});tx(r[3],IX+16+CL+CB+CV/2,y+hh/2+2.5,{s:6.5,b:1,a:'center'})}}
+  else{const tt=/t/.test(r[4]||'');nr(r[0],y,hh);line(IX+16,y,CL,hh,tt?LG:null);tx(r[1],IX+19,y+hh/2+2.5,{s:6.5,b:tt});line(IX+16+CL,y,CB,hh,tt?LG:null);line(IX+16+CL+CB,y,CV,hh,tt?LG:null);if(r[2]!=null)tx(n(r[2]),IX+16+CL+CB-4,y+hh/2+2.5,{s:7.5,b:1,a:'right'});tx(n(r[3]),IX+16+CL+CB+CV-4,y+hh/2+2.5,{s:7.5,b:1,a:'right'})}y+=hh};
+ for(const r of fr.filter(r=>!(r[0]>=20)))frow(r,15);side(y0,y-y0,'B. CONCEPTO');
+ y+=4;y0=y;for(const r of fr.filter(r=>r[0]>=20))frow(r,15);side(y0,y-y0,'C. PAGOS');
+ // D firmas
+ y+=4;y0=y;const tw=IW/3;[['FIRMA DEL DECLARANTE',''],['FIRMA DEL CONTADOR',''],['FIRMA DEL REVISOR FISCAL','X']].forEach((f,i)=>{line(IX+tw*i,y,tw,46);tx(f[0],IX+tw*i+3,y+7,{s:5});if(f[1])tx(f[1],IX+tw*i+tw-10,y+8,{s:7,b:1})});y+=46;
+ fld(IX,y,IW/2,18,'NOMBRE',S.sig.g);fld(IX+IW/2,y,IW/2,18,'NOMBRE',S.sig.r);y+=18;
+ x=IX;[[IW/4,'C.C.',cf.dcc],[IW/4,'C.E.',''],[IW/4,'C.C.',cf.rcc],[IW/4,'No. T.P.',cf.rtp]].forEach(f=>{fld(x,y,f[0],16,f[1],f[2]);x+=f[0]});y+=16;side(y0,y-y0,'D. FIRMAS');
+ y+=10;line(X0,y,FW,46);tx('***DOCUMENTO NO VÁLIDO PARA PRESENTAR EN BANCOS***',X0+FW/2,y+12,{s:8,b:1,a:'center'});tx('Borrador de trabajo generado por la Plataforma financiera EMCOSALUD a partir de los informes de SIIMED.',X0+FW/2,y+24,{s:6.5,a:'center'});tx('La declaración se diligencia, firma y presenta electrónicamente en el portal de la Alcaldía de Neiva.',X0+FW/2,y+34,{s:6.5,a:'center'});
+ // página 2: lectura del cálculo en colores Emcosalud
+ doc.addPage();const LGO=document.querySelector('.brand img').src;try{doc.addImage(LGO,'JPEG',36,22,62,37)}catch(e){}
+ tx('Cómo se llegó al formulario',W/2,40,{s:14,b:1,c:[5,49,126],a:'center'});tx(`ReteICA Neiva · ${RIMES[h.m-1]} de ${h.y} · ${ENT}`,W/2,54,{s:8,c:[14,28,56],a:'center'});
+ doc.setDrawColor(90,174,34);doc.setLineWidth(1.5);doc.line(36,66,W-36,66);
+ const K=[['Total a pagar',R.F[22]],['Autorretenciones',R.F[17]],['Retenciones',R.F[16]],['Base Neiva',R.F[15][0]]],kw=(W-72)/4;K.forEach((k,i)=>{const kx=36+kw*i;doc.setFillColor(...(i?[232,238,248]:[230,242,220]));doc.rect(kx+3,76,kw-6,44,'F');tx(k[0],kx+10,90,{s:7.5,c:[85,98,122]});tx('$'+n(k[1]),kx+10,110,{s:12,b:1,c:[5,49,126]})});
+ const inc=R.conc.filter(q=>q.t!=='no'),mx=Math.max(1,...inc.map(q=>q.T));
+ tx('Qué parte de cada ingreso se declara en Neiva',36,142,{s:10,b:1,c:[5,49,126]});let yy=152;
+ inc.filter(q=>q.T).forEach(q=>{const t=Math.abs(q.N)+Math.abs(q.F)||1,bx=190,bw=W-36-bx-150;tx(q.k[0]+q.k.slice(1).toLowerCase(),36,yy+8,{s:7.5});doc.setFillColor(5,49,126);doc.rect(bx,yy+1,Math.max(.5,q.N/t*bw),9,'F');doc.setFillColor(156,206,122);doc.rect(bx+q.N/t*bw,yy+1,Math.max(0,q.F/t*bw),9,'F');tx((q.N/t*100).toFixed(1).replace('.',',')+'%',bx+bw+6,yy+8,{s:7.5,b:1,c:[5,49,126]});tx('$'+n(q.N),W-36,yy+8,{s:7.5,b:1,a:'right'});yy+=14});
+ tx('Barra azul: parte de Neiva · verde: fuera de Neiva · a la derecha, la base en Neiva',36,yy+6,{s:6.5,c:[85,98,122]});
+ const st={theme:'plain',styles:{fontSize:7.5,cellPadding:2.6,textColor:[14,28,56],lineColor:[201,211,227],lineWidth:{bottom:.4}},headStyles:{fontStyle:'bold',fillColor:[5,49,126],textColor:[255,255,255]},margin:{left:36,right:36},didParseCell:undefined};const hr=d=>{if(d.section==='head'&&d.column.index>0&&/^(Total|Fuera|Neiva|‰|Autorr|Movim|Base|Retenci)/.test(String(d.cell.raw)))d.cell.styles.halign='right'};
+ doc.autoTable({...st,startY:yy+16,head:[['Concepto','Total del mes','Fuera de Neiva','Neiva','‰','Autorretención']],body:[...inc.map(q=>[q.k,n(q.T),n(q.F),n(q.N),String(q.tar).replace('.',','),n(q.ar)]),['TOTAL EN LA BASE',n(inc.reduce((a,q)=>a+q.T,0)),n(inc.reduce((a,q)=>a+q.F,0)),n(inc.reduce((a,q)=>a+q.N,0)),'',n(inc.reduce((a,q)=>a+q.ar,0))]],columnStyles:{1:{halign:'right'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'}},didParseCell:d=>{hr(d);if(d.section==='body'&&d.row.index===inc.length){d.cell.styles.fontStyle='bold';d.cell.styles.fillColor=[230,242,220];d.cell.styles.textColor=[5,49,126]}}});
+ doc.autoTable({...st,startY:doc.lastAutoTable.finalY+12,head:[['Retenciones practicadas','Tipo','Movimientos','Base','Retención']],body:[...R.ret.map(q=>[`${q.c} ${q.d}`,q.tipo,q.n,n(q.b),n(q.v)]),['TOTAL','','',n(R.rs.b+R.rc.b),n(R.rs.v+R.rc.v)]],columnStyles:{2:{halign:'right'},3:{halign:'right'},4:{halign:'right'}},didParseCell:d=>{hr(d);if(d.section==='body'&&d.row.index===R.ret.length){d.cell.styles.fontStyle='bold';d.cell.styles.fillColor=[230,242,220];d.cell.styles.textColor=[5,49,126]}}});
+ doc.autoTable({...st,startY:doc.lastAutoTable.finalY+12,head:[['Estado','Validación']],body:R.chk.map(c=>[c[0]==='e'?'Error':c[0]==='w'?'Revisar':'Correcto',c[1]]),columnStyles:{0:{cellWidth:60,fontStyle:'bold'}},didParseCell:d=>{if(d.section==='body'&&d.column.index===0){const v=d.cell.raw;d.cell.styles.textColor=v==='Correcto'?[47,110,14]:v==='Revisar'?[163,90,0]:[192,54,44]}}});
  return new Uint8Array(doc.output('arraybuffer'))}
+
 // eventos ReteICA
 $('ri-m').innerHTML=RIMES.map((m,i)=>`<option value="${i+1}">${i+1} · ${m}</option>`).join('');
 {const p=LS.get('ri.per',null)||(RI.bal&&RI.bal.per?{y:RI.bal.per.y,m:RI.bal.per.m2}:{y:new Date().getFullYear(),m:new Date().getMonth()||12});$('ri-y').value=p.y;$('ri-m').value=p.m}
@@ -1000,7 +1124,7 @@ $('ri-f1').addEventListener('change',e=>riLoad(e.target,'bal','ri-f1n'));$('ri-f
 for(const id of ['ri-y','ri-m'])$(id).addEventListener('change',()=>{LS.set('ri.per',{y:+$('ri-y').value,m:+$('ri-m').value});riView()});
 $('ri-load').addEventListener('submit',e=>e.preventDefault());
 $('ri-view').addEventListener('change',e=>{const t=e.target;if(!t.classList.contains('fu'))return;const fu=riFu();const v=String(t.value).trim();if(v==='')delete fu[t.dataset.k];else fu[t.dataset.k]=riN(v);LS.set('ri.fu.'+riPerKey(),fu);riView()});
-$('ri-cfgf').addEventListener('change',e=>{const k=e.target.id.slice(4);const num=['tc','ts','te','san','dpp','int'];RI.cfg[k]=num.includes(k)?riN(e.target.value):e.target.value.trim();LS.set('ri.cfg',RI.cfg);riView()});
+$('ri-cfgf').addEventListener('change',e=>{const k=e.target.id.slice(4);const num=['tc','ts','te','dev','san','int'];RI.cfg[k]=num.includes(k)?riN(e.target.value):e.target.value.trim();LS.set('ri.cfg',RI.cfg);riView()});
 async function riSave(kind){try{$('ri-msg').textContent='Generando archivo…';const p=`${$('ri-y').value}-${String($('ri-m').value).padStart(2,'0')}`;await saveFile(kind==='x'?`PT_ReteICA_Neiva_${p}.xlsx`:`Borrador_ReteICA_Neiva_${p}.pdf`,kind==='x'?riXlsx():riPdf());$('ri-msg').textContent='Archivo descargado.'}catch(e){$('ri-msg').textContent=e&&e.code==='declined'?'Descarga cancelada.':'No se pudo generar: '+(e.message||e.code||e)}}
 $('ri-bx').addEventListener('click',()=>riSave('x'));$('ri-bp').addEventListener('click',()=>riSave('p'));
 riCfgUI();riView();
