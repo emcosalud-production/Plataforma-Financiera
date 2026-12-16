@@ -162,7 +162,7 @@ table.ri td.w,table.ri th.w{width:22%}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(12em,1fr));gap:8px;margin-top:6px}.tgrid label{display:grid;gap:3px;font-size:13px;font-weight:600}
 #cp-cfgf h3{font-size:16px;color:var(--ac);margin:18px 0 4px}#cp-cfgf .grid3 label{display:grid;gap:4px;font-size:14px;font-weight:600}
 label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:6px;font-weight:600;cursor:pointer;position:relative}label.fbtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.scroll.stk{max-height:calc(100vh - var(--abh,72px) - 24px);overflow:auto;border-bottom:1px solid var(--ln)}
+.scroll.stk{overflow-x:auto;border-bottom:1px solid var(--ln)}.cpfl{position:fixed;z-index:9;overflow:hidden;background:var(--bg);box-shadow:0 6px 10px -6px rgba(5,49,126,.35);pointer-events:none}.cpfl[hidden]{display:none}.cpfl table{table-layout:fixed;border-collapse:collapse;margin:0}.cpfl th{position:static!important;box-sizing:border-box}
 .cpt thead th{position:sticky;top:0;z-index:3;background:var(--bg);box-shadow:inset 0 -2px 0 var(--nv);white-space:normal;min-width:4.5em;vertical-align:bottom}
 .rev .rvc{border:1px solid var(--ln);border-left:4px solid var(--grs);border-radius:8px;padding:12px;margin-top:12px;display:grid;gap:10px;background:var(--pan)}.rev .rvc.w{border-left-color:var(--warn)}
 .rev .rvh{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.rev .rvh select{width:auto}.rev .no{color:var(--warn);font-weight:600;font-size:14px}
@@ -1239,7 +1239,11 @@ const CPDEF={uvt:52374,red:100,ine:'RETEFUENTE, RETEICA',
  tasas:{'2026-01':22.36,'2026-02':23.23,'2026-03':23.52,'2026-04':24.76,'2026-05':26.17,'2026-06':26.79,'2026-07':26.79,'2026-08':27.66,'2026-09':27.24,'2026-10':26.59,'2026-11':26.34,'2026-12':27.27},
  cal:{RETEFUENTE:{'2026-01':'2026-02-23','2026-02':'2026-03-24','2026-03':'2026-04-27','2026-04':'2026-05-26','2026-05':'2026-06-24','2026-06':'2026-07-23','2026-07':'2026-08-26','2026-08':'2026-09-22','2026-09':'2026-10-23','2026-10':'2026-11-25','2026-11':'2026-12-23','2026-12':'2027-01-26'},
   IVA:{'2026-B1':'2026-03-24','2026-B2':'2026-05-26','2026-B3':'2026-07-23','2026-B4':'2026-09-22','2026-B5':'2026-11-25','2026-B6':'2027-01-26'},
-  RETEICA:{'2026-06':'2026-07-15','2026-07':'2026-08-18','2026-08':'2026-09-15','2026-09':'2026-10-15','2026-10':'2026-11-17'}}};
+  RETEICA:{}}};
+
+const CPFEST=new Set(['2026-01-01','2026-01-12','2026-03-23','2026-04-02','2026-04-03','2026-05-01','2026-05-18','2026-06-08','2026-06-15','2026-06-29','2026-07-20','2026-08-07','2026-08-17','2026-10-12','2026-11-02','2026-11-16','2026-12-08','2026-12-25','2027-01-01','2027-01-11','2027-03-22','2027-03-25','2027-03-26','2027-05-10','2027-05-31','2027-06-07','2027-07-05','2027-07-20','2027-08-16','2027-10-18','2027-11-01','2027-11-15','2027-12-08','2027-12-25']);
+const cpHabil=iso=>{let d=new Date(iso+'T12:00:00Z');for(;;){const k=d.toISOString().slice(0,10),w=d.getUTCDay();if(w!==0&&w!==6&&!CPFEST.has(k))return k;d=new Date(d.getTime()+864e5)}};
+for(const y of [2026,2027])for(let m=1;m<=12;m++){const ny=m===12?y+1:y,nm=m===12?1:m+1;CPDEF.cal.RETEICA[`${y}-${String(m).padStart(2,'0')}`]=cpHabil(`${ny}-${String(nm).padStart(2,'0')}-15`)}
 const CPC=(()=>{const c=LS.get('cp.cfg',{});return {...CPDEF,...c,tasas:{...CPDEF.tasas,...(c.tasas||{})},cal:Object.fromEntries([...new Set([...Object.keys(CPDEF.cal),...Object.keys(c.cal||{})])].map(k=>[k,{...(CPDEF.cal[k]||{}),...((c.cal||{})[k]||{})}]))}})();
 const cpCfgSave=()=>LS.set('cp.cfg',CPC);
 const cpHoy=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -1355,7 +1359,7 @@ function cpCfgUI(){const e=$('cp-cfgf');if(!e||e.contains(document.activeElement
  <h3>Tasa de interés moratorio (% efectivo anual, la del mes en que se paga)</h3><div class="tgrid">${ms.map(k=>`<label>${RIMES[+k.slice(5,7)-1]} ${k.slice(0,4)}<input type="text" data-t="${k}" value="${String(CPC.tasas[k]).replace('.',',')}"></label>`).join('')}<label>Agregar mes (AAAA-MM)<input type="text" data-tn="1" placeholder="2027-01"></label></div>
  <h3>Calendario de vencimientos</h3><div class="tgrid">${Object.entries(CPC.cal).map(([imp,o])=>Object.keys(o).sort().map(p=>`<label>${esc(imp)} · ${esc(cpPerTxt(p))}<input type="date" data-ci="${esc(imp)}" data-cp="${esc(p)}" value="${esc(o[p])}"></label>`).join('')).join('')}</div>
  <div class="grid3" style="margin-top:10px"><label>Impuesto<input type="text" id="cpn-i" list="cp-dl" placeholder="RETEICA"></label><label>Periodo (AAAA-MM o AAAA-B1…B6)<input type="text" id="cpn-p" placeholder="2026-11"></label><label>Vence<input type="date" id="cpn-f"></label></div><div class="dl" style="margin-top:8px"><button type="button" id="cpn-add">Agregar al calendario</button></div>
- <p class="cap">Fuentes de los valores iniciales: UVT 2026 de la Resolución DIAN 000238 de 2025; tasas de mora DIAN 2026 publicadas mes a mes; calendario DIAN 2026 para NIT terminado en 0. ReteICA Neiva tomado de tus fechas de presentación. Revísalos y ajústalos si tu calendario es otro.</p>`}
+ <p class="cap">Fuentes: UVT 2026, Resolución DIAN 000238 de 2025. Tasas de mora DIAN 2026 certificadas mes a mes. Vencimientos de Retención en la fuente e IVA bimestral 2026 según el Decreto 2229 de 2023 (DUR 1625 de 2016, arts. 1.6.1.13.2.30 y 1.6.1.13.2.33) para NIT terminado en 0. ReteICA Neiva: día 15 del mes siguiente o el hábil siguiente, según el calendario tributario 2026 de la Secretaría de Hacienda de Neiva (se calcula con los festivos de 2026 y 2027). Puedes corregir cualquier fecha.</p>`}
 const cpISO=v=>{if(v==null||v==='')return '';if(typeof v==='number'){const q=XLSX.SSF.parse_date_code(v);return q?`${q.y}-${String(q.m).padStart(2,'0')}-${String(q.d).padStart(2,'0')}`:''}if(typeof v.getFullYear==='function'){const z=new Date(v.getTime()+43200000);return `${z.getFullYear()}-${String(z.getMonth()+1).padStart(2,'0')}-${String(z.getDate()).padStart(2,'0')}`}const s=String(v).trim(),a=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/),b=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);return a?`${a[1]}-${a[2].padStart(2,'0')}-${a[3].padStart(2,'0')}`:b?`${b[3]}-${b[2].padStart(2,'0')}-${b[1].padStart(2,'0')}`:''};
 function cpParse(buf){const wb=XLSX.read(buf,{type:'array',cellFormula:true,cellDates:true});const out=[];
  for(const sn of wb.SheetNames){const ws=wb.Sheets[sn];if(!ws['!ref'])continue;const R=XLSX.utils.decode_range(ws['!ref']),cell=(r,c)=>ws[XLSX.utils.encode_cell({r,c})];
@@ -1492,7 +1496,7 @@ function cpRevHtml(){if(!CP.rev.length)return '';const n=x=>x?nf.format(+x):'';
 function cpRevAdd(x){const at=o=>{if(x.buf&&o)cpAttach(o,x.name,x.buf).then(()=>cpRefresh())};if(x.kind==='pago'){const p={id:cpId(),fecha:x.fpag||'',val:x.val,imp:riU(x.imp),ref:[x.form,...x.nums.filter(n=>n!==x.form)].join(' ')+' · '+x.name,man:''};CP.pagos.push(p);cpCross();at(p);return 'pago'}
  const ex=x.form&&CP.rows.find(r=>cpDig(r.form+' '+r.doc).includes(x.form));const imp=riU(x.imp);
  const base={imp,per:x.per,fp:x.fp,venc:x.venc,vr:x.val};
- if(ex){Object.assign(ex,Object.fromEntries(Object.entries(base).filter(([k,v])=>v)));if(x.fpag){ex.fpag=x.fpag;ex.est='PAGADO'}cpSave();at(ex);return 'act'}
+ if(ex){const dif=[];for(const [k,v] of Object.entries(base)){if(!v)continue;if(!ex[k])ex[k]=v;else if(String(ex[k])!==String(v)&&!(k==='vr'&&cpEval(ex[k]).v===+v))dif.push(`${k==='vr'?'valor':k==='fp'?'presentación':k==='venc'?'vencimiento':k==='per'?'periodo':k}: PDF ${k==='vr'?nf.format(+v):v}`)}if(x.fpag&&!ex.fpag){ex.fpag=x.fpag;ex.est='PAGADO'}if(dif.length)ex.obs=((ex.obs?ex.obs+' · ':'')+'Revisar, '+dif.join(', ')).slice(0,300);cpSave();at(ex);return dif.length?'dif':'act'}
  const nr={id:cpId(),doc:'',form:cpFormTxt({...x,imp}),...base,san:'',fpag:x.fpag||'',int:'',pag:'',est:x.fpag?'PAGADO':'PENDIENTE',obs:'Importada de '+x.name};CP.rows.push(nr);cpSave();at(nr);return 'nueva'}
 $('cp-pdf').addEventListener('change',async e=>{const fs=[...e.target.files];if(!fs.length)return;$('cp-msg').textContent=`Leyendo ${fs.length} PDF…`;let bad=0;
  for(const f of fs){const ab=await f.arrayBuffer();try{const t=await cpPdfText(new Uint8Array(ab.slice(0)));CP.rev.push({...cpPdfParse(t,f.name),buf:ab})}catch(x){bad++;CP.rev.push({id:cpId(),name:f.name,kind:'dec',imp:'',form:'',nums:[],per:'',fp:'',venc:'',val:'',fpag:'',amts:[],ok:false,txt:0,buf:ab});$('cp-msg').textContent='No pude leer '+f.name+': '+(x.message||x)}}
@@ -1503,15 +1507,26 @@ $('cp-rev').addEventListener('change',e=>{const t=e.target,x=CP.rev.find(v=>v.id
 $('cp-rev').addEventListener('click',e=>{const b=e.target.closest('[data-rvok],[data-rvno],[data-rvall]');if(!b)return;
  const ids=b.dataset.rvall?CP.rev.map(x=>x.id):[b.dataset.rvok||b.dataset.rvno];const msg=[];
  if(b.dataset.rvno)CP.rev=CP.rev.filter(x=>x.id!==b.dataset.rvno);
- else{CP.undo={rows:CP.rows.map(r=>({...r})),pagos:CP.pagos.slice()};for(const id of ids){const x=CP.rev.find(v=>v.id===id);if(!x)continue;if(!x.val||!x.imp){msg.push(`${x.name}: falta impuesto o valor`);continue}const k=cpRevAdd(x);msg.push(`${x.name}: ${k==='pago'?'pago agregado':k==='act'?'declaración actualizada':'declaración agregada'}`);CP.rev=CP.rev.filter(v=>v.id!==id)}$('cp-undo').hidden=false}
+ else{CP.undo={rows:CP.rows.map(r=>({...r})),pagos:CP.pagos.slice()};for(const id of ids){const x=CP.rev.find(v=>v.id===id);if(!x)continue;if(!x.val||!x.imp){msg.push(`${x.name}: falta impuesto o valor`);continue}const k=cpRevAdd(x);msg.push(`${x.name}: ${k==='pago'?'pago agregado y cruzado':k==='act'?'completé los datos que faltaban':k==='dif'?'completé lo que faltaba; hay datos distintos, quedaron en Observaciones':'declaración agregada'}`);CP.rev=CP.rev.filter(v=>v.id!==id)}$('cp-undo').hidden=false}
  $('cp-msg').textContent=msg.join(' · ');$('cp-rev').innerHTML=cpRevHtml();cpRefresh()});
-function goSub(s){s=s==='cp'?'cp':'ri';$('sub-ri').hidden=s!=='ri';$('sub-cp').hidden=s!=='cp';for(const b of document.querySelectorAll('#isub button'))b.classList.toggle('on',b.dataset.s===s),b.setAttribute('aria-current',b.dataset.s===s);LS.set('isub',s);if(s==='cp'){cpFilters();cpView()}}
+function cpStick(){const ab=($('appbar')||{}).offsetHeight||0,on=!$('sub-cp').hidden&&!$('m-impuestos').hidden;
+ for(const fl of document.querySelectorAll('.cpfl'))if(!fl._t||!fl._t.isConnected){fl.remove()}
+ for(const w of document.querySelectorAll('#sub-cp .scroll.stk')){const t=w.querySelector('table'),th=t&&t.tHead;if(!th)continue;let fl=t._fl;
+  const r=w.getBoundingClientRect(),hh=th.offsetHeight,show=on&&r.top<ab&&r.bottom>ab+hh+30;
+  if(!show){if(fl)fl.hidden=true;continue}
+  if(!fl){fl=document.createElement('div');fl.className='cpfl';const ct=document.createElement('table');ct.className=t.className;ct.appendChild(th.cloneNode(true));fl.appendChild(ct);document.body.appendChild(fl);fl._t=t;t._fl=fl}
+  fl.hidden=false;fl.style.top=ab+'px';fl.style.left=r.left+'px';fl.style.width=w.clientWidth+'px';const ct=fl.firstChild;ct.style.width=t.offsetWidth+'px';ct.style.transform=`translateX(${-w.scrollLeft}px)`;
+  const os=th.rows[0].cells,cs=ct.tHead.rows[0].cells;for(let i=0;i<os.length&&i<cs.length;i++){const x=os[i].getBoundingClientRect().width+'px';cs[i].style.width=x;cs[i].style.minWidth=x;cs[i].style.maxWidth=x}}}
+let cpStT=0;const cpStQ=()=>{if(cpStT)return;cpStT=requestAnimationFrame(()=>{cpStT=0;cpStick()})};
+window.addEventListener('scroll',cpStQ,{passive:true});window.addEventListener('resize',cpStQ);document.addEventListener('scroll',cpStQ,{capture:true,passive:true});
+new MutationObserver(cpStQ).observe($('cp-view'),{childList:true});
+function goSub(s){s=s==='cp'?'cp':'ri';$('sub-ri').hidden=s!=='ri';$('sub-cp').hidden=s!=='cp';for(const b of document.querySelectorAll('#isub button'))b.classList.toggle('on',b.dataset.s===s),b.setAttribute('aria-current',b.dataset.s===s);LS.set('isub',s);if(s==='cp'){cpFilters();cpView()}cpStQ()}
 $('isub').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b)goSub(b.dataset.s)});
 goSub(LS.get('isub','ri'));
 
 
 const MODS=['estados','impuestos','supersalud','exogena'];
-function goMod(m,push){if(!MODS.includes(m))m='estados';for(const x of MODS){$('m-'+x).hidden=x!==m}for(const b of $('mods').querySelectorAll('button'))b.setAttribute('aria-selected',b.dataset.m===m);LS.set('mod',m);if(push&&location.hash!=='#'+m)try{history.replaceState(null,'','#'+m)}catch(e){}if(m==='estados')requestAnimationFrame(drawWF);if(push)window.scrollTo(0,0)}
+function goMod(m,push){if(!MODS.includes(m))m='estados';setTimeout(cpStQ,0);for(const x of MODS){$('m-'+x).hidden=x!==m}for(const b of $('mods').querySelectorAll('button'))b.setAttribute('aria-selected',b.dataset.m===m);LS.set('mod',m);if(push&&location.hash!=='#'+m)try{history.replaceState(null,'','#'+m)}catch(e){}if(m==='estados')requestAnimationFrame(drawWF);if(push)window.scrollTo(0,0)}
 $('mods').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goMod(b.dataset.m,1)});
 $('mods').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const bs=[...$('mods').querySelectorAll('button')];const i=bs.indexOf(document.activeElement);if(i<0)return;const n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];n.focus();goMod(n.dataset.m,1)});
 window.addEventListener('hashchange',()=>goMod(location.hash.slice(1)));
