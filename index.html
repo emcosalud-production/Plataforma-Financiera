@@ -155,6 +155,13 @@ table.ri td.w,table.ri th.w{width:22%}
 .cpt select.est{font-weight:700;border-radius:99px;min-width:8.5em}.cpt select.e-PAGADO{background:color-mix(in srgb,var(--grs) 18%,var(--bg));color:var(--gr)}.cpt select.e-PENDIENTE{background:color-mix(in srgb,var(--warn) 16%,var(--bg));color:var(--warn)}.cpt select.e-INEFICAZ{background:color-mix(in srgb,var(--bad) 14%,var(--bg));color:var(--bad)}.cpt select.e-PAGOPARCIAL{background:color-mix(in srgb,var(--nv) 12%,var(--bg));color:var(--ac)}
 .cpt tr.grp td{background:var(--nv);color:#fff;font-weight:700;padding:6px 8px;border-left:4px solid var(--grs)}
 .cpt tr.sub td{font-weight:700;background:var(--pan);color:var(--ac);padding:6px 4px}.cpt tr.t td{font-weight:800;background:color-mix(in srgb,var(--grs) 16%,var(--bg));color:var(--ac);border-top:2px solid var(--grs);padding:8px 4px}
+.cpt td.fm small.cl{display:block;font-size:12px;line-height:1.35;color:var(--mut);padding:2px 5px 4px;max-width:26em;white-space:normal}.cpt td.fm small.cl.e{color:var(--bad)}.cpt td.fm small.cl.w{color:var(--warn)}.cpt td.fm small.cl b{color:var(--ac)}
+.cpt .sg{display:block;color:var(--ac)}.cpt .sg button{min-height:24px;padding:0 8px;font-size:12px;border-radius:99px;margin-left:4px;border-color:var(--grs);color:var(--gr)}
+.cpt input.x.au::placeholder{color:var(--mut);font-style:italic}.cpt input.cal{color:var(--gr);font-weight:600}
+.cpt td.cr .ok{color:var(--ok);font-weight:700}.cpt td.cr .no{color:var(--warn);font-weight:700}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(12em,1fr));gap:8px;margin-top:6px}.tgrid label{display:grid;gap:3px;font-size:13px;font-weight:600}
+#cp-cfgf h3{font-size:16px;color:var(--ac);margin:18px 0 4px}#cp-cfgf .grid3 label{display:grid;gap:4px;font-size:14px;font-weight:600}
+label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:6px;font-weight:600;cursor:pointer;position:relative}label.fbtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .cpt button.del{min-height:30px;width:30px;padding:0;border:1px solid transparent;background:none;color:var(--mut);font-size:18px;line-height:1}.cpt button.del:hover{border-color:var(--bad);color:var(--bad)}
 .pend{background:color-mix(in srgb,var(--warn) 14%,var(--bg));border-left:3px solid var(--warn);padding:10px 12px;font-size:14px;margin:0 0 14px}
 @media(max-width:860px){.top,.vis{grid-template-columns:minmax(0,1fr)}}
@@ -238,6 +245,7 @@ table.ri td.w,table.ri th.w{width:22%}
     <div class="kpis" id="cp-kpis"></div>
    </div>
    <form class="load" id="cp-load">
+    <label>Calcular sanción e intereses al<small>Fecha a la que se liquidan las declaraciones sin pagar</small><input type="date" id="cp-fc"></label>
     <div class="row2"><label>Impuesto<select id="cp-fi"></select></label><label>Estado<select id="cp-fe"></select></label></div>
     <div class="row2"><label>Año de presentación<select id="cp-fy"></select></label><label>Buscar<input type="text" id="cp-fq" placeholder="Formulario, documento…"></label></div>
     <div class="dl"><button type="button" class="pri" id="cp-add">+ Agregar declaración</button><button type="button" id="cp-ri">Traer ReteICA del periodo</button></div>
@@ -247,6 +255,8 @@ table.ri td.w,table.ri th.w{width:22%}
    </form>
   </div>
   <div id="cp-view"></div>
+  <details class="cfg"><summary>Ajustes del cálculo: tasas de mora, UVT, sanción reducida y calendario de vencimientos</summary><div id="cp-cfgf"></div></details>
+  <details class="cfg"><summary>Cómo calcula la página la sanción, los intereses y la ineficacia</summary><div class="doc" style="margin:10px 0 0"><p><b>Intereses de mora</b> (arts. 634 y 635 ET): VR × tasa de mora del mes en que se paga ÷ 365 × días desde el vencimiento hasta el pago (o hasta la fecha de cálculo), sin capitalizar, aproximado a miles.</p><p><b>Ineficacia</b> (art. 580-1 ET): las declaraciones de retención (Retefuente y ReteICA, se puede cambiar en Ajustes) quedan sin efecto si el pago total no se hace dentro de los 2 meses siguientes al vencimiento.</p><p><b>Sanción de extemporaneidad</b> (art. 641 ET): 5% del impuesto o retención por cada mes o fracción de retraso, sin pasar del 100%, con mínimo de 10 UVT. Para una ineficaz se cuenta desde el vencimiento hasta la fecha de cálculo, que es cuando se presentaría de nuevo. Si aplica la reducción del art. 640, elígela en Ajustes.</p><p>Los valores calculados se ven en gris cursiva. Si escribes tu propio valor, la página lo respeta y te muestra el cálculo al lado con el botón "Usar cálculo".</p></div></details>
   <details class="cfg"><summary>Cómo escribir operaciones en las casillas de valores</summary><div class="doc" style="margin:10px 0 0"><p>Escribe un número o una operación, con o sin el signo igual: <b>135845000+1000</b>, <b>=1.470.000+24.486.000</b>, <b>=(120000*3)-5000</b>. Puedes usar + − * / % ^ y paréntesis.</p><p>Puedes referirte a otras casillas de la misma fila: <b>VR</b> (valor declarado), <b>SAN</b> (sanción), <b>INT</b> (intereses) y <b>TOT</b> (total a pagar). Ejemplos: sanción por extemporaneidad de tres meses <b>=VR*5%*3</b>; pagado sin sanción <b>=VR+INT</b>.</p><p>Al entrar a la casilla ves la operación; al salir ves el resultado. Las casillas con operación quedan subrayadas en verde. Si VR pagado está vacío y el estado es Pagado, se toma el total a pagar.</p><p>Los datos se guardan en este navegador. Para compartirlos con el equipo, exporta a Excel y que cada persona lo importe; el Excel conserva las operaciones como fórmulas.</p></div></details>
  </div>
  <div class="sect"><h2>Lo que sigue en este módulo</h2><div class="cards"><div class="card"><span class="per">Mensual</span><h3>Retención en la fuente</h3><p>Retenciones practicadas por concepto, a partir de las cuentas de retención.</p><ul><li>Balance por terceros del mes</li><li>Formato de declaración que usas</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Bimestral</span><h3>IVA</h3><p>IVA generado y descontable del bimestre.</p><ul><li>Auxiliares de IVA</li><li>Formato de declaración</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Anual por municipio</span><h3>ICA</h3><p>Ingresos por municipio y liquidación del impuesto en cada uno.</p><ul><li>Ingresos por sede o municipio</li><li>Tarifas y formularios municipales</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Anual</span><h3>Renta</h3><p>Depuración de la renta a partir de los estados financieros del año.</p><ul><li>Balance de diciembre</li><li>Formato de depuración que usas</li></ul><span class="st">En construcción</span></div></div></div>
@@ -1187,8 +1197,8 @@ riCfgUI();riView();
 if(RI.aux)riDB('get').then(v=>{if(v&&v.rows&&RI.aux&&v.name===RI.aux.name)RI.det=v.rows});
 // ===== CONTROL DE PAGO DE IMPUESTOS =====
 const CPI=['RETEFUENTE','IVA','RETEICA','ICA','RENTA'],CPE=['PENDIENTE','PAGADO','INEFICAZ','PAGO PARCIAL'];
-const CP={rows:LS.get('cp.rows',[]),undo:null};
-const cpSave=()=>LS.set('cp.rows',CP.rows);
+const CP={rows:LS.get('cp.rows',[]),pagos:LS.get('cp.pagos',[]),fc:LS.get('cp.fc',''),undo:null};
+const cpSave=()=>{LS.set('cp.rows',CP.rows);LS.set('cp.pagos',CP.pagos);LS.set('cp.fc',CP.fc)};
 const cpId=()=>Math.random().toString(36).slice(2,10);
 const nf2=new Intl.NumberFormat('es-CO',{maximumFractionDigits:2});
 function cpTok(s){s=String(s??'').trim().replace(/^=/,'').replace(/\$/g,'').replace(/\s+/g,'').toUpperCase().replace(/×/g,'*').replace(/÷/g,'/').replace(/X/g,'*');
@@ -1210,64 +1220,120 @@ function cpEval(s,V={}){if(s==null||String(s).trim()===''||String(s).trim()==='=
   const v=ex();if(p<T.length)throw new Error('sobra "'+(pk().o||pk().id||pk().n)+'"');return {v:Math.round(v*100)/100,f:T.length>1}}
  catch(e){return {err:e.message}}}
 function cpXf(s,ref){const T=cpTok(s);return T.map(t=>t.n!=null?String(t.n):t.id?ref[t.id]:t.o).join('')}
-function cpCalc(r){const vr=cpEval(r.vr),san=cpEval(r.san,{VR:vr.v||0}),it=cpEval(r.int,{VR:vr.v||0,SAN:san.v||0});
+const CPDEF={uvt:52374,red:100,ine:'RETEFUENTE, RETEICA',
+ tasas:{'2026-01':22.36,'2026-02':23.23,'2026-03':23.52,'2026-04':24.76,'2026-05':26.17,'2026-06':26.79,'2026-07':26.79,'2026-08':27.66,'2026-09':27.24,'2026-10':26.59,'2026-11':26.34,'2026-12':27.27},
+ cal:{RETEFUENTE:{'2026-01':'2026-02-23','2026-02':'2026-03-24','2026-03':'2026-04-27','2026-04':'2026-05-26','2026-05':'2026-06-24','2026-06':'2026-07-23','2026-07':'2026-08-26','2026-08':'2026-09-22','2026-09':'2026-10-23','2026-10':'2026-11-25','2026-11':'2026-12-23','2026-12':'2027-01-26'},
+  IVA:{'2026-B1':'2026-03-24','2026-B2':'2026-05-26','2026-B3':'2026-07-23','2026-B4':'2026-09-22','2026-B5':'2026-11-25','2026-B6':'2027-01-26'},
+  RETEICA:{'2026-06':'2026-07-15','2026-07':'2026-08-18','2026-08':'2026-09-15','2026-09':'2026-10-15','2026-10':'2026-11-17'}}};
+const CPC=(()=>{const c=LS.get('cp.cfg',{});return {...CPDEF,...c,tasas:{...CPDEF.tasas,...(c.tasas||{})},cal:Object.fromEntries([...new Set([...Object.keys(CPDEF.cal),...Object.keys(c.cal||{})])].map(k=>[k,{...(CPDEF.cal[k]||{}),...((c.cal||{})[k]||{})}]))}})();
+const cpCfgSave=()=>LS.set('cp.cfg',CPC);
+const cpHoy=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+if(!CP.fc)CP.fc=cpHoy();
+const dP=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)},dDays=(a,b)=>Math.round((dP(b)-dP(a))/864e5);
+const addM=(s,n)=>{const [y,m,d]=s.split('-').map(Number),t=new Date(Date.UTC(y,m-1+n,1)),last=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)).getUTCDate();return new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),Math.min(d,last))).toISOString().slice(0,10)};
+const mFrac=(a,b)=>{if(!a||!b||b<=a)return 0;let m=0;while(addM(a,m)<b&&m<240)m++;return m};
+const fD=s=>s?s.split('-').reverse().join('/'):'';
+const CPMES=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'],CPMA=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+function cpPer(r){if(r.per)return r.per;const t=riU(r.form),y0=(t.match(/\b(20\d\d)\b/)||[])[1],fy=r.fp?+r.fp.slice(0,4):null,fm=r.fp?+r.fp.slice(5,7):null;
+ if(/IVA/.test(riU(r.imp))){const b=t.match(/\bB(?:IM\w*|M)\.?\s*(\d)\b/);if(!b)return '';const n=+b[1];let y=y0?+y0:fy;if(!y)return '';if(!y0&&fm&&n*2>=fm)y--;return `${y}-B${n}`}
+ if(/RENTA|ICA$/.test(riU(r.imp))&&!/RETE/.test(riU(r.imp))){const y=y0?+y0:(fy?fy-1:null);return y?String(y):''}
+ let m=0;const w=t.split(/[^A-Z0-9]+/);CPMES.forEach((x,i)=>{if(!m&&w.includes(x))m=i+1});CPMA.forEach((x,i)=>{if(!m&&w.includes(x))m=i+1});
+ if(!m){const q=t.match(/^(\d{1,2})\b/);if(q&&+q[1]>=1&&+q[1]<=12)m=+q[1]}
+ if(!m)return '';let y=y0?+y0:fy;if(!y)return '';if(!y0&&fm&&m>=fm)y--;return `${y}-${String(m).padStart(2,'0')}`}
+const cpPerTxt=p=>!p?'':/-B\d$/.test(p)?`Bimestre ${p.slice(-1)} de ${p.slice(0,4)}`:/^\d{4}$/.test(p)?`Año ${p}`:`${RIMES[+p.slice(5,7)-1]} de ${p.slice(0,4)}`;
+function cpTasa(f){const k=f.slice(0,7);if(CPC.tasas[k]!=null)return {t:+CPC.tasas[k],k,fb:false};const ks=Object.keys(CPC.tasas).filter(x=>x<=k).sort();const u=ks[ks.length-1];return u?{t:+CPC.tasas[u],k:u,fb:true}:{t:0,k:'',fb:true}}
+const cpIsRet=imp=>String(CPC.ine||'').split(/[,;]+/).map(riU).filter(Boolean).includes(riU(imp));
+const r1k=x=>Math.round(x/1000)*1000;
+function cpAuto(r,vr){const per=cpPer(r),venc=r.venc||((CPC.cal[riU(r.imp)]||{})[per])||'',paid=r.est==='PAGADO'||r.est==='PAGO PARCIAL';
+ const fref=paid&&r.fpag?r.fpag:CP.fc,A={per,venc,vencCal:!r.venc&&!!venc,fref,paid,dias:0,intS:0,sanS:0,mSan:0,ine:false,lim:'',late:false,tasa:null};
+ if(!venc){A.cl=['w','Falta la fecha de vencimiento: escríbela en la columna Vence o en el calendario de Ajustes.'];A.ce=paid?r.est:'PENDIENTE';return A}
+ A.dias=Math.max(0,dDays(venc,fref));A.tasa=cpTasa(fref);
+ A.intS=A.dias&&vr>0?r1k(vr*A.tasa.t/100/365*A.dias):0;
+ A.lim=cpIsRet(r.imp)?addM(venc,2):'';
+ A.ine=!!A.lim&&vr>0&&(paid?(!!r.fpag&&r.fpag>A.lim):fref>A.lim);
+ A.late=!!r.fp&&r.fp>venc;
+ A.mSan=A.ine?mFrac(venc,fref):A.late?mFrac(venc,r.fp):0;
+ A.sanS=A.mSan&&vr>0?r1k(Math.max(10*CPC.uvt,Math.min(vr,vr*0.05*A.mSan)*(+CPC.red||100)/100)):0;
+ A.ce=paid?r.est:A.ine?'INEFICAZ':'PENDIENTE';
+ const pre=A.late&&!A.ine?`Presentada extemporánea (${A.mSan} mes${A.mSan>1?'es':''} después del vencimiento). `:'';
+ const mora=A.dias?`${A.dias} días de mora a ${String(A.tasa.t).replace('.',',')}% (tasa de ${RIMES[+A.tasa.k.slice(5,7)-1]?.toLowerCase()||'?'}${A.tasa.fb?', la última que hay en Ajustes':''})`:'sin mora';
+ if(paid&&A.ine)A.cl=['e',`Pagada el ${fD(r.fpag)}, después del plazo de eficacia (${fD(A.lim)}): la declaración quedó ineficaz y hay que presentarla de nuevo con sanción de ${A.mSan} meses. ${mora}.`];
+ else if(paid)A.cl=[A.dias?'w':'',pre+(r.fpag?`Pagada el ${fD(r.fpag)}`:'Pagada, sin fecha de pago')+(A.dias?` con ${mora}.`:' a tiempo.')];
+ else if(A.ine)A.cl=['e',`Ineficaz: no se pagó a más tardar el ${fD(A.lim)}. Al ${fD(fref)}: sanción de ${A.mSan} mes${A.mSan>1?'es':''} × 5% e intereses por ${mora}.`];
+ else if(A.lim)A.cl=['w',pre+`Pendiente: pagar a más tardar el ${fD(A.lim)} para que no quede ineficaz (faltan ${dDays(fref,A.lim)} días). Al ${fD(fref)}: ${mora}.`];
+ else A.cl=[A.dias?'w':'',pre+(A.dias?`Pendiente con ${mora} al ${fD(fref)}.`:`Pendiente; vence el ${fD(venc)}.`)];
+ return A}
+function cpCalc(r){const vr=cpEval(r.vr),A=cpAuto(r,vr.v||0);
+ const auto=(f,s,V)=>{const e=cpEval(r[f],V);return e.v==null&&!e.err&&s?{v:s,auto:true}:e};
+ const san=auto('san',A.sanS,{VR:vr.v||0}),it=auto('int',A.intS,{VR:vr.v||0,SAN:san.v||0});
  const tot=(vr.v||0)+(san.v||0)+(it.v||0),pg=cpEval(r.pag,{VR:vr.v||0,SAN:san.v||0,INT:it.v||0,TOT:tot});
  const pag=pg.v!=null?pg.v:(r.est==='PAGADO'?tot:0),pend=r.est==='PAGADO'?0:Math.max(0,tot-pag);
- return {vr,san,it,pg,tot,pag,auto:pg.v==null&&r.est==='PAGADO',pend}}
-const cpOrd=i=>{const k=CPI.indexOf(i);return k<0?99:k};
+ return {vr,san,it,pg,tot,pag,auto:pg.v==null&&r.est==='PAGADO',pend,A}}
+function cpSync(){let ch=0;for(const r of CP.rows){if(r.est==='PAGADO'||r.est==='PAGO PARCIAL')continue;const a=cpAuto(r,cpEval(r.vr).v||0);if(r.est!==a.ce){r.est=a.ce;ch=1}}if(ch)cpSave()}
+// ---- pagos y cruce
+const cpDig=s=>(String(s||'').match(/\d{9,}/g)||[]);
+function cpCross(){const open=new Set();
+ for(const r of CP.rows)if(r.src==='pagos'){r.pag='';r.fpag='';r.est='PENDIENTE';delete r.src}
+ for(const p of CP.pagos){p.dec=p.man&&CP.rows.some(r=>r.id===p.man)?p.man:'';p.how=p.dec?'Asignado a mano':'';
+  if(!p.dec){const ds=cpDig(p.ref);let r=ds.length&&CP.rows.find(r=>cpDig(r.form+' '+r.doc).some(d=>ds.includes(d)));if(r){p.dec=r.id;p.how='Mismo número de formulario'}}
+  if(!p.dec){const v=cpEval(p.val).v||0;let best=null,bd=1e18;for(const r of CP.rows){if(r.est==='PAGADO'&&r.src!=='pagos')continue;if(p.imp&&riU(p.imp)!==riU(r.imp))continue;const c=cpCalc(r);for(const t of [c.tot,c.vr.v||0]){const d=Math.abs(t-v);if(d<=1000&&d<bd){bd=d;best=r}}}if(best){p.dec=best.id;p.how='Mismo valor'+(p.imp?' e impuesto':'')}}}
+ const by={};for(const p of CP.pagos)if(p.dec)(by[p.dec]=by[p.dec]||[]).push(p);
+ for(const [id,ps] of Object.entries(by)){const r=CP.rows.find(x=>x.id===id);if(!r)continue;const s=ps.reduce((a,p)=>a+(cpEval(p.val).v||0),0);
+  r.src='pagos';r.fpag=ps.map(p=>p.fecha).filter(Boolean).sort().pop()||'';r.pag=String(s);r.est='PAGADO';const c=cpCalc(r);if(s<c.tot-1000)r.est='PAGO PARCIAL'}
+ cpSave()}
 function cpFilt(){const fi=$('cp-fi').value,fe=$('cp-fe').value,fy=$('cp-fy').value,q=riU($('cp-fq').value);
  return CP.rows.filter(r=>(!fi||r.imp===fi)&&(!fe||r.est===fe)&&(!fy||String(r.fp||'').slice(0,4)===fy)&&(!q||riU([r.doc,r.form,r.obs,r.imp].join(' ')).includes(q)))
-  .sort((a,b)=>cpOrd(a.imp)-cpOrd(b.imp)||String(a.imp).localeCompare(b.imp)||String(a.fp||'9').localeCompare(String(b.fp||'9'))||String(a.form).localeCompare(String(b.form)))}
+  .sort((a,b)=>cpOrd(a.imp)-cpOrd(b.imp)||String(a.imp).localeCompare(b.imp)||String(cpPer(a)||a.fp||'9').localeCompare(String(cpPer(b)||b.fp||'9'))||String(a.form).localeCompare(String(b.form)))}
+const cpOrd=i=>{const k=CPI.indexOf(i);return k<0?99:k};
 function cpFilters(){const sel=(id,ops,all)=>{const e=$(id),v=e.value;e.innerHTML=`<option value="">${all}</option>`+ops.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')};
  const imps=[...new Set([...CPI,...CP.rows.map(r=>r.imp).filter(Boolean)])].sort((a,b)=>cpOrd(a)-cpOrd(b)||a.localeCompare(b));
- sel('cp-fi',imps,'Todos');sel('cp-fe',CPE,'Todos');sel('cp-fy',[...new Set(CP.rows.map(r=>String(r.fp||'').slice(0,4)).filter(Boolean))].sort().reverse(),'Todos')}
-function cpView(){
+ sel('cp-fi',imps,'Todos');sel('cp-fe',CPE,'Todos');sel('cp-fy',[...new Set(CP.rows.map(r=>String(r.fp||'').slice(0,4)).filter(Boolean))].sort().reverse(),'Todos');$('cp-fc').value=CP.fc}
+function cpView(){cpSync();
  const L=cpFilt(),C=new Map(L.map(r=>[r.id,cpCalc(r)])),n=x=>x?nf.format(Math.round(x)):'',sum=(rs,f)=>rs.reduce((a,r)=>a+(f(C.get(r.id),r)||0),0);
- const kp=[['Total declarado',sum(L,c=>c.vr.v)],['Sanciones e intereses',sum(L,c=>(c.san.v||0)+(c.it.v||0))],['Pagado',sum(L,c=>c.pag)],['Pendiente por pagar',sum(L,c=>c.pend),L.filter(r=>r.est!=='PAGADO').length]];
- $('cp-kpis').innerHTML=kp.map(([t,x,k])=>`<div class="kpi"><b>${t}</b><span class="big">$${nf.format(Math.round(x))}</span>${k!=null?`<i>${k} declaraci${k===1?'ón':'ones'} sin pagar</i>`:''}</div>`).join('');
- const xin=(r,f,res,ph)=>{const cls=['x',res.err?'bad':'',res.f?'f':''].join(' ');const shown=res.err?r[f]:(res.v==null?'':nf2.format(res.v));return `<input class="${cls}" data-id="${r.id}" data-f="${f}" value="${esc(shown)}" placeholder="${ph||''}" title="${esc(res.err?'Revisa la operación: '+res.err:r[f]?'Operación: '+r[f]:'Escribe un valor u operación')}" aria-label="${f}">`};
+ const kp=[['Total declarado',sum(L,c=>c.vr.v)],['Sanciones e intereses',sum(L,c=>(c.san.v||0)+(c.it.v||0))],['Pagado',sum(L,c=>c.pag)],['Pendiente al '+fD(CP.fc),sum(L,c=>c.pend),L.filter(r=>r.est!=='PAGADO').length]];
+ $('cp-kpis').innerHTML=kp.map(([t,x,k])=>`<div class="kpi"><b>${t}</b><span class="big">$${nf.format(Math.round(x))}</span>${k!=null?`<i>${k} declaraci${k===1?'ón':'ones'} sin pagar · ${L.filter(r=>r.est==='INEFICAZ').length} ineficaces</i>`:''}</div>`).join('');
+ const xin=(r,f,res,ph)=>{const cls=['x',res.err?'bad':'',res.f?'f':'',res.auto?'au':''].join(' ');const shown=res.err?r[f]:res.auto?'':(res.v==null?'':nf2.format(res.v));const pl=res.auto?nf.format(res.v):(ph||'');return `<input class="${cls}" data-id="${r.id}" data-f="${f}" value="${esc(shown)}" placeholder="${pl}" title="${esc(res.err?'Revisa la operación: '+res.err:res.auto?'Calculado por la página. Escribe un valor para reemplazarlo.':r[f]?'Operación: '+r[f]:'Escribe un valor u operación')}" aria-label="${f}">`};
  const tin=(r,f,w,extra='')=>`<input data-id="${r.id}" data-f="${f}" value="${esc(r[f]??'')}" style="min-width:${w}em"${extra}>`;
- const din=(r,f)=>`<input type="date" data-id="${r.id}" data-f="${f}" value="${esc(r[f]||'')}">`;
+ const din=(r,f,v,cl='')=>`<input type="date" class="${cl}" data-id="${r.id}" data-f="${f}" value="${esc(v??r[f]??'')}">`;
  const est=r=>`<select class="est e-${(r.est||'PENDIENTE').replace(/\s/g,'')}" data-id="${r.id}" data-f="est">${CPE.map(o=>`<option${o===r.est?' selected':''}>${o}</option>`).join('')}</select>`;
  const groups=[];for(const r of L){const g=groups[groups.length-1];if(g&&g.k===r.imp)g.rs.push(r);else groups.push({k:r.imp,rs:[r]})}
- const row=r=>{const c=C.get(r.id);return `<tr class="${r.est==='PAGADO'?'pg':''}"><td>${tin(r,'doc',5.5)}</td><td>${tin(r,'imp',6,' list="cp-dl"')}</td><td>${tin(r,'form',17)}</td><td>${din(r,'fp')}</td><td>${xin(r,'vr',c.vr)}</td><td>${xin(r,'san',c.san)}</td><td>${din(r,'fpag')}</td><td>${xin(r,'int',c.it)}</td><td class="n tot">${n(c.tot)}</td><td>${xin(r,'pag',c.pg,c.auto?nf.format(Math.round(c.tot)):'')}</td><td>${est(r)}</td><td class="n pe">${n(c.pend)}</td><td>${tin(r,'obs',10)}</td><td><button type="button" class="del" data-del="${r.id}" aria-label="Eliminar fila" title="Eliminar fila">×</button></td></tr>`};
- const sub=(t,rs,cl)=>`<tr class="${cl}"><td colspan="4">${esc(t)}</td><td class="n">${n(sum(rs,c=>c.vr.v))}</td><td class="n">${n(sum(rs,c=>c.san.v))}</td><td></td><td class="n">${n(sum(rs,c=>c.it.v))}</td><td class="n">${n(sum(rs,c=>c.tot))}</td><td class="n">${n(sum(rs,c=>c.pag))}</td><td></td><td class="n">${n(sum(rs,c=>c.pend))}</td><td colspan="2"></td></tr>`;
- const head=`<thead><tr><th>Doc. SIIMED</th><th>Impuesto</th><th>Formulario</th><th>F. presentación</th><th class="n">VR</th><th class="n">Sanción</th><th>F. de pago</th><th class="n">Intereses</th><th class="n">Total a pagar</th><th class="n">VR pagado</th><th>Estado</th><th class="n">Pendiente</th><th>Observaciones</th><th></th></tr></thead>`;
- const body=groups.map(g=>`<tr class="grp"><td colspan="14">${esc(g.k||'Sin impuesto')} · ${g.rs.length} declaraci${g.rs.length===1?'ón':'ones'}</td></tr>`+g.rs.map(row).join('')+sub('Subtotal '+(g.k||''),g.rs,'sub')).join('')+(L.length?sub('TOTAL',L,'t'):'');
- // resumen por impuesto
- const by=[...new Set(L.map(r=>r.imp))].map(k=>{const rs=L.filter(r=>r.imp===k);return {k,nn:rs.length,vr:sum(rs,c=>c.vr.v),san:sum(rs,c=>c.san.v),it:sum(rs,c=>c.it.v),pag:sum(rs,c=>c.pag),pend:sum(rs,c=>c.pend)}});
+ const sug=(r,c)=>{const o=[];if(!c.san.auto&&c.A.sanS&&Math.abs((c.san.v||0)-c.A.sanS)>=1000)o.push(['san',`sanción ${n(c.A.sanS)}`]);if(!c.it.auto&&c.A.intS&&Math.abs((c.it.v||0)-c.A.intS)>=1000&&r.est!=='PAGADO')o.push(['int',`intereses ${n(c.A.intS)}`]);return o.length?` <span class="sg">Cálculo al ${fD(c.A.fref)}: ${o.map(x=>x[1]).join(' · ')} <button type="button" data-use="${r.id}" data-fs="${o.map(x=>x[0]).join(',')}">Usar cálculo</button></span>`:''};
+ const row=r=>{const c=C.get(r.id),A=c.A;return `<tr class="${r.est==='PAGADO'?'pg':''}"><td>${tin(r,'doc',5.5)}</td><td>${tin(r,'imp',7.6,' list="cp-dl"')}</td><td class="fm">${tin(r,'form',17)}<small class="cl ${A.cl[0]}">${A.per?`<b>${esc(cpPerTxt(A.per))}</b> · `:''}${esc(A.cl[1])}${sug(r,c)}</small></td><td>${din(r,'fp')}</td><td>${din(r,'venc',A.venc,A.vencCal?'cal':'')}</td><td>${xin(r,'vr',c.vr)}</td><td>${xin(r,'san',c.san)}</td><td>${din(r,'fpag')}</td><td>${xin(r,'int',c.it)}</td><td class="n tot">${n(c.tot)}</td><td>${xin(r,'pag',c.pg,c.auto?nf.format(Math.round(c.tot)):'')}</td><td>${est(r)}</td><td class="n pe">${n(c.pend)}</td><td>${tin(r,'obs',9)}</td><td><button type="button" class="del" data-del="${r.id}" aria-label="Eliminar fila" title="Eliminar fila">×</button></td></tr>`};
+ const sub=(t,rs,cl)=>`<tr class="${cl}"><td colspan="5">${esc(t)}</td><td class="n">${n(sum(rs,c=>c.vr.v))}</td><td class="n">${n(sum(rs,c=>c.san.v))}</td><td></td><td class="n">${n(sum(rs,c=>c.it.v))}</td><td class="n">${n(sum(rs,c=>c.tot))}</td><td class="n">${n(sum(rs,c=>c.pag))}</td><td></td><td class="n">${n(sum(rs,c=>c.pend))}</td><td colspan="2"></td></tr>`;
+ const head=`<thead><tr><th>Doc. SIIMED</th><th>Impuesto</th><th>Formulario y clasificación</th><th>F. presentación</th><th>Vence</th><th class="n">VR</th><th class="n">Sanción</th><th>F. de pago</th><th class="n">Intereses</th><th class="n">Total a pagar</th><th class="n">VR pagado</th><th>Estado</th><th class="n">Pendiente</th><th>Observaciones</th><th></th></tr></thead>`;
+ const body=groups.map(g=>`<tr class="grp"><td colspan="15">${esc(g.k||'Sin impuesto')} · ${g.rs.length} declaraci${g.rs.length===1?'ón':'ones'}</td></tr>`+g.rs.map(row).join('')+sub('Subtotal '+(g.k||''),g.rs,'sub')).join('')+(L.length?sub('TOTAL',L,'t'):'');
+ const by=[...new Set(L.map(r=>r.imp))].map(k=>{const rs=L.filter(r=>r.imp===k);return {k,nn:rs.length,ni:rs.filter(r=>r.est==='INEFICAZ').length,vr:sum(rs,c=>c.vr.v),san:sum(rs,c=>c.san.v),it:sum(rs,c=>c.it.v),pag:sum(rs,c=>c.pag),pend:sum(rs,c=>c.pend)}});
  const bar=x=>{const t=x.pag+x.pend||1;return `<div class="nbar" title="Pagado ${n(x.pag)} · pendiente ${n(x.pend)}"><i style="width:${(x.pag/t*100).toFixed(1)}%;background:var(--grs)"></i><i style="width:${(x.pend/t*100).toFixed(1)}%;background:var(--warn)"></i></div><small class="cap">${(x.pag/t*100).toFixed(0)}% pagado</small>`};
- const res=by.length?`<div class="sect"><h2>Resumen por impuesto</h2><div class="leg"><span style="--c:var(--grs)">Pagado</span><span style="--c:var(--warn)">Pendiente</span></div><div class="scroll"><table class="ri"><thead><tr><th>Impuesto</th><th class="n">Declaraciones</th><th class="n">Declarado</th><th class="n">Sanciones</th><th class="n">Intereses</th><th class="n">Pagado</th><th class="n">Pendiente</th><th class="w">Avance</th></tr></thead><tbody>${by.map(x=>`<tr><td><b>${esc(x.k||'Sin impuesto')}</b></td><td class="n">${x.nn}</td><td class="n">${n(x.vr)}</td><td class="n">${n(x.san)}</td><td class="n">${n(x.it)}</td><td class="n">${n(x.pag)}</td><td class="n">${n(x.pend)}</td><td class="w">${bar(x)}</td></tr>`).join('')}</tbody></table></div></div>`:'';
+ const res=by.length?`<div class="sect"><h2>Resumen por impuesto</h2><div class="leg"><span style="--c:var(--grs)">Pagado</span><span style="--c:var(--warn)">Pendiente</span></div><div class="scroll"><table class="ri"><thead><tr><th>Impuesto</th><th class="n">Declaraciones</th><th class="n">Ineficaces</th><th class="n">Declarado</th><th class="n">Sanciones</th><th class="n">Intereses</th><th class="n">Pagado</th><th class="n">Pendiente</th><th class="w">Avance</th></tr></thead><tbody>${by.map(x=>`<tr><td><b>${esc(x.k||'Sin impuesto')}</b></td><td class="n">${x.nn}</td><td class="n">${x.ni||''}</td><td class="n">${n(x.vr)}</td><td class="n">${n(x.san)}</td><td class="n">${n(x.it)}</td><td class="n">${n(x.pag)}</td><td class="n">${n(x.pend)}</td><td class="w">${bar(x)}</td></tr>`).join('')}</tbody></table></div></div>`:'';
  const bad=L.filter(r=>{const c=C.get(r.id);return c.vr.err||c.san.err||c.it.err||c.pg.err});
  const ck=[];if(bad.length)ck.push(['e',`${bad.length} casilla(s) con una operación que no se puede calcular: quedan en rojo.`]);
- const sinF=L.filter(r=>r.est==='PAGADO'&&!r.fpag);if(sinF.length)ck.push(['w',`${sinF.length} declaración(es) marcadas como pagadas sin fecha de pago.`]);
- const inef=L.filter(r=>r.est==='INEFICAZ');if(inef.length)ck.push(['w',`${inef.length} declaración(es) ineficaces: revisa sanción e intereses antes de volver a presentar. ${inef.map(r=>r.form||r.imp).join(' · ')}`]);
+ const inef=L.filter(r=>r.est==='INEFICAZ');if(inef.length)ck.push(['e',`${inef.length} declaración(es) ineficaces al ${fD(CP.fc)}: ${inef.map(r=>r.form||r.imp).join(' · ')}. Hay que presentarlas de nuevo con sanción de extemporaneidad.`]);
+ const urg=L.filter(r=>{const A=C.get(r.id).A;return r.est==='PENDIENTE'&&A.lim&&dDays(CP.fc,A.lim)<=15});if(urg.length)ck.push(['w',`Por vencer el plazo de eficacia en 15 días o menos: ${urg.map(r=>`${r.form||r.imp} (hasta ${fD(C.get(r.id).A.lim)})`).join(' · ')}.`]);
+ const sinV=L.filter(r=>!C.get(r.id).A.venc);if(sinV.length)ck.push(['w',`${sinV.length} declaración(es) sin fecha de vencimiento: no se puede calcular sanción ni intereses.`]);
+ const sinF=L.filter(r=>r.est==='PAGADO'&&!r.fpag);if(sinF.length)ck.push(['w',`${sinF.length} declaración(es) pagadas sin fecha de pago.`]);
+ const tf=L.filter(r=>{const t=C.get(r.id).A.tasa;return t&&t.fb&&C.get(r.id).A.dias});if(tf.length)ck.push(['w',`Falta la tasa de mora de ${[...new Set(tf.map(r=>C.get(r.id).A.fref.slice(0,7)))].join(', ')}: se usó la última que hay. Agrégala en Ajustes del cálculo.`]);
  $('cp-view').innerHTML=`<datalist id="cp-dl">${[...new Set([...CPI,...CP.rows.map(r=>r.imp)])].filter(Boolean).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`+
-  (CP.rows.length?`<div class="sect"><h2>Declaraciones</h2>${ck.length?`<ul class="checks">${ck.map(c=>`<li class="${c[0]}">${esc(c[1])}</li>`).join('')}</ul>`:''}<div class="scroll"><table class="cpt">${head}<tbody>${body||'<tr><td colspan="14" class="cap">Ninguna declaración con estos filtros.</td></tr>'}</tbody></table></div></div>`+res
-  :`<div class="doc"><h2>Aún no hay declaraciones</h2><p>Importa tu cuadro de control en Excel o agrega la primera declaración con el botón verde.</p></div>`);
- $('cp-ttl').textContent=`Control de pago de impuestos · ${L.length} declaraci${L.length===1?'ón':'ones'}`}
-function cpRefresh(){const a=document.activeElement,k=a&&a.dataset&&a.dataset.id?{id:a.dataset.id,f:a.dataset.f}:null;CP.busy=1;try{cpFilters();cpView()}finally{CP.busy=0}
- if(k){const e=$('cp-view').querySelector(`[data-id="${k.id}"][data-f="${k.f}"]`);if(e){e.focus();if(e.classList.contains('x')){const r=CP.rows.find(x=>x.id===k.id);e.value=r[k.f]??'';e.select&&e.select()}}}}
-function cpSet(id,f,v){const r=CP.rows.find(x=>x.id===id);if(!r)return;r[f]=v;cpSave()}
-$('cp-view').addEventListener('focusin',e=>{const t=e.target;if(!t.classList||!t.classList.contains('x'))return;const r=CP.rows.find(x=>x.id===t.dataset.id);if(r){t.value=r[t.dataset.f]??'';t.select()}});
-$('cp-view').addEventListener('focusout',e=>{const t=e.target;if(CP.busy||!t.isConnected||!t.classList||!t.classList.contains('x'))return;const r=CP.rows.find(x=>x.id===t.dataset.id);if(!r)return;const v=t.value.trim();if(v!==(r[t.dataset.f]??'')){cpSet(t.dataset.id,t.dataset.f,v)}setTimeout(cpRefresh,0)});
-$('cp-view').addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.id||t.classList.contains('x'))return;let v=t.value;if(t.dataset.f==='imp')v=v.trim().toUpperCase();cpSet(t.dataset.id,t.dataset.f,v);setTimeout(cpRefresh,0)});
-$('cp-view').addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.tagName==='INPUT'){e.preventDefault();t.blur()}});
-$('cp-view').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;CP.undo=CP.rows.slice();CP.rows=CP.rows.filter(r=>r.id!==b.dataset.del);cpSave();$('cp-undo').hidden=false;$('cp-msg').textContent='Fila eliminada.';cpRefresh()});
-$('cp-undo').addEventListener('click',()=>{if(!CP.undo)return;CP.rows=CP.undo;CP.undo=null;cpSave();$('cp-undo').hidden=true;$('cp-msg').textContent='Se deshizo el último cambio.';cpRefresh()});
-for(const id of ['cp-fi','cp-fe','cp-fy'])$(id).addEventListener('change',cpView);$('cp-fq').addEventListener('input',cpView);
-$('cp-load').addEventListener('submit',e=>e.preventDefault());
-$('cp-add').addEventListener('click',()=>{const r={id:cpId(),doc:'',imp:$('cp-fi').value||'',form:'',fp:new Date().toISOString().slice(0,10),vr:'',san:'',fpag:'',int:'',pag:'',est:'PENDIENTE',obs:''};CP.rows.push(r);cpSave();$('cp-fe').value='';$('cp-fy').value='';$('cp-fq').value='';cpFilters();cpView();const e=$('cp-view').querySelector(`[data-id="${r.id}"][data-f="${r.imp?'form':'imp'}"]`);if(e){e.focus();e.scrollIntoView({block:'center'})}});
-$('cp-ri').addEventListener('click',()=>{const R=riCalc();if(!R.ok){$('cp-msg').textContent='Primero carga los archivos del mes en la pestaña ReteICA Neiva.';return}
- const m=+$('ri-m').value,y=$('ri-y').value,form=`${String(m).padStart(2,'0')} RETEICA ${RIMES[m-1].toUpperCase()} ${y}`;
- const ex=CP.rows.find(r=>r.imp==='RETEICA'&&riU(r.form)===riU(form));if(ex){ex.vr=String(R.F[20]);cpSave();$('cp-msg').textContent=`Actualicé ${form} con $${nf.format(R.F[20])}.`}
- else{CP.rows.push({id:cpId(),doc:'',imp:'RETEICA',form,fp:'',vr:String(R.F[20]),san:'',fpag:'',int:'',pag:'',est:'PENDIENTE',obs:'Desde el módulo ReteICA Neiva'});cpSave();$('cp-msg').textContent=`Agregué ${form} por $${nf.format(R.F[20])}.`}cpRefresh()});
+  (CP.rows.length?`<div class="sect"><h2>Declaraciones</h2><p class="cap">Sanción e intereses en gris cursiva los calcula la página al ${fD(CP.fc)} (o a la fecha de pago); si escribes un valor, manda el tuyo. La fecha de vencimiento en verde viene del calendario.</p>${ck.length?`<ul class="checks">${ck.map(c=>`<li class="${c[0]}">${esc(c[1])}</li>`).join('')}</ul>`:''}<div class="scroll"><table class="cpt">${head}<tbody>${body||'<tr><td colspan="15" class="cap">Ninguna declaración con estos filtros.</td></tr>'}</tbody></table></div></div>`+res
+  :`<div class="doc"><h2>Aún no hay declaraciones</h2><p>Importa tu cuadro de control en Excel o agrega la primera declaración con el botón azul.</p></div>`)+cpPagosHtml();
+ $('cp-ttl').textContent=`Control de pago de impuestos · ${L.length} declaraci${L.length===1?'ón':'ones'}`;cpCfgUI()}
+function cpPagosHtml(){const opts=p=>`<option value="">Cruce automático</option>`+CP.rows.slice().sort((a,b)=>cpOrd(a.imp)-cpOrd(b.imp)||String(cpPer(a)).localeCompare(cpPer(b))).map(r=>`<option value="${r.id}"${p.man===r.id?' selected':''}>${esc(r.imp+' · '+(r.form||cpPerTxt(cpPer(r))))}</option>`).join('');
+ const dec=p=>{const r=CP.rows.find(x=>x.id===p.dec);return r?`<span class="ok">✓ ${esc(r.form||r.imp)}</span><br><small class="cap">${esc(p.how)}</small>`:`<span class="no">Sin cruzar</span><br><small class="cap">No encontré una declaración con ese número o valor</small>`};
+ return `<div class="sect" id="cp-pagos"><h2>Pagos</h2><p class="cap">Cada pago se cruza con su declaración por el número de formulario que aparezca en la referencia; si no, por el valor (total o VR) del mismo impuesto. Si el cruce no es el correcto, elige la declaración a mano.</p>
+ <div class="dl" style="margin:8px 0 12px"><button type="button" id="cp-padd">+ Agregar pago</button><label class="fbtn">Importar pagos en Excel<input type="file" id="cp-pimp" accept=".xlsx,.xls"></label></div>
+ ${CP.pagos.length?`<div class="scroll"><table class="cpt cpp"><thead><tr><th>Fecha de pago</th><th class="n">Valor</th><th>Impuesto</th><th>Referencia (formulario, recibo 490, banco)</th><th>Declaración</th><th>Cruce</th><th></th></tr></thead><tbody>${CP.pagos.map(p=>{const v=cpEval(p.val);return `<tr><td><input type="date" data-pid="${p.id}" data-f="fecha" value="${esc(p.fecha||'')}"></td><td><input class="x${v.err?' bad':''}" data-pid="${p.id}" data-f="val" value="${esc(v.err?p.val:v.v==null?'':nf2.format(v.v))}"></td><td><input data-pid="${p.id}" data-f="imp" value="${esc(p.imp||'')}" list="cp-dl" style="min-width:7em"></td><td><input data-pid="${p.id}" data-f="ref" value="${esc(p.ref||'')}" style="min-width:16em"></td><td><select data-pid="${p.id}" data-f="man">${opts(p)}</select></td><td class="cr">${dec(p)}</td><td><button type="button" class="del" data-pdel="${p.id}" aria-label="Eliminar pago">×</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="cap">Aún no hay pagos cargados.</p>'}</div>`}
+function cpCfgUI(){const e=$('cp-cfgf');if(!e||e.contains(document.activeElement))return;
+ const ms=[...new Set([...Object.keys(CPC.tasas)])].sort();
+ e.innerHTML=`<div class="grid3"><label>UVT del año<input type="text" data-c="uvt" value="${CPC.uvt}"></label><label>Sanción reducida (art. 640 ET)<select data-c="red">${[[100,'Sin reducción (100%)'],[75,'75% de la sanción'],[50,'50% de la sanción']].map(([v,t])=>`<option value="${v}"${+CPC.red===v?' selected':''}>${t}</option>`).join('')}</select></label><label>Impuestos que quedan ineficaces si no se pagan en 2 meses<input type="text" data-c="ine" value="${esc(CPC.ine)}"></label></div>
+ <h3>Tasa de interés moratorio (% efectivo anual, la del mes en que se paga)</h3><div class="tgrid">${ms.map(k=>`<label>${RIMES[+k.slice(5,7)-1]} ${k.slice(0,4)}<input type="text" data-t="${k}" value="${String(CPC.tasas[k]).replace('.',',')}"></label>`).join('')}<label>Agregar mes (AAAA-MM)<input type="text" data-tn="1" placeholder="2027-01"></label></div>
+ <h3>Calendario de vencimientos</h3><div class="tgrid">${Object.entries(CPC.cal).map(([imp,o])=>Object.keys(o).sort().map(p=>`<label>${esc(imp)} · ${esc(cpPerTxt(p))}<input type="date" data-ci="${esc(imp)}" data-cp="${esc(p)}" value="${esc(o[p])}"></label>`).join('')).join('')}</div>
+ <div class="grid3" style="margin-top:10px"><label>Impuesto<input type="text" id="cpn-i" list="cp-dl" placeholder="RETEICA"></label><label>Periodo (AAAA-MM o AAAA-B1…B6)<input type="text" id="cpn-p" placeholder="2026-11"></label><label>Vence<input type="date" id="cpn-f"></label></div><div class="dl" style="margin-top:8px"><button type="button" id="cpn-add">Agregar al calendario</button></div>
+ <p class="cap">Fuentes de los valores iniciales: UVT 2026 de la Resolución DIAN 000238 de 2025; tasas de mora DIAN 2026 publicadas mes a mes; calendario DIAN 2026 para NIT terminado en 0. ReteICA Neiva tomado de tus fechas de presentación. Revísalos y ajústalos si tu calendario es otro.</p>`}
 const cpISO=v=>{if(v==null||v==='')return '';if(typeof v==='number'){const q=XLSX.SSF.parse_date_code(v);return q?`${q.y}-${String(q.m).padStart(2,'0')}-${String(q.d).padStart(2,'0')}`:''}if(typeof v.getFullYear==='function'){const z=new Date(v.getTime()+43200000);return `${z.getFullYear()}-${String(z.getMonth()+1).padStart(2,'0')}-${String(z.getDate()).padStart(2,'0')}`}const s=String(v).trim(),a=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/),b=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);return a?`${a[1]}-${a[2].padStart(2,'0')}-${a[3].padStart(2,'0')}`:b?`${b[3]}-${b[2].padStart(2,'0')}-${b[1].padStart(2,'0')}`:''};
 function cpParse(buf){const wb=XLSX.read(buf,{type:'array',cellFormula:true,cellDates:true});const out=[];
  for(const sn of wb.SheetNames){const ws=wb.Sheets[sn];if(!ws['!ref'])continue;const R=XLSX.utils.decode_range(ws['!ref']),cell=(r,c)=>ws[XLSX.utils.encode_cell({r,c})];
   let hr=-1;for(let r=R.s.r;r<=Math.min(R.e.r,30)&&hr<0;r++)for(let c=R.s.c;c<=R.e.c;c++){const x=cell(r,c);if(x&&riU(x.v)==='IMPUESTO'){hr=r;break}}if(hr<0)continue;
   const H={};for(let c=R.s.c;c<=R.e.c;c++){const h=riU(cell(hr,c)&&cell(hr,c).v);if(!h)continue;
-   const k=/^DOC/.test(h)?'doc':h==='IMPUESTO'?'imp':/^FORMULARIO/.test(h)?'form':/PRESENTACI/.test(h)?'fp':/^(VR|VALOR)$/.test(h)?'vr':/^SANCI/.test(h)?'san':/FECHA DE PAGO|FECHA PAGO/.test(h)?'fpag':/^INTERES/.test(h)?'int':/^TOTAL/.test(h)?'tot':/PAGADO/.test(h)?'pag':/^ESTADO/.test(h)?'est':/^PENDIENTE/.test(h)?'pend':/^OBS/.test(h)?'obs':null;if(k&&H[k]==null)H[k]=c}
+   const k=/^DOC/.test(h)?'doc':h==='IMPUESTO'?'imp':/^FORMULARIO/.test(h)?'form':/PRESENTACI/.test(h)?'fp':/^(VR|VALOR)$/.test(h)?'vr':/^SANCI/.test(h)?'san':/FECHA DE PAGO|FECHA PAGO/.test(h)?'fpag':/^INTERES/.test(h)?'int':/^TOTAL/.test(h)?'tot':/PAGADO/.test(h)?'pag':/^ESTADO/.test(h)?'est':/^PENDIENTE/.test(h)?'pend':/^OBS/.test(h)?'obs':/^VENCIM/.test(h)?'venc':null;if(k&&H[k]==null)H[k]=c}
   if(H.est==null){let best=-1,bn=0;for(let c=R.s.c;c<=R.e.c;c++){if(Object.values(H).includes(c))continue;let k=0;for(let r=hr+1;r<=R.e.r;r++){const x=cell(r,c);if(x&&/^(PAGADO|PTE|PENDIENTE|INEFICAZ|PAGO PARCIAL)$/.test(riU(x.v)))k++}if(k>bn){bn=k;best=c}}if(best>=0)H.est=best}
   const ours=H.tot!=null,VN={vr:'VR',san:'SAN',int:'INT',tot:'TOT'},CV={};for(const k in VN)if(H[k]!=null)CV[H[k]]=VN[k];
   const tr=(f,r,d=0)=>{if(d>6)throw 0;return f.replace(/^\+/,'').replace(/\$?([A-Z]{1,3})\$?(\d+)/g,(m,col,row)=>{const c=XLSX.utils.decode_col(col);if(+row-1!==r)throw 0;if(CV[c])return CV[c];const x=cell(r,c);if(!x)return '0';if(x.f)return '('+tr(x.f,r,d+1)+')';if(typeof x.v==='number')return String(x.v);throw 0}).replace(/\(\+/g,'(')};
@@ -1277,38 +1343,89 @@ function cpParse(buf){const wb=XLSX.read(buf,{type:'array',cellFormula:true,cell
    let est=riU(tx(r,'est'));est=est==='PTE'||!est?'PENDIENTE':est;if(!CPE.includes(est))est='PENDIENTE';
    const fpv=H.fp!=null&&cell(r,H.fp)?cell(r,H.fp).v:'',fgv=H.fpag!=null&&cell(r,H.fpag)?cell(r,H.fpag).v:'';
    const pag=ours?ex(r,'pag'):'';
-   out.push({id:cpId(),doc:tx(r,'doc'),imp:riU(tx(r,'imp')),form,fp:cpISO(fpv),vr,san:ex(r,'san'),fpag:cpISO(fgv),int:ex(r,'int'),pag,est,obs:tx(r,'obs')})}
-  if(out.length)return {rows:out,sheet:sn}}
+   out.push({id:cpId(),doc:tx(r,'doc'),imp:riU(tx(r,'imp')),form,fp:cpISO(fpv),vr,san:ex(r,'san'),fpag:cpISO(fgv),venc:H.venc!=null&&cell(r,H.venc)?cpISO(cell(r,H.venc).v):'',int:ex(r,'int'),pag,est,obs:tx(r,'obs')})}
+  if(out.length)return {rows:out,sheet:sn,ours}}
  throw new Error('no encontré una hoja con la columna IMPUESTO')}
-$('cp-imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const r=cpParse(new Uint8Array(await f.arrayBuffer()));CP.undo=CP.rows.slice();CP.rows=r.rows;cpSave();$('cp-undo').hidden=!CP.undo.length;$('cp-fi').value='';$('cp-fe').value='';$('cp-fy').value='';$('cp-fq').value='';$('cp-msg').textContent=`Importé ${r.rows.length} declaraciones de ${f.name} (hoja ${r.sheet}).`;cpRefresh()}catch(x){$('cp-msg').textContent='No se pudo importar: '+(x.message||x)}e.target.value=''});
+function cpRefresh(){const a=document.activeElement,k=a&&a.dataset&&(a.dataset.id||a.dataset.pid)?{id:a.dataset.id,pid:a.dataset.pid,f:a.dataset.f}:null;CP.busy=1;try{cpFilters();cpView()}finally{CP.busy=0}
+ if(k){const e=$('cp-view').querySelector(k.id?`[data-id="${k.id}"][data-f="${k.f}"]`:`[data-pid="${k.pid}"][data-f="${k.f}"]`);if(e){e.focus();if(e.classList.contains('x')){const r=k.id?CP.rows.find(x=>x.id===k.id):CP.pagos.find(x=>x.id===k.pid);e.value=r[k.f]??'';e.select&&e.select()}}}}
+function cpSet(id,f,v){const r=CP.rows.find(x=>x.id===id);if(!r)return;r[f]=v;if(f==='est'&&r.src==='pagos')delete r.src;if((f==='fpag'||f==='pag')&&v&&r.est!=='PAGADO'&&r.est!=='PAGO PARCIAL'&&f==='fpag'){}cpSave()}
+const cpRow=t=>t.dataset.id?CP.rows.find(x=>x.id===t.dataset.id):CP.pagos.find(x=>x.id===t.dataset.pid);
+$('cp-view').addEventListener('focusin',e=>{const t=e.target;if(!t.classList||!t.classList.contains('x'))return;const r=cpRow(t);if(r){t.value=r[t.dataset.f]??'';t.select()}});
+$('cp-view').addEventListener('focusout',e=>{const t=e.target;if(CP.busy||!t.isConnected||!t.classList||!t.classList.contains('x'))return;const r=cpRow(t);if(!r)return;const v=t.value.trim();if(v!==(r[t.dataset.f]??'')){r[t.dataset.f]=v;if(t.dataset.pid)cpCross();cpSave()}setTimeout(cpRefresh,0)});
+$('cp-view').addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.classList.contains('x'))return;
+ if(t.dataset.id){let v=t.value;if(t.dataset.f==='imp')v=v.trim().toUpperCase();cpSet(t.dataset.id,t.dataset.f,v);setTimeout(cpRefresh,0)}
+ else if(t.dataset.pid){const p=CP.pagos.find(x=>x.id===t.dataset.pid);if(!p)return;p[t.dataset.f]=t.dataset.f==='imp'?t.value.trim().toUpperCase():t.value;cpCross();setTimeout(cpRefresh,0)}});
+$('cp-view').addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.tagName==='INPUT'){e.preventDefault();t.blur()}});
+$('cp-view').addEventListener('click',e=>{const b=e.target.closest('[data-del],[data-use],[data-pdel],#cp-padd');if(!b)return;
+ if(b.dataset.del){CP.undo={rows:CP.rows.slice(),pagos:CP.pagos.slice()};CP.rows=CP.rows.filter(r=>r.id!==b.dataset.del);cpCross();$('cp-undo').hidden=false;$('cp-msg').textContent='Fila eliminada.'}
+ else if(b.dataset.pdel){CP.undo={rows:CP.rows.map(r=>({...r})),pagos:CP.pagos.slice()};CP.pagos=CP.pagos.filter(p=>p.id!==b.dataset.pdel);cpCross();$('cp-undo').hidden=false;$('cp-msg').textContent='Pago eliminado.'}
+ else if(b.dataset.use){const r=CP.rows.find(x=>x.id===b.dataset.use);if(r){for(const f of b.dataset.fs.split(','))r[f]='';cpSave()}}
+ else if(b.id==='cp-padd'){CP.pagos.push({id:cpId(),fecha:cpHoy(),val:'',imp:'',ref:'',man:''});cpSave();setTimeout(()=>{const x=$('cp-view').querySelector(`[data-pid="${CP.pagos[CP.pagos.length-1].id}"][data-f="val"]`);x&&x.focus()},0)}
+ cpRefresh()});
+$('cp-view').addEventListener('change',async e=>{const t=e.target;if(t.id!=='cp-pimp')return;const f=t.files[0];if(!f)return;try{const ps=cpParsePagos(new Uint8Array(await f.arrayBuffer()));CP.undo={rows:CP.rows.map(r=>({...r})),pagos:CP.pagos.slice()};CP.pagos.push(...ps);cpCross();$('cp-undo').hidden=false;const nc=ps.filter(p=>p.dec).length;$('cp-msg').textContent=`Cargué ${ps.length} pagos de ${f.name}: ${nc} cruzados con su declaración${ps.length-nc?`, ${ps.length-nc} sin cruzar`:''}.`;cpRefresh()}catch(x){$('cp-msg').textContent='No se pudieron leer los pagos: '+(x.message||x)}});
+$('cp-undo').addEventListener('click',()=>{if(!CP.undo)return;if(Array.isArray(CP.undo))CP.rows=CP.undo;else{CP.rows=CP.undo.rows;CP.pagos=CP.undo.pagos}CP.undo=null;cpSave();$('cp-undo').hidden=true;$('cp-msg').textContent='Se deshizo el último cambio.';cpRefresh()});
+for(const id of ['cp-fi','cp-fe','cp-fy'])$(id).addEventListener('change',cpView);$('cp-fq').addEventListener('input',cpView);
+$('cp-fc').addEventListener('change',e=>{if(!e.target.value)return;CP.fc=e.target.value;cpSave();cpView()});
+$('cp-load').addEventListener('submit',e=>e.preventDefault());
+$('cp-add').addEventListener('click',()=>{const r={id:cpId(),doc:'',imp:$('cp-fi').value||'',form:'',fp:cpHoy(),venc:'',vr:'',san:'',fpag:'',int:'',pag:'',est:'PENDIENTE',obs:''};CP.rows.push(r);cpSave();$('cp-fe').value='';$('cp-fy').value='';$('cp-fq').value='';cpFilters();cpView();const e=$('cp-view').querySelector(`[data-id="${r.id}"][data-f="${r.imp?'form':'imp'}"]`);if(e){e.focus();e.scrollIntoView({block:'center'})}});
+$('cp-ri').addEventListener('click',()=>{const R=riCalc();if(!R.ok){$('cp-msg').textContent='Primero carga los archivos del mes en la pestaña ReteICA Neiva.';return}
+ const m=+$('ri-m').value,y=$('ri-y').value,form=`${String(m).padStart(2,'0')} RETEICA ${RIMES[m-1].toUpperCase()} ${y}`;
+ const ex=CP.rows.find(r=>r.imp==='RETEICA'&&riU(r.form)===riU(form));if(ex){ex.vr=String(R.F[20]);cpSave();$('cp-msg').textContent=`Actualicé ${form} con $${nf.format(R.F[20])}.`}
+ else{CP.rows.push({id:cpId(),doc:'',imp:'RETEICA',form,fp:'',venc:RI.cfg.fmax&&/^\d{4}-\d\d-\d\d$/.test(RI.cfg.fmax)?RI.cfg.fmax:'',vr:String(R.F[20]),san:'',fpag:'',int:'',pag:'',est:'PENDIENTE',obs:'Desde el módulo ReteICA Neiva'});cpSave();$('cp-msg').textContent=`Agregué ${form} por $${nf.format(R.F[20])}.`}cpRefresh()});
+$('cp-imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const r=cpParse(new Uint8Array(await f.arrayBuffer()));CP.undo={rows:CP.rows.slice(),pagos:CP.pagos.slice()};
+  let fc='';if(!r.ours)for(const x of r.rows){if(x.est!=='PAGADO'&&x.fpag){if(x.fpag>fc)fc=x.fpag;x.fpag=''}}
+  CP.rows=r.rows;if(fc)CP.fc=fc;cpCross();$('cp-undo').hidden=false;$('cp-fi').value='';$('cp-fe').value='';$('cp-fy').value='';$('cp-fq').value='';
+  $('cp-msg').textContent=`Importé ${r.rows.length} declaraciones de ${f.name} (hoja ${r.sheet}).${fc?` Tomé el ${fD(fc)} como fecha de cálculo de las que no están pagadas.`:''}`;cpRefresh()}catch(x){$('cp-msg').textContent='No se pudo importar: '+(x.message||x)}e.target.value=''});
+function cpParsePagos(buf){const wb=XLSX.read(buf,{type:'array',cellDates:true});
+ for(const sn of wb.SheetNames){const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});const hi=A.findIndex(r=>r&&r.some(x=>/FECHA/.test(riU(x)))&&r.some(x=>/VALOR|^VR|IMPORTE|MONTO/.test(riU(x))));if(hi<0)continue;
+  const h=A[hi].map(riU),ix=re=>h.findIndex(x=>re.test(x)),iF=ix(/FECHA/),iV=ix(/VALOR|^VR|IMPORTE|MONTO/),iI=ix(/IMPUESTO/),iR=h.map((x,i)=>/REFER|FORMUL|DESCRIP|DETALLE|CONCEPTO|NUMERO|RECIBO|DOC/.test(x)?i:-1).filter(i=>i>=0);
+  const out=[];for(const r of A.slice(hi+1)){if(!r)continue;const v=riN(r[iV]);if(!v)continue;out.push({id:cpId(),fecha:cpISO(r[iF]),val:String(v),imp:iI>=0?riU(r[iI]):'',ref:iR.map(i=>r[i]).filter(x=>x!=null&&x!=='').join(' · '),man:''})}
+  if(out.length)return out}
+ throw new Error('no encontré columnas de FECHA y VALOR')}
+$('cp-cfgf').addEventListener('change',e=>{const t=e.target,d=t.dataset;
+ if(d.c){CPC[d.c]=d.c==='uvt'?riN(t.value):d.c==='red'?+t.value:t.value}
+ else if(d.t){const v=riN(t.value);if(v)CPC.tasas[d.t]=v;else delete CPC.tasas[d.t]}
+ else if(d.tn){const k=t.value.trim();if(/^\d{4}-\d\d$/.test(k)&&CPC.tasas[k]==null)CPC.tasas[k]=Object.values(CPC.tasas).slice(-1)[0]||0}
+ else if(d.ci){if(t.value)CPC.cal[d.ci][d.cp]=t.value;else delete CPC.cal[d.ci][d.cp]}
+ else return;cpCfgSave();cpView();cpCfgUI()});
+$('cp-cfgf').addEventListener('click',e=>{if(e.target.id!=='cpn-add')return;const i=riU($('cpn-i').value),p=$('cpn-p').value.trim().toUpperCase().replace(/-B/,'-B'),f=$('cpn-f').value;
+ if(!i||!/^\d{4}(-\d\d|-B[1-6])?$/.test(p)||!f){$('cp-msg').textContent='Para el calendario escribe impuesto, periodo (2026-11 o 2026-B6) y fecha.';return}(CPC.cal[i]=CPC.cal[i]||{})[p]=f;cpCfgSave();$('cp-cfgf').innerHTML='';cpView()});
 function cpXlsx(){const L=cpFilt(),wb=XLSX.utils.book_new(),hoy=new Date(),C=L.map(cpCalc);
- const T=[[ENT],[NIT],['CONTROL DE PAGO DE IMPUESTOS'],[`Generado el ${hoy.toLocaleDateString('es-CO')} · Cifras en pesos colombianos`],[]];
- const H=['DOC EN SIIMED','IMPUESTO','FORMULARIO','FECHA PRESENTACION','VR','SANCION','FECHA DE PAGO','INTERESES','TOTAL A PAGAR','VR PAGADO','ESTADO','PENDIENTE','OBSERVACIONES'];
- const s=[...T,H,...L.map((r,i)=>[r.doc,r.imp,r.form,'',C[i].vr.v??'',C[i].san.v??'','',C[i].it.v??'',C[i].tot,C[i].pag,r.est,C[i].pend,r.obs]),['TOTAL']];
- const ws=XLSX.utils.aoa_to_sheet(s),h0=5,d0=6,dn=d0+L.length-1,K={};K[s.length-1]='t';const A=(r,c)=>XLSX.utils.encode_cell({r,c});
+ const T=[[ENT],[NIT],['CONTROL DE PAGO DE IMPUESTOS'],[`Generado el ${hoy.toLocaleDateString('es-CO')} · Sanción e intereses calculados al ${fD(CP.fc)} · Cifras en pesos`],[]];
+ const K=['doc','imp','form','per','fp','venc','vr','san','fpag','int','tot','pag','est','pend','dias','tasa','cl','obs'];
+ const H=['DOC EN SIIMED','IMPUESTO','FORMULARIO','PERIODO','FECHA PRESENTACION','VENCIMIENTO','VR','SANCION','FECHA DE PAGO','INTERESES','TOTAL A PAGAR','VR PAGADO','ESTADO','PENDIENTE','DIAS DE MORA','TASA MORA %','CLASIFICACION','OBSERVACIONES'];
+ const X=k=>XLSX.utils.encode_col(K.indexOf(k)),ci=k=>K.indexOf(k);
+ const s=[...T,H,...L.map((r,i)=>{const c=C[i],A=c.A;return [r.doc,r.imp,r.form,cpPerTxt(A.per),'','',c.vr.v??'',c.san.v??'','',c.it.v??'',c.tot,c.pag,r.est,c.pend,A.dias||'',A.tasa&&A.dias?A.tasa.t:'',A.cl[1],r.obs]}),['TOTAL']];
+ const ws=XLSX.utils.aoa_to_sheet(s),h0=5,d0=6,dn=d0+L.length-1,KK={};KK[s.length-1]='t';const A1=(r,c)=>XLSX.utils.encode_cell({r,c});
  const ser=iso=>{const [y,m,d]=iso.split('-').map(Number);return Math.round((Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/864e5)};
- L.forEach((r,i)=>{const R=d0+i,rn=R+1,ref={VR:'E'+rn,SAN:'F'+rn,INT:'H'+rn,TOT:'I'+rn};
-  for(const [f,c] of [['vr',4],['san',5],['int',7],['pag',9]]){const x=ws[A(R,c)];if(r[f]&&!cpEval(r[f],{VR:0,SAN:0,INT:0,TOT:0}).err){try{const fx=cpXf(r[f],ref);if(/[-+*/%^()A-Z]/.test(fx.replace(/^-/,'')))x.f=fx}catch(e){}}}
-  if(!r.pag&&r.est==='PAGADO')ws[A(R,9)].f=`I${rn}`;
-  ws[A(R,8)].f=`E${rn}+F${rn}+H${rn}`;ws[A(R,11)].f=`IF(K${rn}="PAGADO",0,MAX(0,I${rn}-J${rn}))`;
-  for(const [f,c] of [['fp',3],['fpag',6]])if(r[f])ws[A(R,c)]={t:'n',v:ser(r[f]),z:'dd/mm/yyyy'}});
- const tr=s.length-1;for(const c of [4,5,7,8,9,11])ws[A(tr,c)]={t:'n',v:C.reduce((a,x)=>a+([0,0,0,0,x.vr.v||0,x.san.v||0,0,x.it.v||0,x.tot,x.pag,0,x.pend][c]),0),f:L.length?`SUBTOTAL(9,${XLSX.utils.encode_col(c)}${d0+1}:${XLSX.utils.encode_col(c)}${dn+1})`:undefined};
- xs(ws,{title:4,head:[h0],kinds:K,nc:13,filter:h0,fend:Math.max(h0,dn)});
+ L.forEach((r,i)=>{const R=d0+i,rn=R+1,ref={VR:X('vr')+rn,SAN:X('san')+rn,INT:X('int')+rn,TOT:X('tot')+rn};
+  for(const f of ['vr','san','int','pag']){const x=ws[A1(R,ci(f))];if(x&&r[f]&&!cpEval(r[f],{VR:0,SAN:0,INT:0,TOT:0}).err){try{const fx=cpXf(r[f],ref);if(/[-+*/%^()A-Z]/.test(fx.replace(/^-/,'')))x.f=fx}catch(e){}}}
+  if(!r.pag&&r.est==='PAGADO')ws[A1(R,ci('pag'))].f=ref.TOT;
+  ws[A1(R,ci('tot'))].f=`${ref.VR}+${ref.SAN}+${ref.INT}`;ws[A1(R,ci('pend'))].f=`IF(${X('est')}${rn}="PAGADO",0,MAX(0,${ref.TOT}-${X('pag')}${rn}))`;
+  for(const [f,v] of [['fp',r.fp],['venc',C[i].A.venc],['fpag',r.fpag]])if(v)ws[A1(R,ci(f))]={t:'n',v:ser(v),z:'dd/mm/yyyy'}});
+ const tr=s.length-1;for(const k of ['vr','san','int','tot','pag','pend']){const c=ci(k);ws[A1(tr,c)]={t:'n',v:C.reduce((a,x)=>a+({vr:x.vr.v||0,san:x.san.v||0,int:x.it.v||0,tot:x.tot,pag:x.pag,pend:x.pend}[k]),0),f:L.length?`SUBTOTAL(9,${X(k)}${d0+1}:${X(k)}${dn+1})`:undefined}}
+ xs(ws,{title:4,head:[h0],kinds:KK,nc:K.length,filter:h0,fend:Math.max(h0,dn)});
  const EC={PAGADO:['2F6E0E',XC.lg],PENDIENTE:[XC.am,XC.al],INEFICAZ:[XC.red,XC.rl],'PAGO PARCIAL':[XC.nv,XC.lb]};
- L.forEach((r,i)=>{const x=ws[A(d0+i,10)],e=EC[r.est];if(x&&e)x.s={...x.s,font:{name:'Arial',sz:9,bold:true,color:{rgb:e[0]}},fill:{fgColor:{rgb:e[1]}},alignment:{horizontal:'center'}};for(const c of [3,6]){const y=ws[A(d0+i,c)];if(y&&y.s)y.s={...y.s,alignment:{horizontal:'center'}}}});
- ws['!cols']=[{wch:13},{wch:13},{wch:34},{wch:13},{wch:15},{wch:13},{wch:13},{wch:13},{wch:15},{wch:15},{wch:13},{wch:15},{wch:30}];
+ L.forEach((r,i)=>{const x=ws[A1(d0+i,ci('est'))],e=EC[r.est];if(x&&e)x.s={...x.s,font:{name:'Arial',sz:9,bold:true,color:{rgb:e[0]}},fill:{fgColor:{rgb:e[1]}},alignment:{horizontal:'center'}};for(const f of ['fp','venc','fpag']){const y=ws[A1(d0+i,ci(f))];if(y&&y.s)y.s={...y.s,alignment:{horizontal:'center'}}}const t=ws[A1(d0+i,ci('tasa'))];if(t&&typeof t.v==='number')t.z='0.00';const cl=ws[A1(d0+i,ci('cl'))];if(cl&&cl.s)cl.s={...cl.s,alignment:{wrapText:true,vertical:'top'},font:{...cl.s.font,color:{rgb:r.est==='INEFICAZ'?XC.red:XC.ink}}}});
+ ws['!cols']=[{wch:12},{wch:12},{wch:32},{wch:16},{wch:12},{wch:12},{wch:15},{wch:13},{wch:12},{wch:13},{wch:15},{wch:15},{wch:13},{wch:15},{wch:9},{wch:9},{wch:60},{wch:26}];
  XLSX.utils.book_append_sheet(wb,ws,'CONTROL PAGOS');
- const imps=[...new Set(L.map(r=>r.imp))],rng=c=>`'CONTROL PAGOS'!$${c}$${d0+1}:$${c}$${Math.max(d0+1,dn+1)}`;
- const s2=[...T.slice(0,2),['RESUMEN POR IMPUESTO'],T[3],[],['IMPUESTO','DECLARACIONES','DECLARADO','SANCIONES','INTERESES','TOTAL A PAGAR','PAGADO','PENDIENTE','% PAGADO'],...imps.map(k=>{const ix=L.map((r,i)=>r.imp===k?i:-1).filter(i=>i>=0),sm=f=>ix.reduce((a,i)=>a+f(C[i]),0),tp=sm(x=>x.tot);return [k,ix.length,sm(x=>x.vr.v||0),sm(x=>x.san.v||0),sm(x=>x.it.v||0),tp,sm(x=>x.pag),sm(x=>x.pend),tp?sm(x=>x.pag)/tp:0]}),['TOTAL']];
+ const imps=[...new Set(L.map(r=>r.imp))],rng=k=>`'CONTROL PAGOS'!$${X(k)}$${d0+1}:$${X(k)}$${Math.max(d0+1,dn+1)}`;
+ const s2=[...T.slice(0,2),['RESUMEN POR IMPUESTO'],T[3],[],['IMPUESTO','DECLARACIONES','INEFICACES','DECLARADO','SANCIONES','INTERESES','TOTAL A PAGAR','PAGADO','PENDIENTE','% PAGADO'],...imps.map(k=>[k,0,0,0,0,0,0,0,0,0]),['TOTAL']];
  const w2=XLSX.utils.aoa_to_sheet(s2),K2={};K2[s2.length-1]='t';
- imps.forEach((k,i)=>{const R=6+i,rn=R+1;w2[A(R,1)].f=`COUNTIF(${rng('B')},A${rn})`;[['C','E'],['D','F'],['E','H'],['F','I'],['G','J'],['H','L']].forEach(([col,src],j)=>{w2[A(R,2+j)].f=`SUMIF(${rng('B')},A${rn},${rng(src)})`});w2[A(R,8)].f=`IF(F${rn}=0,0,G${rn}/F${rn})`;w2[A(R,8)].z='0%'});
- const t2=s2.length-1;for(let c=1;c<=7;c++){const col=XLSX.utils.encode_col(c);w2[A(t2,c)]={t:'n',v:0,f:imps.length?`SUM(${col}7:${col}${6+imps.length})`:'0'}}w2[A(t2,8)]={t:'n',v:0,f:`IF(F${t2+1}=0,0,G${t2+1}/F${t2+1})`,z:'0%'};
- xs(w2,{title:4,head:[5],kinds:K2,nc:9});w2['!cols']=[{wch:22},{wch:14},{wch:16},{wch:14},{wch:14},{wch:16},{wch:16},{wch:16},{wch:11}];XLSX.utils.book_append_sheet(wb,w2,'RESUMEN');
+ imps.forEach((k,i)=>{const R=6+i,rn=R+1,ix=L.map((r,j)=>r.imp===k?j:-1).filter(j=>j>=0),sm=f=>ix.reduce((a,j)=>a+f(C[j],L[j]),0);
+  w2[A1(R,1)]={t:'n',v:ix.length,f:`COUNTIF(${rng('imp')},A${rn})`};w2[A1(R,2)]={t:'n',v:sm((c,r)=>r.est==='INEFICAZ'?1:0),f:`COUNTIFS(${rng('imp')},A${rn},${rng('est')},"INEFICAZ")`};
+  [['vr',c=>c.vr.v||0],['san',c=>c.san.v||0],['int',c=>c.it.v||0],['tot',c=>c.tot],['pag',c=>c.pag],['pend',c=>c.pend]].forEach(([k2,fn],j)=>{w2[A1(R,3+j)]={t:'n',v:sm(fn),f:`SUMIF(${rng('imp')},A${rn},${rng(k2)})`}});
+  const tp=sm(c=>c.tot);w2[A1(R,9)]={t:'n',v:tp?sm(c=>c.pag)/tp:0,f:`IF(G${rn}=0,0,H${rn}/G${rn})`,z:'0%'}});
+ const t2=s2.length-1;for(let c=1;c<=8;c++){const col=XLSX.utils.encode_col(c);w2[A1(t2,c)]={t:'n',v:0,f:imps.length?`SUM(${col}7:${col}${6+imps.length})`:'0'}}w2[A1(t2,9)]={t:'n',v:0,f:`IF(G${t2+1}=0,0,H${t2+1}/G${t2+1})`,z:'0%'};
+ xs(w2,{title:4,head:[5],kinds:K2,nc:10});w2['!cols']=[{wch:22},{wch:14},{wch:11},{wch:16},{wch:14},{wch:14},{wch:16},{wch:16},{wch:16},{wch:11}];XLSX.utils.book_append_sheet(wb,w2,'RESUMEN');
+ if(CP.pagos.length){const s3=[...T.slice(0,2),['PAGOS Y CRUCE CON DECLARACIONES'],T[3],[],['FECHA DE PAGO','VALOR','IMPUESTO','REFERENCIA','DECLARACION','CRUCE'],...CP.pagos.map(p=>{const r=CP.rows.find(x=>x.id===p.dec);return ['',cpEval(p.val).v||0,p.imp,p.ref,r?r.form||r.imp:'Sin cruzar',p.how||'']})];
+  const w3=XLSX.utils.aoa_to_sheet(s3);CP.pagos.forEach((p,i)=>{if(p.fecha)w3[A1(6+i,0)]={t:'n',v:ser(p.fecha),z:'dd/mm/yyyy'}});xs(w3,{title:4,head:[5],nc:6,filter:5});w3['!cols']=[{wch:13},{wch:15},{wch:12},{wch:40},{wch:34},{wch:26}];XLSX.utils.book_append_sheet(wb,w3,'PAGOS')}
  return new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array'}))}
-$('cp-exp').addEventListener('click',async()=>{try{$('cp-msg').textContent='Generando archivo…';await saveFile(`Control_pago_impuestos_${new Date().toISOString().slice(0,10)}.xlsx`,cpXlsx());$('cp-msg').textContent='Archivo descargado.'}catch(e){$('cp-msg').textContent=e&&e.code==='declined'?'Descarga cancelada.':'No se pudo generar: '+(e.message||e.code||e)}});
+$('cp-exp').addEventListener('click',async()=>{try{$('cp-msg').textContent='Generando archivo…';await saveFile(`Control_pago_impuestos_${CP.fc}.xlsx`,cpXlsx());$('cp-msg').textContent='Archivo descargado.'}catch(e){$('cp-msg').textContent=e&&e.code==='declined'?'Descarga cancelada.':'No se pudo generar: '+(e.message||e.code||e)}});
 function goSub(s){s=s==='cp'?'cp':'ri';$('sub-ri').hidden=s!=='ri';$('sub-cp').hidden=s!=='cp';for(const b of document.querySelectorAll('#isub button'))b.classList.toggle('on',b.dataset.s===s),b.setAttribute('aria-current',b.dataset.s===s);LS.set('isub',s);if(s==='cp'){cpFilters();cpView()}}
 $('isub').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b)goSub(b.dataset.s)});
 goSub(LS.get('isub','ri'));
+
 
 const MODS=['estados','impuestos','supersalud','exogena'];
 function goMod(m,push){if(!MODS.includes(m))m='estados';for(const x of MODS){$('m-'+x).hidden=x!==m}for(const b of $('mods').querySelectorAll('button'))b.setAttribute('aria-selected',b.dataset.m===m);LS.set('mod',m);if(push&&location.hash!=='#'+m)try{history.replaceState(null,'','#'+m)}catch(e){}if(m==='estados')requestAnimationFrame(drawWF);if(push)window.scrollTo(0,0)}
