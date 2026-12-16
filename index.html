@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plataforma financiera EMCOSALUD</title>
+<meta name="claude:search" content="Plataforma financiera privada de una cooperativa de salud colombiana, con módulos en pestañas: estados financieros NIIF para Pymes con notas e indicadores a partir del balance de prueba, impuestos, reportes a la Superintendencia de Salud e información exógena. Se cargan archivos Excel y se descargan informes en Excel, Word y PDF. Colores institucionales azul marino y verde con el logo de la entidad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: the finance office of a health cooperative, exact and calm
+   IDEA the institutional report: EMCOSALUD navy and green, statements typeset like the signed set sent to Supersalud
+   PICTURE the period's result as a waterfall, navy bars bookending green and grey steps
+   COLOUR EMCOSALUD navy #05317e as dominant mass, green #5aae22 accent, white ground; night: deep navy ground
+   TYPE Sofia Sans Condensed 800 for titles and big figures + Instrument Sans for text and tables
+   LAYOUT app bar with logo and module tabs; navy module hero; laptop: figures + loaders, waterfall; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08152e);--ink:light-dark(#0e1c38,#e9eef8);--mut:light-dark(#55627a,#a5b1c8);--ln:light-dark(#dde3ee,#243559);--pan:light-dark(#f3f6fb,#0f1f40);--ac:light-dark(#05317e,#8fb2ff);--nv:#05317e;--nv2:#0a3f9e;--gr:light-dark(#4a9a1a,#7ccf45);--grs:#5aae22;--ok:light-dark(#3d8a12,#7ccf45);--bad:light-dark(#c0362c,#ff7a6e);--warn:light-dark(#a35a00,#f0b35a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px);font-weight:800;text-wrap:balance}
+h2{font-size:28px;font-weight:800}
+h3{font-size:21px;font-weight:600}
+.band{padding:clamp(22px,3.4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:28px;align-items:start}
+.sub{color:var(--mut);margin:8px 0 0}
+.appbar{background:var(--bg);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:10}
+.ab{display:flex;align-items:center;gap:18px 28px;flex-wrap:wrap;padding:8px max(5vw,16px)}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);margin-right:auto}
+.brand img{height:54px;width:auto;background:#fff;border-radius:8px;padding:2px 4px}
+.brand span{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:20px;line-height:1.05;border-left:2px solid var(--grs);padding-left:14px}
+.brand small{display:block;font-family:"Instrument Sans",sans-serif;font-weight:500;font-size:13px;color:var(--mut)}
+nav.mods{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.mods button{border:0;background:none;border-radius:8px;color:var(--mut);font-weight:600;font-size:15px;white-space:nowrap;padding:0 14px;position:relative}
+nav.mods button:hover{background:var(--pan);color:var(--ink);filter:none}
+nav.mods button[aria-selected=true]{background:var(--nv);color:#fff}
+nav.mods button[aria-selected=true]::after{content:"";position:absolute;left:14px;right:14px;bottom:5px;height:3px;border-radius:2px;background:var(--grs)}
+nav.mods .pr{font-size:11px;font-weight:600;margin-left:6px;padding:1px 6px;border-radius:99px;background:color-mix(in srgb,var(--grs) 18%,transparent);color:var(--gr);vertical-align:1px}
+nav.mods button[aria-selected=true] .pr{background:rgba(255,255,255,.18);color:#fff}
+.hero{background:linear-gradient(115deg,#05317e 0%,#0a3f9e 62%,#1a56c4 100%);color:#fff;position:relative;overflow:hidden;border-bottom:5px solid var(--grs)}
+.hero::after{content:"";position:absolute;right:-90px;top:-120px;width:420px;height:420px;border-radius:50%;border:56px solid rgba(90,174,34,.22);pointer-events:none}
+.hero .wrap{position:relative;z-index:1}
+.hero .kick{margin:0 0 6px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#b9e59a}
+.hero p.sub{color:#d5def0}
+.hl{font-size:clamp(26px,3vw,36px);text-wrap:balance}
+.mod[hidden]{display:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(17em,1fr));gap:14px;margin-top:22px}
+.card{border:1px solid var(--ln);border-top:4px solid var(--nv);border-radius:10px;padding:16px;background:var(--bg);display:grid;gap:8px;align-content:start}
+.card.g{border-top-color:var(--grs)}
+.card h3{font-size:22px;color:var(--ac)}
+.card p{margin:0;font-size:14px}
+.card .per{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--gr)}
+.card ul{margin:0;padding-left:18px;font-size:14px;color:var(--mut)}
+.st{justify-self:start;font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--warn) 15%,var(--bg));color:var(--warn)}
+.st.ok{background:color-mix(in srgb,var(--grs) 18%,var(--bg));color:var(--gr)}
+.lead{max-width:62em;font-size:17px;margin:0}
+.sect{margin-top:34px}.sect>h2{color:var(--ac)}
+.load{background:var(--pan);border:1px solid var(--ln);border-top:4px solid var(--grs);border-radius:10px;padding:16px;display:grid;gap:12px}
+.load label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.load small{font-weight:400;color:var(--mut);font-size:13px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+input,select,textarea,button{font:inherit;font-size:16px;color:var(--ink)}
+input[type=date],input[type=text],select,textarea{background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:8px 10px;width:100%}
+input[type=file]{font-size:14px;width:100%}
+input[type=file]::file-selector-button{font:inherit;font-size:14px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;padding:8px 12px;margin-right:10px;cursor:pointer}
+button{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:600}
+button.pri{background:var(--nv);border-color:var(--nv);color:#fff}
+button.gr{background:var(--grs);border-color:var(--grs);color:#fff}
+button:hover{filter:brightness(.95)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.dl{display:flex;flex-wrap:wrap;gap:8px}
+.msg{font-size:14px;color:var(--mut);min-height:1.4em}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:0;border-top:3px solid var(--nv);margin-top:22px}
+.kpi{padding:14px 14px 14px 0;border-bottom:1px solid var(--ln)}
+.kpi b{display:block;font-size:14px;font-weight:500;color:var(--mut)}
+.kpi .big{color:var(--ac);font-size:clamp(28px,3vw,38px);font-weight:800;white-space:nowrap}
+.kpi i{font-style:normal;font-size:14px;white-space:nowrap}
+.up{color:var(--ok)}.dn{color:var(--bad)}
+td.sok{color:var(--ok);font-weight:600;white-space:nowrap}td.sno{color:var(--bad);font-weight:600;white-space:nowrap}
+.note h2{font-size:24px;margin:30px 0 4px}.note p{margin:6px 0;text-wrap:pretty}.tag{font-size:12px;font-weight:600;color:var(--warn);border:1px solid var(--warn);border-radius:99px;padding:1px 8px;margin-left:8px;vertical-align:3px;font-family:'Instrument Sans',sans-serif;letter-spacing:0}.note .ed{min-height:36px;padding:0 12px;font-size:14px;margin-top:6px}.note table{margin:10px 0}.edw{display:none}.edw.on{display:block}
+
+.vis{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;margin-top:26px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;fill:var(--ink);font:13px "Instrument Sans",sans-serif}
+.cap{font-size:14px;color:var(--mut);margin:6px 0 0}
+.comp{display:grid;gap:14px;align-content:start}
+.bar{display:flex;height:34px;border-radius:3px;overflow:hidden}
+.bar div{height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut)}
+.leg span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--c);vertical-align:-1px}
+.checks{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:6px;font-size:14px}
+.checks li{padding-left:18px;position:relative}
+.checks li::before{content:"";position:absolute;left:0;top:.45em;width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.checks li.w::before{background:var(--warn)}
+.checks li.e::before{background:var(--bad)}
+.tabs{display:flex;gap:4px;border-bottom:3px solid var(--nv);overflow-x:auto;position:sticky;top:var(--abh,72px);background:var(--bg);z-index:3}
+.tabs button{border:0;border-radius:6px 6px 0 0;background:none;white-space:nowrap;font-weight:600;color:var(--mut)}
+.tabs button[aria-selected=true]{background:var(--nv);color:#fff}
+.doc{max-width:1000px;margin:26px auto 0}
+.hd{text-align:center;margin-bottom:16px}
+.hd p{margin:0;font-size:14px}
+.hd p.t{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:24px;color:var(--ac);margin:6px 0 2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-weight:600;text-align:left;border-bottom:2px solid var(--nv);color:var(--ac);padding:8px 6px;white-space:nowrap}
+td{padding:5px 6px;border-bottom:1px solid var(--ln);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.h td{font-weight:800;font-family:"Sofia Sans Condensed",sans-serif;font-size:17px;padding-top:16px;border-bottom:2px solid var(--nv);color:var(--ac)}
+tr.g td{font-weight:600}
+tr.a td:nth-child(2){padding-left:22px}
+tr.t td{font-weight:700;border-top:1px solid var(--nv);border-bottom:2px solid var(--nv);background:color-mix(in srgb,var(--nv) 8%,var(--bg))}
+.sig{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:24px;margin-top:34px;font-size:14px;text-align:center}
+.sig div{border-top:1px solid var(--ink);padding-top:6px}
+.note{border-top:1px solid var(--ln);padding:18px 0}
+.note textarea{min-height:90px;margin:8px 0 12px;font-size:15px;line-height:1.5}
+.auto{font-size:15px;margin:6px 0 10px}
+details.cfg{margin-top:26px;border:1px solid var(--ln);border-radius:10px;padding:0 16px}
+details.cfg summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;padding-bottom:16px}
+.grid3 label{display:grid;gap:4px;font-size:14px}
+.pio{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 0 18px}
+.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--nv);color:var(--ac);font-weight:600;cursor:pointer;position:relative}
+.fbtn:focus-within{outline:3px solid var(--ac);outline-offset:2px}
+.fbtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.pend{background:color-mix(in srgb,var(--warn) 14%,var(--bg));border-left:3px solid var(--warn);padding:10px 12px;font-size:14px;margin:0 0 14px}
+@media(max-width:860px){.top,.vis{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.row2{grid-template-columns:minmax(0,1fr)}tr.a td:nth-child(2){padding-left:10px}}
+@media(prefers-reduced-motion:no-preference){.wf rect{transition:height .4s,y .4s}}
+</style>
+</head>
+<body>
+<div class="appbar" id="appbar"><div class="ab">
+ <a class="brand" href="#estados"><img src="data:image/jpeg;base64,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" alt="Emcosalud" width="90" height="54"><span>Plataforma financiera<small>Dirección financiera</small></span></a>
+ <nav class="mods" role="tablist" aria-label="Módulos" id="mods">
+  <button type="button" role="tab" data-m="estados" aria-selected="true">Estados financieros</button>
+  <button type="button" role="tab" data-m="impuestos" aria-selected="false">Impuestos<span class="pr">pronto</span></button>
+  <button type="button" role="tab" data-m="supersalud" aria-selected="false">Supersalud FT<span class="pr">pronto</span></button>
+  <button type="button" role="tab" data-m="exogena" aria-selected="false">Exógena<span class="pr">pronto</span></button>
+ </nav>
+</div></div>
+<div class="mod" id="m-estados">
+<div class="hero band"><div class="wrap"><p class="kick">Módulo 1</p><h1>Estados financieros</h1><p class="sub">Empresa Cooperativa de Servicios de Salud Emcosalud · NIT 800.006.150-6 · Vigilado Supersalud · NIIF para Pymes</p></div></div>
+<header class="band"><div class="wrap">
+ <div class="top">
+  <div>
+   <h2 id="ttl" class="hl">Estados financieros EMCO</h2>
+   <div class="kpis" id="kpis"></div>
+  </div>
+  <form class="load" id="loadf">
+   <label>Balance de prueba del periodo (SIIMED)<small id="f1n">Sin cargar</small><input type="file" id="f1" accept=".xlsx,.xls,.csv"></label>
+   <label>Balance comparativo año anterior<small id="f2n">Sin cargar</small><input type="file" id="f2" accept=".xlsx,.xls,.csv"></label>
+   <div class="row2">
+    <label>Corte actual<input type="date" id="d1" value="2026-10-31"></label>
+    <label>Corte comparativo<input type="date" id="d2" value="2025-10-31"></label>
+   </div>
+   <div class="dl"><button type="button" class="pri" id="bx">Estados en Excel</button><button type="button" id="bw">Notas en Word</button><button type="button" id="bp">Todo en PDF</button></div>
+   <div class="msg" id="msg" role="status"></div>
+  </form>
+ </div>
+ <div class="vis">
+  <div><h3 id="wft">Del ingreso al excedente</h3><div class="fig" id="wf"><svg class="wf" id="wfs" role="img" aria-label="Cascada del resultado del periodo"></svg></div><p class="cap" id="wfc"></p></div>
+  <div class="comp"><h3>Estructura del balance</h3><div id="comp"></div><h3 style="margin-top:8px">Validaciones</h3><ul class="checks" id="chk"></ul></div>
+ </div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+ <div class="tabs" role="tablist" id="tabs"></div>
+ <section id="view"></section>
+ <details class="cfg" id="cfg">
+  <summary>Ajustes: porción no corriente, firmas, unidades y parámetros en Excel</summary>
+  <div class="grid3" id="cfgf"></div>
+  <div class="pio"><button type="button" class="pri" id="pexp">Exportar parámetros a Excel</button><label class="fbtn">Importar parámetros desde Excel<input type="file" id="pimp" accept=".xlsx,.xls"></label><span class="msg" id="pmsg" role="status"></span></div>
+ </details>
+</div></main>
+
+</div>
+<div class="mod" id="m-impuestos" hidden><div class="hero band"><div class="wrap"><p class="kick">Módulo 2</p><h1>Impuestos del periodo</h1><p class="sub">Empresa Cooperativa de Servicios de Salud Emcosalud · NIT 800.006.150-6 · Vigilado Supersalud · Paso 3 del plan</p></div></div><main class="band"><div class="wrap"><p class="lead">Aquí vas a cargar los insumos del mes y la página calculará la base, la tarifa y el valor de cada declaración, con su borrador descargable en Excel y PDF. Mientras se construye, este es el alcance acordado.</p><div class="cards"><div class="card"><span class="per">Mensual</span><h3>Retención en la fuente</h3><p>Retenciones practicadas por concepto, a partir de las cuentas 2365 y 2367.</p><ul><li>Balance por terceros del mes</li><li>Auxiliar de 2365 y 2367</li><li>Formato de declaración que usas</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Mensual</span><h3>ReteICA</h3><p>Retenciones de industria y comercio por municipio.</p><ul><li>Auxiliar de la cuenta de ReteICA por municipio</li><li>Tarifas por municipio</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Bimestral</span><h3>IVA</h3><p>IVA generado y descontable del bimestre.</p><ul><li>Auxiliares de IVA (2408)</li><li>Formato de declaración</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Anual por municipio</span><h3>ICA</h3><p>Ingresos por municipio y liquidación del impuesto en cada uno.</p><ul><li>Ingresos por sede o municipio</li><li>Tarifas y formularios municipales</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Anual</span><h3>Renta</h3><p>Depuración de la renta a partir de los estados financieros del año.</p><ul><li>Balance de diciembre</li><li>Formato de depuración que usas</li></ul><span class="st">En construcción</span></div></div></div></main></div>
+<div class="mod" id="m-supersalud" hidden><div class="hero band"><div class="wrap"><p class="kick">Módulo 3</p><h1>Reportes Supersalud</h1><p class="sub">Empresa Cooperativa de Servicios de Salud Emcosalud · NIT 800.006.150-6 · Vigilado Supersalud · Grupo C1 · Paso 4 del plan</p></div></div><main class="band"><div class="wrap"><p class="lead">Cada formato se va a llenar desde el balance y los informes de SIIMED, con validaciones antes de descargar el archivo listo para cargar. Para armarlos necesito la plantilla vigente de cada uno.</p><div class="cards"><div class="card"><span class="per">Formato Supersalud</span><h3>FT001</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card g"><span class="per">Formato Supersalud</span><h3>FT003</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Formato Supersalud</span><h3>FT004</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card g"><span class="per">Formato Supersalud</span><h3>FT006</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Formato Supersalud</span><h3>FT008</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card g"><span class="per">Formato Supersalud</span><h3>FT010</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Formato Supersalud</span><h3>FT018</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card g"><span class="per">Formato Supersalud</span><h3>FT025</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Formato Supersalud</span><h3>GT010</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div></div></div></main></div>
+<div class="mod" id="m-exogena" hidden><div class="hero band"><div class="wrap"><p class="kick">Módulo 4</p><h1>Información exógena</h1><p class="sub">Empresa Cooperativa de Servicios de Salud Emcosalud · NIT 800.006.150-6 · Vigilado Supersalud · DIAN, distrital y municipal · Paso 4 del plan</p></div></div><main class="band"><div class="wrap"><p class="lead">A partir del balance por terceros del año, la página va a armar los formatos de reporte con validación de NIT y cuantías, y los descargará en el formato que pide cada entidad.</p><div class="sect"><h2>DIAN, anual</h2><div class="cards"><div class="card"><span class="per">Pagos y abonos</span><h3>1001</h3><p>Pagos o abonos en cuenta y retenciones practicadas.</p><ul><li>Balance por terceros de gastos y costos</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Retenciones que le practicaron</span><h3>1003</h3><p>Retenciones en la fuente que le practicaron a la entidad.</p><ul><li>Auxiliar de anticipos de impuestos por tercero</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">IVA</span><h3>1005 y 1006</h3><p>IVA descontable y generado por tercero.</p><ul><li>Auxiliares de IVA por tercero</li></ul><span class="st">En construcción</span></div><div class="card g"><span class="per">Ingresos recibidos</span><h3>1007</h3><p>Ingresos por tercero.</p><ul><li>Balance por terceros de ingresos</li></ul><span class="st">En construcción</span></div><div class="card g"><span class="per">Saldos</span><h3>1008 y 1009</h3><p>Cuentas por cobrar y por pagar al 31 de diciembre.</p><ul><li>Balance por terceros a diciembre</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Según obligación</span><h3>Otros formatos</h3><p>Los demás formatos que te correspondan según la resolución vigente.</p><ul><li>Lista de formatos que presentan</li></ul><span class="st">En construcción</span></div></div></div><div class="sect"><h2>Distrital y municipal</h2><div class="cards"><div class="card g"><span class="per">Anual por municipio</span><h3>Exógena municipal</h3><p>Información que pide cada municipio donde opera la entidad.</p><ul><li>Formato y resolución de cada municipio</li><li>Balance por terceros del año</li></ul><span class="st">En construcción</span></div></div></div></div></main></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script id="seed" type="application/json">{"b26":[],"b25":[]}</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem('emco.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('emco.'+k,JSON.stringify(v))}catch(e){}}};
+const seed=JSON.parse($('seed').textContent);
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const ENT='EMPRESA COOPERATIVA DE SERVICIOS DE SALUD EMCOSALUD',NIT='NIT. 800.006.150 - 6';
+
+// ---------- state ----------
+const S={
+ cur:LS.get('cur',null)||{rows:seed.b26||[],name:''},
+ prv:LS.get('prv',null)||{rows:seed.b25||[],name:''},
+ nc:LS.get('nc2',{cur:{'1302':54554144880,'2106':5042202939.05,'2134':0,'2501':337982158},prv:{'1302':41913885388,'2106':4803485634,'2134':0,'2501':337982158}}),
+ sig:LS.get('sig',{g:'ABEL FERNELY SEPULVEDA RAMOS',c:'NORMA ROCIO TRUJILLO MURCIA',ct:'CONTADOR TP 69261-T',r:'NINI JOHANNA RODRIGUEZ SIERRA',rt:'REVISOR FISCAL TP 92359-T',rd:'Delegado por Contadores Asociados "Contar S.A.S."'}),
+ unit:LS.get('unit',1),tab:LS.get('tab','esf'),ipc:LS.get('ipc',.051)
+};
+$('d1').value=LS.get('d1','2026-10-31');$('d2').value=LS.get('d2','2025-10-31');
+const FULLNC=['1320','2302','2401'],NCG=['12','15','16','17','18','19'];
+
+// ---------- data helpers ----------
+let C,P;
+function idx(ds){const m={};for(const r of ds.rows)m[r[0]]={n:r[1],sa:+r[2]||0,db:+r[3]||0,cr:+r[4]||0,ns:+r[5]||0};return {m,ds}}
+const v=(d,c,f='ns')=>d.m[c]?d.m[c][f]:0;
+const dl=(d,c)=>v(d,c)-v(d,c,'sa');
+const NAMEOV={'12':'INVERSIONES','15':'PROPIEDADES, PLANTA Y EQUIPO','33':'RESERVAS Y FONDOS','25':'OTROS PASIVOS- ANTICIPOS Y AVANCES RECIBIDOS','1207':'INVERSIONES EN SUBSIDIARIAS CONTABILIZADAS POR EL METODO DE P.P.','1320':'DETERIORO ACUMULADO DE CUENTAS POR COBRAR','2106':'CUENTAS POR PAGAR AL COSTO AMORTIZADO','41':'INGRESOS DE ACTIVIDADES ORDINARIAS DE LAS ENTIDADES DEL SGSSS','61':'COSTOS DEL SISTEMA GENERAL DE SEGURIDAD SOCIAL EN SALUD','51':'GASTOS DE ADMINISTRACION','35':'RESULTADOS DEL EJERCICIO','32':'SUPERAVIT DE CAPITAL'};
+const ALW={'1102':'EFECTIVO Y EQUIVALENTES AL EFECTIVO DE USO RESTRINGIDO','1208':'INVERSIONES EN ASOCIADAS AL COSTO','1211':'INVERSIONES EN NEGOCIOS CONJUNTOS AL COSTO','2101':'OBLIGACIONES FINANCIERAS AL COSTO AMORTIZADO','2130':'DIVIDENDOS Y PARTICIPACIONES POR PAGAR AL COSTO','2401':'LITIGIOS Y DEMANDAS','3202':'DONACIONES','3301':'RESERVAS OBLIGATORIAS','3303':'RESERVAS OCASIONALES','3502':'RESULTADOS ACUMULADOS'};
+const nm=c=>NAMEOV[c]||(C.m[c]||P.m[c]||{n:ALW[c]||c}).n;
+function kids(p,len,alw){const s=new Set();for(const d of [C,P])for(const c in d.m)if(c.length===len&&c.startsWith(p))s.add(c);if(alw)for(const c in ALW)if(c.length===len&&c.startsWith(p))s.add(c);return [...s].sort()}
+const R=(d,f='ns')=>-['4','5','6','7'].reduce((a,c)=>a+v(d,c,f),0);
+function ncv(d,c){const g=c.slice(0,2);const x=v(d,c);if(NCG.includes(g)||FULLNC.includes(c))return x;const amt=+(S.nc[d===C?'cur':'prv'][c]||0);if(!amt)return 0;return Math.sign(x)*Math.min(Math.abs(x),amt)}
+const yr=id=>+$(id).value.slice(0,4);
+function fecha(id){const [y,m,dd]=$(id).value.split('-').map(Number);return `${dd} de ${MES[m-1]} de ${y}`}
+function mesTxt(id){const [y,m]=$(id).value.split('-').map(Number);return MES[m-1]}
+
+// ---------- statements ----------
+const NOTE={'11':6,'12':7,'13':8,'14':9,'15':10,'16':11,'21':12,'22':13,'23':14,'24':15,'25':16,'31':17,'33':18,'35':19,'41':20,'42':20,'61':21,'51':22.1,'52':22.2,'53':22.3,'54':22.4,'1302':8.1,'1313':8.2,'1314':8.2,'1317':8.1,'1319':8.1,'1320':8.3,'1503':10.1,'1504':10.1,'3501':19.1,'3503':19.2,'3504':19.3};
+function row(kind,code,name,note,c,p){return {kind,cells:[code||'',name,String(note??''),c,p,c-p,p?(c-p)/Math.abs(p):null]}}
+function block(groups,sign,part){ // part: 'cur' | 'nc' | 'all'
+ const out=[];let tc=0,tp=0;
+ for(const g of groups){
+  const al=part!=='nc'||NCG.includes(g);const ls=kids(g,4,al).map(c=>{const f=d=>{const x=v(d,c);const n=ncv(d,c);return sign*(part==='cur'?x-n:part==='nc'?n:x)};return [c,Math.round(f(C)),Math.round(f(P))]}).filter(l=>l[1]||l[2]||(al&&ALW[l[0]])||(part==='nc'&&['2106','2134'].includes(l[0])&&g==='21'));
+  if(!ls.length)continue;
+  const gc=ls.reduce((a,l)=>a+l[1],0),gp=ls.reduce((a,l)=>a+l[2],0);tc+=gc;tp+=gp;
+  out.push(row('g',g,nm(g),NOTE[g],gc,gp));for(const l of ls)out.push(row('a',l[0],nm(l[0]),NOTE[l[0]]??'',l[1],l[2]));
+ }
+ return {rows:out,c:tc,p:tp};
+}
+function esf(){
+ const g1=kids('1',2),g2=kids('2',2),g3=[...new Set([...kids('3',2),'32'])].sort();
+ const ac=block(g1.filter(g=>!NCG.includes(g)),1,'cur'),anc=block(g1,1,'nc');
+ const pc=block(g2,-1,'cur'),pnc=block(g2,-1,'nc');
+ const rows=[];
+ rows.push(row('h','1','ACTIVO','',v(C,'1'),v(P,'1')));
+ rows.push(row('t','','ACTIVO CORRIENTE','',ac.c,ac.p),...ac.rows);
+ rows.push(row('t','','ACTIVO NO CORRIENTE','',anc.c,anc.p),...anc.rows);
+ rows.push(row('h','2','PASIVO','',-v(C,'2'),-v(P,'2')));
+ rows.push(row('t','','PASIVO CORRIENTE','',pc.c,pc.p),...pc.rows);
+ rows.push(row('t','','PASIVO NO CORRIENTE','',pnc.c,pnc.p),...pnc.rows);
+ const eq=d=>-v(d,'3')+R(d);
+ rows.push(row('h','3','PATRIMONIO','',eq(C),eq(P)));
+ for(const g of g3){
+  const ls=kids(g,4,1).map(c=>{const f=d=>-v(d,c)+(c==='3501'?R(d):0);return [c,f(C),f(P)]}).filter(l=>Math.round(l[1])||Math.round(l[2])||ALW[l[0]]);
+  if(!ls.length)continue;
+  rows.push(row('g',g,nm(g),NOTE[g],ls.reduce((a,l)=>a+l[1],0),ls.reduce((a,l)=>a+l[2],0)));
+  for(const l of ls)rows.push(row('a',l[0],l[0]==='3501'?'RESULTADO DEL PERIODO':nm(l[0]),NOTE[l[0]]??'',l[1],l[2]));
+ }
+ rows.push(row('h','','TOTAL PASIVO Y PATRIMONIO','',-v(C,'2')+eq(C),-v(P,'2')+eq(P)));
+ return {id:'esf',tab:'Situación financiera',title:'Estado de Situación Financiera Comparativo Separado',per:`Al ${fecha('d1')} y ${fecha('d2')}`,cols:['COD','PARTIDAS','NOTA',yr('d1'),yr('d2'),'VARIACIÓN ABS','VARIACIÓN %'],rows,tot:{ac,anc,pc,pnc,eq:[eq(C),eq(P)]}};
+}
+function eri(){
+ const rows=[];const s=(d,c,sg)=>sg*v(d,c);
+ // devoluciones y descuentos (410190) se netean en la unidad de mercadeo, como en el modelo de EMCO
+ const net41=(d,c)=>-v(d,c)+(c==='410107'?-v(d,'410190'):0);
+ const ing=kids('41',6).filter(c=>c!=='410190'||!kids('41',6).includes('410107')).map(c=>[c,net41(C,c),net41(P,c)]).filter(l=>Math.round(l[1])||Math.round(l[2]));
+ rows.push(row('g','41',nm('41'),NOTE['41'],-v(C,'41'),-v(P,'41')),...ing.map(l=>row('a','',nm(l[0]),'20.1',l[1],l[2])));
+ const cg=kids('6',2);let cc=0,cp=0;
+ for(const g of cg){const ls=kids(g,6).map(c=>[c,v(C,c),v(P,c)]).filter(l=>Math.round(l[1])||Math.round(l[2]));if(!ls.length)continue;cc+=v(C,g);cp+=v(P,g);rows.push(row('g',g,nm(g),NOTE[g]||21,v(C,g),v(P,g)),...ls.map(l=>row('a','',nm(l[0]),'',l[1],l[2])))}
+ const ub=[-v(C,'41')-cc,-v(P,'41')-cp];rows.push(row('t','','UTILIDAD BRUTA','',...ub));
+ const go=[v(C,'51')+v(C,'52'),v(P,'51')+v(P,'52')];rows.push(row('h','','GASTOS POR ACTIVIDADES ORDINARIAS','',...go));
+ for(const g of ['51','52']){rows.push(row('g',g,nm(g),NOTE[g],v(C,g),v(P,g)));for(const c of kids(g,4)){const a=v(C,c),b=v(P,c);if(Math.round(a)||Math.round(b))rows.push(row('a','',nm(c),'',a,b))}}
+ const ro=[ub[0]-go[0],ub[1]-go[1]];rows.push(row('t','','RESULTADO POR ACTIVIDADES ORDINARIAS','',...ro));
+ let oi=[0,0],og=[0,0];
+ for(const g of kids('4',2).filter(g=>g!=='41')){oi[0]-=v(C,g);oi[1]-=v(P,g);rows.push(row('g',g,nm(g),NOTE[g]||20,-v(C,g),-v(P,g)));for(const c of kids(g,4)){const a=-v(C,c),b=-v(P,c);if(Math.round(a)||Math.round(b))rows.push(row('a','',nm(c),'20.2',a,b))}}
+ for(const g of kids('5',2).filter(g=>!['51','52'].includes(g))){og[0]+=v(C,g);og[1]+=v(P,g);rows.push(row('g',g,nm(g),NOTE[g]||22.4,v(C,g),v(P,g)));for(const c of kids(g,4)){const a=v(C,c),b=v(P,c);if(Math.round(a)||Math.round(b))rows.push(row('a','',nm(c),'',a,b))}}
+ rows.push(row('t','','RESULTADO POR ACTIVIDADES NO ORDINARIAS','',oi[0]-og[0],oi[1]-og[1]));
+ rows.push(row('h','','RESULTADO DEL PERIODO','',R(C),R(P)));
+ const ori=d=>-dl(d,'3504');
+ rows.push(row('a','3504','OTRO RESULTADO INTEGRAL DEL PERIODO','',ori(C),ori(P)));
+ rows.push(row('t','','RESULTADO INTEGRAL TOTAL DEL PERIODO','',R(C)+ori(C),R(P)+ori(P)));
+ return {id:'eri',tab:'Resultados',title:'Estado de Resultados Integral Comparativo Separado',per:`Del 01 de enero al ${fecha('d1')} y ${yr('d2')}`,cols:['COD','PARTIDAS','NOTA',yr('d1'),yr('d2'),'VARIACIÓN ABS','VARIACIÓN %'],rows,k:{ing:[-v(C,'41'),-v(P,'41')],cost:[cc,cp],g51:[v(C,'51'),v(P,'51')],g52:[v(C,'52'),v(P,'52')],oi,og,ub,ro}};
+}
+function ecp(){
+ const acc=kids('3',4).filter(c=>[C,P].some(d=>Math.round(v(d,c))||Math.round(v(d,c,'sa'))||c==='3501'));
+ const cols=['CONCEPTO',...acc.map(nm),'TOTAL'];const rows=[];
+ const line=(kind,txt,f)=>{const vals=acc.map(f);rows.push({kind,cells:[txt,...vals,vals.reduce((a,b)=>a+b,0)]})};
+ for(const [d,id,lab] of [[P,'d2','Comparativo'],[C,'d1','Actual']]){
+  const y=yr(id);
+  rows.push({kind:'h',cells:[`Periodo ${y} (enero a ${mesTxt(id)})`,...acc.map(()=>''),'']});
+  line('g',`Saldo al 1 de enero de ${y}`,c=>-v(d,c,'sa'));
+  line('a','Aumentos (créditos)',c=>v(d,c,'cr'));
+  line('a','Disminuciones y traslados (débitos)',c=>-v(d,c,'db')||0);
+  line('a','Resultado del periodo',c=>c==='3501'?R(d):0);
+  line('t',`Saldo al ${fecha(id)}`,c=>-v(d,c)+(c==='3501'?R(d):0));
+ }
+ return {id:'ecp',tab:'Cambios en el patrimonio',title:'Estado de Cambios en el Patrimonio Separado',per:`Del 01 de enero al ${fecha('d1')} y ${yr('d2')}`,cols,rows,wide:true};
+}
+function efe(){
+ const L=[];const add=(kind,t,f)=>L.push({kind,t,f});
+ add('h','ACTIVIDADES DE OPERACIÓN');
+ add('a','Resultado del periodo',d=>R(d));
+ add('g','Ajustes por partidas que no afectan el efectivo');
+ add('a','Depreciación de propiedades, planta y equipo',d=>-(dl(d,'1503')+dl(d,'1504')));
+ add('a','Deterioro de cuentas por cobrar',d=>-dl(d,'1320'));
+ add('a','Provisiones, neto',d=>-dl(d,'24'));
+ add('g','Cambios en el capital de trabajo');
+ add('a','Cuentas por cobrar',d=>-(dl(d,'13')-dl(d,'1320')));
+ add('a','Inventarios',d=>-dl(d,'14'));
+ add('a','Cuentas por pagar y acreedores',d=>-(dl(d,'21')-dl(d,'2101')));
+ add('a','Impuestos, gravámenes y tasas',d=>-dl(d,'22'));
+ add('a','Beneficios a los empleados',d=>-dl(d,'23'));
+ add('a','Otros pasivos',d=>-(dl(d,'2')-dl(d,'21')-dl(d,'22')-dl(d,'23')-dl(d,'24')));
+ add('t','EFECTIVO NETO DE ACTIVIDADES DE OPERACIÓN','op');
+ add('h','ACTIVIDADES DE INVERSIÓN');
+ add('a','Inversiones (neto de valoración en ORI)',d=>-(dl(d,'12')+dl(d,'3504')));
+ add('a','Adquisición de propiedades, planta y equipo',d=>-(dl(d,'15')-dl(d,'1503')-dl(d,'1504')));
+ add('a','Propiedades de inversión',d=>-dl(d,'16'));
+ add('a','Otros activos',d=>-(dl(d,'1')-['11','12','13','14','15','16'].reduce((a,c)=>a+dl(d,c),0)));
+ add('t','EFECTIVO NETO DE ACTIVIDADES DE INVERSIÓN','inv');
+ add('h','ACTIVIDADES DE FINANCIACIÓN');
+ add('a','Obligaciones financieras',d=>-dl(d,'2101'));
+ add('a','Aportes sociales',d=>-dl(d,'31'));
+ add('a','Aplicación de excedentes, reservas y fondos',d=>-(dl(d,'32')+dl(d,'33')+dl(d,'35')-dl(d,'3504')));
+ add('a','Otros movimientos del patrimonio',d=>-(dl(d,'3')-['31','32','33','35'].reduce((a,c)=>a+dl(d,c),0)));
+ add('t','EFECTIVO NETO DE ACTIVIDADES DE FINANCIACIÓN','fin');
+ const rows=[];const sec={};let cur=null,sum=[0,0];
+ for(const l of L){
+  if(l.kind==='h'){cur=[0,0];rows.push({kind:'h',cells:[l.t,'','']});continue}
+  if(l.kind==='g'){rows.push({kind:'g',cells:[l.t,'','']});continue}
+  if(l.kind==='t'){sec[l.f]=cur;rows.push({kind:'t',cells:[l.t,cur[0],cur[1]]});continue}
+  const a=l.f(C),b=l.f(P);cur[0]+=a;cur[1]+=b;if(Math.round(a)||Math.round(b))rows.push({kind:'a',cells:[l.t,a,b]});
+ }
+ const net=[sec.op[0]+sec.inv[0]+sec.fin[0],sec.op[1]+sec.inv[1]+sec.fin[1]];
+ rows.push({kind:'h',cells:['AUMENTO (DISMINUCIÓN) NETO DEL EFECTIVO',net[0],net[1]]});
+ rows.push({kind:'a',cells:['Efectivo al 1 de enero',v(C,'11','sa'),v(P,'11','sa')]});
+ rows.push({kind:'t',cells:['EFECTIVO AL CORTE',v(C,'11','sa')+net[0],v(P,'11','sa')+net[1]]});
+ return {id:'efe',tab:'Flujo de efectivo',title:'Estado de Flujos de Efectivo Separado (método indirecto)',per:`Del 01 de enero al ${fecha('d1')} y ${yr('d2')}`,cols:['CONCEPTO',yr('d1'),yr('d2')],rows,k:{net,diff:[v(C,'11')-v(C,'11','sa')-net[0],v(P,'11')-v(P,'11','sa')-net[1]]}};
+}
+function ind(E,I){
+ const t=E.tot,ac=[t.ac.c,t.ac.p],pc=[t.pc.c,t.pc.p],inv=[v(C,'14'),v(P,'14')],at=[v(C,'1'),v(P,'1')],pt=[-v(C,'2'),-v(P,'2')],eq=t.eq,cap=[-v(C,'31'),-v(P,'31')];
+ const ing=I.k.ing,ingT=[ing[0]+I.k.oi[0],ing[1]+I.k.oi[1]],res=[R(C),R(P)],cxc=[v(C,'13')-ncv(C,'13')-[...kids('13',4)].reduce((a,c)=>a+ncv(C,c),0),0];
+ cxc[0]=kids('13',4).reduce((a,c)=>a+v(C,c)-ncv(C,c),0);cxc[1]=kids('13',4).reduce((a,c)=>a+v(P,c)-ncv(P,c),0);
+ const q=(a,b)=>[0,1].map(i=>b[i]?a[i]/b[i]:null),ipc=+S.ipc||0;
+ const f2=x=>x==null?'':x.toFixed(2).replace('.',',');
+ const L=[
+  ['Razón corriente','Activo corriente / Pasivo corriente','≥ 1,2',q(ac,pc),'x',x=>x>=1.2,x=>`Por cada peso que la cooperativa debe, tiene $ ${f2(x)} para responder a terceros en el transcurso del año`],
+  ['Prueba ácida','(Activo corriente − Inventarios) / Pasivo corriente','≥ 1,0',q(ac.map((x,i)=>x-inv[i]),pc),'x',x=>x>=1,x=>`Por cada peso que la cooperativa debe, tiene $ ${f2(x)} para responder por las deudas a corto plazo`],
+  ['Capital de trabajo','Activo corriente − Pasivo corriente','Positivo',[ac[0]-pc[0],ac[1]-pc[1]],'$',x=>x>0,()=>'Recursos propios para atender el giro operacional después de cubrir las obligaciones a corto plazo'],
+  ['Nivel de endeudamiento','Pasivo total / Activo total','≤ 0,60',q(pt,at),'x',x=>x<=.6,x=>`Por cada peso que la cooperativa tiene invertido, $ ${f2(x)} han sido financiados por sus acreedores`],
+  ['Apalancamiento total','Pasivo total / Patrimonio','≤ 1,0',q(pt,eq),'x',x=>x<=1,x=>`Por cada peso de patrimonio de los asociados se tienen compromisos con terceros de $ ${f2(x)}`],
+  ['Rotación del activo corriente','Total de los ingresos / Activo corriente','',q(ingT,ac),'x',null,x=>`El activo corriente rotó ${f2(x)} veces en el periodo`],
+  ['Actividad','Ingreso operacional / Activos operacionales brutos','',q(ing,ac),'x',null,x=>`Por cada peso invertido en activo operacional se generaron $ ${f2(x)} de ingresos operacionales`],
+  ['Margen operativo','Resultado por actividades ordinarias / Ingresos operacionales','≥ 5%',q(I.k.ro,ing),'%',x=>x>=.05,()=>'Eficiencia operativa'],
+  ['Margen neto','Resultado del ejercicio / Total ingresos','≥ 3%',q(res,ingT),'%',x=>x>=.03,()=>'Rentabilidad final'],
+  ['ROE','Resultado del ejercicio / Patrimonio',`≥ IPC + 3% (${(ipc*100+3).toFixed(1).replace('.',',')}%)`,q(res,eq),'%',x=>x>=ipc+.03,()=>'Rentabilidad del patrimonio'],
+  ['Rotación de cartera (días)','(Cuentas por cobrar corrientes / Ingresos operacionales) × 360','≤ 120 días',q(cxc.map(x=>x*360),ing),'d',x=>x<=120,()=>'Eficiencia de recaudo'],
+  ['Patrimonio / capital social','Patrimonio total / Aportes sociales','> 0,5',q(eq,cap),'x',x=>x>.5,()=>'Supersalud: el patrimonio debe superar el 50% del capital social'],
+  ['Posición patrimonial negativa','Patrimonio total menor a cero','Patrimonio > 0',eq,'$',x=>x>0,()=>'Deterioro patrimonial'],
+  ['Utilidad negativa','Resultado del ejercicio menor a cero','Resultado ≥ 0',res,'$',x=>x>=0,()=>'Deterioro patrimonial'],
+  ['Razón corriente inferior a 1,0','Activo corriente / Pasivo corriente en ambos periodos','≥ 1,0',q(ac,pc),'x',x=>x>=1,()=>'Riesgo de insolvencia']
+ ];
+ const rows=L.map(l=>{const val=l[3],u=l[4];const fmtv=x=>x==null?'':u==='%'?{p:x}:u==='$'?x:{x,u};const ok=l[5]&&val[0]!=null?(l[5](val[0])?'Cumple':'No cumple'):'';
+  return {kind:'a',cells:[l[0],l[1],l[2],fmtv(val[0]),fmtv(val[1]),ok,l[6](val[0])]}});
+ return {id:'ind',tab:'Indicadores',title:'Indicadores Financieros',per:`Al ${fecha('d1')} y ${yr('d2')}`,cols:['INDICADOR','FÓRMULA','RANGO SALUDABLE',yr('d1'),yr('d2'),'SEMÁFORO','INTERPRETACIÓN'],rows};
+}
+// ---------- notas (modelo EMCO agosto 2026) ----------
+const sgn=c=>c[0]==='1'||c[0]>='5'?1:-1;
+const sv=(d,c)=>c==='3501'?-v(d,c)+R(d):sgn(c)*v(d,c);
+const NR=(c,name,k='a')=>({kind:k,cells:[name||nm(c),sv(C,c),sv(P,c)]});
+const RW=(name,a,b,k='a')=>({kind:k,cells:[name,a,b]});
+const nz=r=>Math.round(r.cells[1])||Math.round(r.cells[2]);
+const KL=(p,len)=>kids(p,len).map(c=>NR(c)).filter(nz);
+const ncA=(d,c)=>Math.abs(ncv(d,c));
+const TOT=(name,rows)=>RW(name,rows.filter(r=>r.kind==='a').reduce((a,r)=>a+r.cells[1],0),rows.filter(r=>r.kind==='a').reduce((a,r)=>a+r.cells[2],0),'t');
+function grp(c,len,name){const ls=KL(c,len);return ls.length?[NR(c,name,'g'),...ls]:[]}
+const NOTX=[
+ {id:'1',h:'Nota 1. ENTIDAD REPORTANTE',txt:`La Empresa Cooperativa de Servicios de Salud EMCOSALUD, es una institución de economía solidaria de segundo grado, de carácter privado, sin ánimo de lucro, que brinda con recursos propios o a través de alianzas estratégicas, servicios integrales de salud, educación y comercialización de bienes y servicios, con criterios de calidad a toda la población que lo demande dentro o fuera del territorio colombiano, promoviendo actividades de integración con otras sociedades del sector.
+Constituida por Resolución No. 0659 del 14 de abril de 1987 de Dancoop, es una empresa asociativa privada, de responsabilidad limitada, sin ánimo de lucro, con fines de interés social, con número de asociados y patrimonio variable e ilimitado, sometida al régimen para las empresas cooperativas, con domicilio en la ciudad de Neiva.
+El domicilio social de La Empresa Cooperativa de Servicios de Salud Emcosalud es la calle 8 # 10 45 de la ciudad de Neiva, Departamento del Huila, República de Colombia.
+La duración de la cooperativa es indefinida, pero podrá disolverse y liquidarse en cualquier tiempo en los casos previstos por la ley y los estatutos.
+La Cooperativa hace parte del grupo empresarial Emcosalud, inscrito ante la cámara de comercio de Neiva, en calidad de Matriz/Controlante.
+Actividad principal 8699 - Todas las actividades relacionadas con la salud humana que no están incluidas en ninguna de las demás clases de esta división.
+La Cooperativa es contribuyente del Impuesto de Renta y Complementarios a una tarifa del 20% clasificada dentro del Régimen Tributario Especial.
+La entidad se encuentra vigilada por la Superintendencia Nacional de Salud y la Secretaría Departamental de Salud. Asimismo, está habilitada, desde el 22 de julio de 2026, como Gestor Farmacéutico y Operador Logístico de Tecnologías en Salud.
+Está inscrita en el registro de instituciones prestadoras de servicios de salud, identificándose con el código 41 001 05479 de la Secretaría de Salud Departamental.
+Inscripción en cámara de comercio de Neiva S0711414 el día 26 de agosto de 2015.
+De conformidad con las resoluciones 000200 del 27 de diciembre de 2024 y 000248 del 31 de diciembre de 2025 expedidas por la Dian la empresa no es gran contribuyente.`},
+ {id:'2',h:'Nota 2. COMENTARIOS DE LA GERENCIA',txt:`En el Informe de Gestión para el periodo con corte a {corte} el cual hace parte integral del informe administrativo y financiero, se encuentran contenidos los comentarios de la Gerencia General, los cuales se presentarán ante el Consejo de Administración de la Cooperativa.`},
+ {id:'3',h:'Nota 3. DECLARACION DE CUMPLIMIENTO DE LAS NORMAS DE INFORMACION FINANCIERA PARA PYMES',txt:`Las políticas contables y la elaboración de los Estados Financieros separados de La Empresa Cooperativa de Servicios de Salud Emcosalud, han sido preparados de acuerdo con lo establecido en el Decreto 2420 del 14 de diciembre de 2015, anexo 2 y sus modificaciones (Normas de Información Financiera para PYMES), con las excepciones contenidas en el Decreto 2496 del 23 de diciembre de 2015, relacionadas con la presentación de los aportes sociales.`},
+ {id:'4',h:'Nota 4. BASES DE PREPARACION DE LOS ESTADOS FINANCIEROS',txt:`Los estados financieros por los periodos terminados al {corte} y al {corteAnt}, han sido preparados de acuerdo con las normas de contabilidad y de información financiera aceptadas en Colombia, establecidas en la Ley 1314 de 2009 que corresponden a las Normas Internacionales de Información Financiera (NIIF) traducidas de manera oficial y autorizadas por el Consejo de Normas Internacionales de Contabilidad (IASB, por sus siglas en inglés), reglamentadas en Colombia por el Decreto 2420 de 2015, modificado el 23 de diciembre de 2015 por el Decreto Reglamentario 2496 y el 22 de diciembre de 2016 por el Decreto Reglamentario 2131.
+A partir del 1 de enero de 2017 la Cooperativa se encuentra en la obligación de realizar el registro de todas las operaciones de la empresa aplicando la NIIF para PYMES de acuerdo con el Decreto Único Reglamentario 2420 de 2015, anexo 2 y sus modificaciones.
+4.1. Estados Financieros presentados: los presentes estados financieros separados comprenden: a. Estado de situación financiera separado con fecha de corte {corte}, comparativo con las cifras del año {yp}. b. Estado de resultado integral separado del periodo comprendido entre el 01 de enero y el {corte}, comparativo con el mismo periodo de {yp}. c. Estado de cambios en el patrimonio y estado de flujos de efectivo del mismo periodo. d. Notas a los Estados Financieros que comprenden un resumen de las políticas contables significativas y otra información explicativa.
+4.2. Frecuencia de la información: la Cooperativa presentará un juego completo de estados financieros (incluyendo información comparativa) al menos anualmente, conforme a las exigencias del Anexo 2 del Decreto 2420 de 2015; pero podrá elaborar estados financieros en periodos intermedios para satisfacer requerimientos de los entes de control, los asociados y los administradores, entre otros.
+4.3. Moneda Funcional: de acuerdo con el párrafo 3.23 del anexo 2 del Decreto 2420 de 2015, la moneda funcional y de presentación de los estados financieros es el peso colombiano. Las cifras se encuentran reveladas en pesos.
+4.4. Base de Acumulación: los activos, pasivos, patrimonio, ingresos y gastos se incorporaron en la información financiera en la medida en que cumplieron con las definiciones y los criterios de reconocimiento previstos para tales elementos (Anexo 2, párrafo 2.36).
+4.5. Distinción entre partidas corrientes y no corrientes: se entiende como activos corrientes aquellas sumas que serán realizadas o estarán disponibles en un plazo no mayor a un año y, como pasivos corrientes, aquellas sumas que serán exigibles o liquidables también en un plazo no mayor a un año.
+4.6. Base de contabilización: la entidad prepara sus estados financieros, excepto en lo relacionado con la información sobre flujos de efectivo, utilizando la base contable de acumulación (o devengo).
+4.7. Uso de Estimaciones y Juicios: la preparación de los estados financieros requiere que la administración realice juicios, estimaciones contables y presunciones que podrían afectar los importes registrados de activos, pasivos y resultados. Los cambios en las estimaciones contables son el resultado de nueva información o nuevos acontecimientos y, en consecuencia, no son correcciones de errores.
+4.8. Políticas Contables, Cambios en Estimaciones y Errores: a. No se presentaron cambios en estimaciones durante el periodo, ni en otras bases de estimación que deban aplicarse prospectivamente. b. No se detectaron errores importantes de periodos anteriores.
+4.9. Negocio en Marcha: la Cooperativa se encuentra en condiciones normales de funcionamiento y continuará estándolo dentro de un futuro previsible; la Administración no tiene la necesidad de liquidar, suspender o recortar de forma importante la escala de sus operaciones.
+4.10. Hechos Ocurridos Después del Periodo: son los eventos, favorables o desfavorables, producidos entre el final del periodo y la fecha de autorización de los estados financieros; se distinguen los que implican ajuste y los que solo requieren revelación.
+4.11. Importancia Relativa y Materialidad: con ocasión de cambio en la política contable y/o errores, si el efecto es del 10% o más del valor total del activo, pasivo, ingresos o gastos del periodo anterior se hará aplicación retroactiva; en caso contrario, solo se revelará en las notas.`},
+ {id:'5',h:'Nota 5. POLITICAS CONTABLES SIGNIFICATIVAS APLICADAS',txt:`Las políticas contables aplicadas son las contenidas en el Manual de Políticas Contables NIIF para Pymes de la Cooperativa, versión 3 aprobada mediante Acta 441 de diciembre de 2025. La elaboración de la política contable de presentación de los estados financieros separados y consolidados se sustenta en la Sección 9 de la NIIF para Pymes: Estados financieros separados y consolidados.
+Estados financieros separados: son los presentados por una entidad en los que esta puede optar por contabilizar sus inversiones en subsidiarias, negocios conjuntos y asociadas al costo, al valor razonable o por el método de participación. Estados financieros consolidados: son los de un grupo en el que los activos, pasivos, patrimonio, ingresos, gastos y flujos de efectivo de la controladora y sus subsidiarias se presentan como si se tratase de una sola entidad económica.
+Activo: recurso controlado por la entidad, como resultado de eventos pasados, del que se espera recibir beneficios económicos. Pasivo: obligación presente que surge de eventos pasados, cuya liquidación se espera que resulte en egresos. Patrimonio: participación residual en los activos una vez deducidos los pasivos; incluye los aportes de los asociados, las reservas y los fondos patrimoniales previstos en la Ley 79 de 1988, con un capital mínimo irreducible de 1.100 salarios mínimos mensuales legales vigentes. Ingreso: incremento en los beneficios económicos del periodo que da como resultado aumentos del patrimonio no relacionados con aportaciones. Gasto: disminución en los beneficios económicos del periodo.
+El reconocimiento de los elementos de los estados financieros se efectúa en toda partida que cumpla la definición de elemento siempre que sea probable que cualquier beneficio económico asociado llegue a, o salga de la entidad, y la partida tenga un costo o valor que pueda ser medido con fiabilidad.`},
+ {id:'6',sec:'NOTAS AL ESTADO DE SITUACION FINANCIERA',h:'Nota 6. EFECTIVO Y EQUIVALENTE DE EFECTIVO',txt:`Al {corte} la Cooperativa presenta un saldo en el efectivo y equivalente del efectivo por valor de \${v:11} pesos m/cte., el cual está conformado por los saldos en las cuentas de caja general, caja menor y bancos (cuentas corrientes y de ahorro), considerado de fácil conversión en importes determinados de efectivo.`,
+  tb:()=>{const ks=KL('1101',6),caja=ks.filter(r=>/CAJA/i.test(r.cells[0])),ban=ks.filter(r=>!/CAJA/i.test(r.cells[0]));const s=a=>[a.reduce((x,r)=>x+r.cells[1],0),a.reduce((x,r)=>x+r.cells[2],0)];
+   return [RW('EFECTIVO Y EQUIVALENTES AL EFECTIVO','','','h'),RW('CAJA',...s(caja),'g'),...caja,RW('BANCOS',...s(ban),'g'),...ban,...KL('1102',6),RW('TOTAL EFECTIVO Y EQUIVALENTE AL EFECTIVO',sv(C,'11'),sv(P,'11'),'t')]},
+  post:`La medición de los movimientos bancarios efectuados por la Cooperativa en los períodos aquí informados se registró por los valores reportados por las entidades financieras en los respectivos extractos bancarios. Los saldos de las diferentes cuentas de caja y bancos fueron conciliados.
+Al cierre del {corte} para las cuentas bancarias corrientes y de ahorros, NO existe restricción de uso del efectivo por concepto de embargos para la cuenta de ahorros del banco Coopcentral donde se canalizan los recursos provenientes de las ventas de medicamentos e insumos de las farmacias comerciales - Emcofarma y la cuenta corriente donde son recibidos los recursos provenientes del contrato con el Fondo Nacional de Prestaciones Sociales del Magisterio - FOMAG, la cual está marcada como inembargable por ser recursos de la salud.`},
+ {id:'7',h:'Nota 7. INVERSIONES',txt:`La EMPRESA COOPERATIVA DE SERVICIOS DE SALUD EMCOSALUD presenta la siguiente participación en el patrimonio de las empresas que se relacionan:`,
+  tb:()=>[RW('INVERSIONES','','','h'),...grp('1204',10),...grp('1207',10),RW('TOTAL INVERSIONES',sv(C,'12'),sv(P,'12'),'t')],
+  post:`Las Inversiones en Instrumentos de Deuda o Patrimonio al Costo son aportes en entidades de economía solidaria que no producen dividendos sino beneficios y revalorización. Igualmente, se encuentra constituido un Certificado de Depósito a Término CDT No. 3202039 por valor de $324.000.000 equivalente al 41% de participación como Miembro Fundador de la Fundación Universitaria del Alto Magdalena - FUNAM.
+Las Inversiones en Subsidiarias contabilizadas por el Método de Participación Patrimonial corresponden a la Sociedad Clínica Emcosalud S.A. (70% aproximadamente, 235 acciones de valor nominal $10.000.000), Servicios y Suministros Integrales EMCO SAS (50%, 850 acciones de valor nominal $1.000.000), y Distribuciones Emcosalud O.C. y Emcofarma Plus, donde posee el 100% de sus aportaciones. Estas inversiones se miden por el método de participación: el importe en libros se reconoce inicialmente al precio de la transacción, incluyendo los costos de transacción, y posteriormente se ajusta para reflejar la participación de la Cooperativa en el otro resultado integral de la subsidiaria. El método de participación se dejará de aplicar cuando cese el control conjunto.`},
+ {id:'8',h:'Nota 8. CUENTAS POR COBRAR',txt:''},
+ {id:'8.1',h:'Nota 8.1. DEUDORES DEL SISTEMA A COSTO AMORTIZADO – INSTRUMENTOS FINANCIEROS',rev:1,txt:`a) Los Deudores del Sistema a costo amortizado son el activo más representativo de la Cooperativa, con base en el desarrollo de su objeto social como prestadores de servicios y otras actividades que conforman el Sistema General de Seguridad Social en Salud. Dentro de las cuentas por cobrar a costo amortizado también se encuentran las cuentas por cobrar a trabajadores, que representan los valores por responsabilidades pendientes a cargo de los funcionarios o por la prestación de servicios médicos y similares (venta Minimarket).
+Se entiende como corto plazo las cuentas por cobrar que no superen el modelo de negocio para cada segmento definido; pero si existe razonabilidad objetiva de que las cuentas por cobrar que superan el modelo pueden ser recuperadas en un término inferior a un año, estas se reconocen como cuentas por cobrar a corto plazo.
+Es importante referenciar que se encuentra la Reclamación Alto Costo Medicol UT, proceso que se lleva en la justicia ordinaria por cerca de $280 mil millones incluido capital e intereses de mora; a la Cooperativa, como integrante de la Unión Temporal Medicol Salud 2012, le corresponden aproximadamente $37 mil millones. Fueron declaradas improbadas e infundadas las excepciones mediante sentencia en primera instancia.
+A continuación, se detalla la cuenta de Deudores del Sistema a costo amortizado con su respectiva segmentación de acuerdo con el modelo de negocio:`,
+  tb:()=>{const cur=d=>sv(d,'1302')-ncA(d,'1302'),nc=d=>ncA(d,'1302');const t=KL('1317',6);const ct=[cur(C)+sv(C,'1317'),cur(P)+sv(P,'1317')];
+   return [RW('ACTIVO CORRIENTE','','','h'),RW('DEUDORES DEL SISTEMA A COSTO AMORTIZADO',cur(C),cur(P),'g'),RW('CUENTAS POR COBRAR POR PRESTACION DE SERVICIOS',cur(C),cur(P)),NR('1317','CUENTAS POR COBRAR A TRABAJADORES A COSTO AMORTIZADO','g'),...t,RW('TOTAL CUENTAS POR COBRAR AL COSTO AMORTIZADO - CORRIENTE',...ct,'t'),
+    RW('ACTIVO NO CORRIENTE','','','h'),RW('DEUDORES DEL SISTEMA A COSTO AMORTIZADO',nc(C),nc(P),'g'),RW('CUENTAS POR COBRAR POR PRESTACION DE SERVICIOS - RADICADA',nc(C),nc(P)),RW('TOTAL CUENTAS POR COBRAR AL COSTO AMORTIZADO - NO CORRIENTE',nc(C),nc(P),'t'),
+    RW('TOTAL CUENTAS POR COBRAR AL COSTO AMORTIZADO - INSTRUMENTOS FINANCIEROS',ct[0]+nc(C),ct[1]+nc(P),'t')]},
+  post:`Clientes por evento: cobros por prestación de servicios de salud, educación y venta de medicamentos e insumos a particulares, EPS contributivo y subsidiado, IPS, empresas de medicina prepagada, aseguradoras SOAT, ADRES-ECAT, ESE, entidades especiales de previsión social y ARL, entre otros. Clientes por otras formas de pago: servicios prestados bajo las modalidades PRICE CAP, PGP, grupos relacionados de diagnóstico y costo promedio evento. Operaciones con vinculados, empleados y recobros: préstamos y otras actividades diferentes a la prestación del servicio realizadas con entidades del mismo grupo económico y empleados. FIDUPREVISORA: cobros del contrato del régimen de excepción del magisterio para los departamentos de Huila y Tolima.
+b) Otros - Deudores Varios: corresponden a descuentos por conceptos de embargos judiciales, los cuales con apoyo del área jurídica se han venido conciliando.`,
+  tb2:()=>[RW('DEUDORES VARIOS','','','h'),...KL('1319',6),RW('TOTAL DEUDORES VARIOS - ACTIVOS FINANCIEROS',sv(C,'1319'),sv(P,'1319'),'t')],
+  post2:`Las Cuentas por Cobrar a Largo Plazo serán medidas a costo amortizado; la entidad aclara que, aunque exista el costo amortizado, se mantendrá el precio de transacción menos el deterioro del valor, debido a que no establecerá una política comercial de crédito que configure una transacción de financiación.`},
+ {id:'8.2',h:'Nota 8.2. OTRAS CUENTAS POR COBRAR - ACTIVOS NO FINANCIEROS',txt:`a) Activos no Financieros - Anticipos: son anticipos entregados para la compra de medicamentos, servicios y bienes, los cuales serán legalizados una vez se cumpla el hecho económico.
+b) Anticipo de Impuestos y Contribuciones o Saldos a Favor: son saldos a favor por retención en la fuente practicada a la Cooperativa por concepto de Renta, IVA e ICA, autorretenciones de ICA y anticipos pagados por impuesto de industria y comercio.
+Con referencia a los Activos no Financieros Anticipos y Deudores varios la entidad viene realizando el saneamiento contable. Los valores más representativos del rubro corresponden a:`,
+  tb:()=>[RW('OTRAS CUENTAS POR COBRAR','','','h'),...grp('1313',6),...grp('1314',6),RW('TOTAL OTRAS CUENTAS POR COBRAR - ACTIVOS NO FINANCIEROS',sv(C,'1313')+sv(C,'1314'),sv(P,'1313')+sv(P,'1314'),'t')]},
+ {id:'8.3',h:'Nota 8.3. DETERIORO ACUMULADO DE CUENTAS POR COBRAR – DEUDORES AL SISTEMA - COSTO AMORTIZADO',txt:`Para el deterioro por impago de la cartera, la entidad ha constituido una tabla mediante la cual la cartera que supere el vencimiento definido para cada clase tendrá un cálculo de deterioro, que a la fecha de corte asciende a la suma de \${v:1320} pesos. Clase A: clientes por evento, 180 días. Clase B: clientes por otras formas de pago, 180 días. Clase C: operaciones con vinculados, empleados y recobros, 180 días. Clase D: Fiduciaria La Previsora, 180 días.`,
+  tb:()=>[RW('CUENTAS POR COBRAR','','','h'),RW('DETERIORO ACUMULADO DE CUENTAS POR COBRAR',-sv(C,'1320'),-sv(P,'1320')),RW('TOTAL DETERIORO ACUMULADO',-sv(C,'1320'),-sv(P,'1320'),'t')],
+  post:`Tasa de interés: DTF + 5 puntos. Las cuentas por cobrar definidas en el modelo de negocio que superen los 360 días de mora se reconocen con un deterioro del 100%, teniendo en cuenta que las condiciones actuales del mercado en el sector salud evidencian un alto nivel de impago cuando las obligaciones exceden este plazo.
+Política especial sobre glosas: la glosa aceptada por la IPS se reversa del ingreso mediante nota crédito; mientras la glosa en discusión no sea definitiva se constituye la provisión correspondiente según el modelo de negocio, con deterioro del 100% a las cuentas que superen 360 días de mora; la glosa definitiva no conciliada con pérdida de recuperabilidad se castiga como deuda manifiestamente perdida, dejando la documentación soporte; cuando la EPS deudora se encuentre en intervención forzosa para liquidación, la IPS podrá castigar el 100% de la cartera reconocida y certificada por el liquidador.
+Las cuentas por cobrar han presentado un crecimiento como consecuencia de la crisis de liquidez del sistema de salud colombiano, lo que obliga a fortalecer la gestión de recaudo, ya que impacta de manera directa el flujo de caja y la capacidad de cumplimiento oportuno con la red prestadora y otros.`},
+ {id:'9',h:'Nota 9. INVENTARIOS',txt:`Corresponde a los productos adquiridos con la intención de ser vendidos en el curso normal de las operaciones y los medicamentos e insumos médico quirúrgicos que se consumirán en el proceso de la prestación del servicio. La Cooperativa medirá los inventarios al importe menor entre el costo y el precio de venta estimado menos los costos de terminación y venta, con el sistema de inventario permanente y el método de costo promedio ponderado. El costo de adquisición comprende el precio de compra, los gastos en puerto, fletes, seguros, aranceles y gastos de nacionalización y transporte hasta el centro de distribución; los gastos de almacenamiento y de entrega a clientes son gastos de venta.
+El área responsable evaluará al final de cada periodo si existe evidencia objetiva de deterioro. Los medicamentos o dispositivos médicos vencidos se dan de baja mediante acta revisada por el Auditor de inventario y la Revisoría Fiscal. La Cooperativa no posee inventarios pignorados en garantía de pasivos.`,
+  tb:()=>[RW('INVENTARIOS','','','h'),...grp('1401',6),...grp('1403',6),...KL('1480',6),RW('TOTAL INVENTARIOS',sv(C,'14'),sv(P,'14'),'t')]},
+ {id:'10',h:'Nota 10. PROPIEDAD PLANTA Y EQUIPO',txt:`La entidad reconocerá un activo como elemento de la propiedad, planta y equipo si es probable que obtenga beneficios económicos futuros y su costo puede medirse con fiabilidad; se reconocen los elementos cuyo valor sea igual o superior a 50 UVT. Se miden inicialmente al costo menos la depreciación acumulada y las pérdidas por deterioro. La medición posterior de edificaciones y terrenos es por revaluación (valor razonable cada tres años, con el superávit en el otro resultado integral); maquinaria y equipo, equipo de oficina, equipo de computación y comunicación, equipo médico científico, vehículos y plantas se miden al costo.
+A continuación, se presenta un resumen de la composición de los activos fijos:`,
+  tb:()=>[RW('PROPIEDADES, PLANTA Y EQUIPO','','','h'),...KL('1502',6),...KL('1501',6),RW('TOTAL PROPIEDAD PLANTA Y EQUIPO',sv(C,'1501')+sv(C,'1502'),sv(P,'1501')+sv(P,'1502'),'t')],
+  post:`El valor del equipo de transporte (camionetas y otros equipos de transporte terrestre) fue entregado como pago de aportes para la constitución de la Empresa Servicios y Suministros Integrales Emco SAS. A 31 de diciembre de 2025 se registran avalúos realizados por el Ingeniero Civil Gabriel Perdomo Pinzón. Las construcciones en curso corresponden a los inmuebles de Neiva calle 9 No. 10-36 y Garzón calle 9 No. 8-08.`},
+ {id:'10.1',h:'10.1. Depreciación Acumulada',txt:`Se calcula sobre el monto depreciable, que corresponde al costo de un activo menos el valor residual. La depreciación se reconoce en resultados con base en el método lineal; los terrenos no se deprecian.`,
+  tb:()=>[...grp('1503',6),...grp('1504',6),RW('TOTAL DEPRECIACION ACUMULADA DE PROPIEDAD, PLANTA Y EQUIPO',sv(C,'1503')+sv(C,'1504'),sv(P,'1503')+sv(P,'1504'),'t')],
+  post:`Los incrementos por depreciación obedecen al gasto registrado durante el ejercicio. Los activos fijos no han sido entregados en garantía, pignorados ni sometidos a reserva de dominio que limite su titularidad y tenencia con corte al {corte}.`},
+ {id:'11',h:'Nota 11. PROPIEDADES DE INVERSION',rev:1,txt:`Son los terrenos que se tienen para un uso futuro no determinado, que están generando plusvalía y que no se utilizan para la prestación del servicio o fines administrativos. Se reconocen inicialmente al costo y al final de cada período se miden al valor razonable, con cambios en el estado de resultados.`,
+  tb:()=>[RW('PROPIEDADES DE INVERSION AL VALOR RAZONABLE','','','h'),...KL('16',6),RW('TOTAL PROPIEDADES DE INVERSION',sv(C,'16'),sv(P,'16'),'t')],
+  post:`A 31 de diciembre de 2025 se registran avalúos realizados por el Ingeniero Civil Gabriel Perdomo Pinzón sobre los inmuebles de Neiva (barrio El Triunfo), La Plata, Pitalito y Garzón. Los predios de Pitalito y Garzón presentan embargo por jurisdicción coactiva de la DIAN y los lotes de El Triunfo están pendientes de oficio de levantamiento de embargo.`},
+ {id:'12',h:'Nota 12. PASIVOS FINANCIEROS',txt:`La entidad reconocerá los Pasivos Financieros cuando surja la obligación y por ende el derecho de la contraparte, de conformidad con las cláusulas contractuales del instrumento. Corresponde a cuentas por pagar a proveedores nacionales de bienes y servicios originadas en el desarrollo de las actividades de la Cooperativa, como compra de medicamentos e insumos, honorarios médicos, servicios asistenciales, arrendamientos y servicios públicos, entre otros.
+Su reconocimiento inicial es normalmente el precio de la transacción. Al final de cada periodo, las cuentas por pagar y obligaciones financieras a largo plazo se miden a costo amortizado; sin embargo, se reconocen al precio de la transacción ya que no se espera pagar interés sobre ellas, excepto si el acuerdo constituye una transacción de financiación. Solo se dan de baja cuando la obligación se haya extinguido. La Cooperativa se encuentra desarrollando la conciliación y depuración de las cuentas por pagar con proveedores, prestadores y vinculados económicos de conformidad con la circularización realizada.`,
+  tb:()=>{const cc=c=>RW(nm(c),sv(C,c)-ncA(C,c),sv(P,c)-ncA(P,c)),nn=c=>RW(nm(c),ncA(C,c),ncA(P,c));const a=kids('21',4).map(cc).filter(nz),b=kids('21',4).map(nn).filter(nz);
+   return [RW('PASIVO CORRIENTE','','','h'),...a,TOT('TOTAL PASIVOS FINANCIEROS - CORRIENTE',a),RW('PASIVO NO CORRIENTE','','','h'),...b,TOT('TOTAL PASIVOS FINANCIEROS - NO CORRIENTE',b),RW('TOTAL PASIVOS FINANCIEROS',sv(C,'21'),sv(P,'21'),'t')]}},
+ {id:'13',h:'Nota 13. IMPUESTOS, GRAVAMENES Y TASAS',txt:`Comprende el valor pendiente de pago por concepto de los gravámenes de carácter general y obligatorio, calculados con base en las liquidaciones privadas sobre las respectivas bases impositivas generadas en el periodo fiscal. Ante la DIAN la entidad es contribuyente del Impuesto de Renta del Régimen Tributario Especial (artículo 19-4 del E.T.), de Retención en la Fuente a título de renta e IVA; ante las administraciones municipales, del impuesto de industria y comercio y Reteica. La norma tributaria para las cooperativas establece que el impuesto de renta será tomado en su totalidad de los Fondos de Educación y Solidaridad (Ley 79 de 1988).`,
+  tb:()=>[RW('IMPUESTOS, GRAVAMENES Y TASAS','','','h'),...KL('22',4),RW('TOTAL IMPUESTOS, GRAVAMENES Y TASAS',sv(C,'22'),sv(P,'22'),'t')]},
+ {id:'14',h:'Nota 14. PASIVOS POR BENEFICIOS A LOS EMPLEADOS',txt:`Corresponde a las obligaciones de la entidad con sus empleados que se hacen exigibles al cierre del período por concepto de prestaciones sociales: cesantías, intereses a las cesantías, prima de servicios, vacaciones, prima extralegal, prima quinquenal y dotaciones, entre otras. Se contabilizan como gasto a medida que el servicio se presta, contra un pasivo por obligaciones laborales. Los beneficios a largo plazo corresponden a la prima de antigüedad quinquenal de quienes ingresaron hasta el 31 de diciembre de 2000 con contrato a término indefinido, equivalente al 50% del salario al cumplir 5, 10, 15, 20, 25 y 30 años.`,
+  tb:()=>{const a=KL('2301',6),b=KL('2302',6);return [RW('BENEFICIOS A LOS EMPLEADOS A CORTO PLAZO','','','h'),...a,TOT('TOTAL BENEFICIOS A LOS EMPLEADOS A CORTO PLAZO',a),RW('BENEFICIOS A LOS EMPLEADOS A LARGO PLAZO','','','h'),...b,TOT('TOTAL BENEFICIOS A LARGO PLAZO',b),RW('TOTAL BENEFICIOS A LOS EMPLEADOS',sv(C,'23'),sv(P,'23'),'t')]}},
+ {id:'15',h:'Nota 15. PROVISIONES',rev:1,txt:`La entidad sólo registra una provisión si es resultado de un suceso pasado, posee una obligación legal o implícita que puede ser estimada de forma fiable y es probable un flujo de salida de beneficios económicos para resolverla. La provisión se reconoce como pasivo y su importe como gasto en el Estado de Resultados Integral.`,
+  tb:()=>{const a=kids('24',4).map(c=>RW(nm(c),sv(C,c)-ncA(C,c),sv(P,c)-ncA(P,c))).filter(nz),b=kids('24',4).map(c=>RW(nm(c),ncA(C,c),ncA(P,c))).filter(nz);return [RW('PASIVO CORRIENTE','','','h'),...a,TOT('TOTAL PASIVO CORRIENTE',a),RW('PASIVO NO CORRIENTE','','','h'),...b,TOT('TOTAL PASIVO NO CORRIENTE',b),RW('TOTAL PROVISIONES',sv(C,'24'),sv(P,'24'),'t')]},
+  post:`De conformidad con el informe actualizado del área jurídica, los valores establecidos como cuantía estimada a cierre del período son una estimación de la reclamación del demandante y no corresponden al importe real de una sentencia definitiva. Para las obligaciones con probable sentencia en contra, la empresa tiene vigente una póliza de responsabilidad civil médica con la Aseguradora Solidaria de Colombia por $3.000 millones por reclamación.
+Procesos con la DIAN: mandamiento de pago por el impuesto sobre la renta del año gravable 2004 por $1.226.838.000, en trámite ante el Tribunal Administrativo del Huila (radicado 41001233300020230039000); Liquidación Oficial de Revisión No. 2026013050000032 del impuesto de renta del año gravable 2021, con recurso de reconsideración interpuesto el 21 de abril de 2026; ejecución por retención en la fuente de los períodos 6 a 10 de 2021 (mandamiento de pago No. 20250302000350); y requerimiento ordinario No. 2026013040000734 del 17 de septiembre de 2026 sobre el impuesto de renta del año 2023.`},
+ {id:'16',h:'Nota 16. OTROS PASIVOS Y AVANCES RECIBIDOS',txt:`Los otros pasivos corresponden a los saldos de valores recibidos por conceptos complementarios del servicio a favor de terceros como integrantes de uniones temporales en los departamentos de Huila, Tolima, Caquetá y Putumayo en vigencias anteriores. Igualmente se registran los descuentos realizados a los empleados por embargos judiciales y otros descuentos de nómina por libranzas y créditos otorgados a través del Fondo de Empleados de Emcosalud, debido a que la Cooperativa no tiene política de préstamos en efectivo a los empleados.`,
+  tb:()=>{const a=kids('25',4).map(c=>RW(nm(c),sv(C,c)-ncA(C,c),sv(P,c)-ncA(P,c))).filter(nz),b=kids('25',4).map(c=>RW(nm(c),ncA(C,c),ncA(P,c))).filter(nz);return [RW('PASIVO CORRIENTE','','','h'),...a,TOT('TOTAL OTROS PASIVOS - CORRIENTE',a),RW('PASIVO NO CORRIENTE','','','h'),...b,TOT('TOTAL OTROS PASIVOS - NO CORRIENTE',b),RW('TOTAL OTROS PASIVOS- ANTICIPOS Y AVANCES RECIBIDOS',sv(C,'25'),sv(P,'25'),'t')]}},
+ {id:'17',h:'Nota 17. PATRIMONIO DE LAS ENTIDADES',txt:`El patrimonio es la participación residual en los activos de la entidad, una vez deducidos todos sus pasivos. Incluye los aportes realizados por los asociados, las reservas y la constitución de Fondos Patrimoniales según la Ley 79 de 1988, con un capital mínimo irreducible de 1.100 salarios mínimos mensuales legales vigentes, ajustable anualmente. Los aportes sociales comprenden el capital social, que es el dinero invertido por los asociados. El Decreto 2496 de 2015 dispone que las organizaciones de naturaleza solidaria darán a los aportes sociales el tratamiento previsto en la Ley 79 de 1988, es decir, carácter patrimonial en su totalidad.`,
+  tb:()=>[RW('APORTES SOCIALES','','','h'),...KL('3103',10),...KL('32',6),RW('TOTAL APORTES SOCIALES',sv(C,'31')+sv(C,'32'),sv(P,'31')+sv(P,'32'),'t')]},
+ {id:'17.1',h:'Nota 17.1. Revalorización de Aportes',rev:1,txt:`La revalorización de los aportes corresponde al valor que se abona a cada asociado con base en los excedentes que obtuvo la Cooperativa en el ejercicio anterior, el cual no puede ser mayor al índice de precios al consumidor (IPC) certificado por el DANE. El porcentaje aplicado en la revalorización de aportes sociales fue del 5,1% con base en el promedio día/año de los aportes sociales del año 2025, que fue de $83.759.701.`},
+ {id:'18',h:'Nota 18. RESERVAS Y FONDOS',txt:``,
+  tb:()=>[RW('RESERVAS Y FONDOS','','','h'),...KL('33',4),RW('TOTAL RESERVAS Y FONDOS',sv(C,'33'),sv(P,'33'),'t')],
+  post:`La apropiación de la Reserva para Protección de Aportes Sociales corresponde a la distribución de excedentes del ejercicio económico anterior, equivalente al 20% de carácter legal. El excedente se aplicará en primer término a compensar pérdidas de ejercicios anteriores y a restablecer el nivel de la reserva de protección de aportes sociales cuando esta se hubiere empleado para compensar pérdidas.`},
+ {id:'19',h:'Nota 19. RESULTADOS DEL EJERCICIO',txt:``,
+  tb:()=>[RW('RESULTADOS DEL EJERCICIO','','','h'),...kids('35',4).map(c=>NR(c,c==='3501'?'RESULTADOS DEL EJERCICIO':null)).filter(nz),RW('TOTAL RESULTADOS DEL EJERCICIO',sv(C,'35')+R(C),sv(P,'35')+R(P),'t')],
+  post:`El resultado del ejercicio de Emcosalud a {corte} corresponde a la cifra de \${R} m/cte.`},
+ {id:'19.1',h:'Nota 19.1. DISTRIBUCION RESULTADOS DEL EJERCICIO 2025',rev:1,txt:`En la LI Asamblea General Ordinaria de Asociados, realizada el 14 de abril de 2026, el resultado del ejercicio 2025 por $3.834.310.838 se distribuyó así, en aplicación del artículo 54 de la Ley 79 de 1988: 20% Reserva para Protección de Aportes $766.862.168; 20% Fondo de Educación Formal $766.862.168; 10% Fondo de Solidaridad $383.431.084 (50% Fondo Educación Cooperativa $191.715.542 y 50% Fondo Solidaridad $191.715.542). Remanente a distribuir por la Asamblea $1.917.155.418, del cual se destinaron $83.759.701 a la revalorización de aportes (IPC 2025 del 5,1% sobre aportes de $1.642.347.074).
+El remanente de $1.833.395.718 fue dispuesto por la Asamblea con destino al Fondo de Infraestructura Física $1.600.000.000 y al Fondo para Amortización de Aportes $233.395.718.
+Ratificación de reservas y fondos sociales: Reservas de Asamblea $5.169.796.081 (adquisición o reposición de propiedades $3.657.219.991, plan de vivienda empleados $1.012.576.090, readquisición de aportes $500.000.000); Fondos especiales $7.396.108.542 (solidaridad $1.597.275.429, educación $51.149.388, amortización de aportes $865.808.762, infraestructura física $4.881.874.963).`},
+ {id:'19.2',h:'Nota 19.2. RESULTADOS ACUMULADOS POR TRANSICION AL NUEVO MARCO TECNICO NORMATIVO',txt:`Comprende el efecto en el patrimonio debido a los resultados acumulados por transición al nuevo marco técnico normativo por \${v:3503}, producto del Estado de Situación Financiera de Apertura al 01 de enero de 2016 y su período de transición preparado en el mismo año con base en la NIIF para Pymes, reglamentada en Colombia por el Decreto 2420 de 2015 y sus modificatorios.`},
+ {id:'19.3',h:'Nota 19.3. OTROS RESULTADOS INTEGRALES',txt:`Corresponde a las variaciones en el importe en libros como consecuencia del cambio en la valorización de la Propiedad, Planta y Equipo y del cambio en la valoración de las Inversiones en subsidiarias, utilizando el método de participación.`,
+  tb:()=>[RW('OTROS RESULTADOS INTEGRALES','','','h'),...KL('3504',10),RW('TOTAL OTROS RESULTADOS INTEGRALES',sv(C,'3504'),sv(P,'3504'),'t')]},
+ {id:'20',sec:'NOTAS AL ESTADO DE RESULTADOS INTEGRAL',h:'Nota 20. INGRESOS',txt:`La entidad clasificará como ingresos ordinarios la entrada bruta de beneficios económicos durante el periodo, surgida en el curso de las actividades ordinarias, siempre que dé lugar a un aumento en el patrimonio no relacionado con aportaciones de los propietarios. Los ingresos se miden al valor razonable de la contraprestación recibida o por recibir, teniendo en cuenta descuentos comerciales, por pronto pago y rebajas por volumen.`},
+ {id:'20.1',h:'Nota 20.1. Ingresos de actividades ordinarias',txt:`a. Unidad de Consulta Externa: contratos capitados y por evento con el Fondo Nacional de Prestaciones Sociales del Magisterio - FOMAG - FIDUPREVISORA S.A. para el convenio magisterio y con la Sociedad Clínica EMCOSALUD para el convenio Ferrocarriles en los departamentos del Huila, Tolima y Cundinamarca. b. Unidad Funcional de Hospitalización e Internación: autorización de cuidadores para los usuarios. c. Unidad Funcional de Apoyo Diagnóstico: servicios de imagenología por evento. d. Unidad Funcional de Apoyo Terapéutico: servicios de terapia por evento. e. Unidad Funcional de Mercadeo: venta de medicamentos e insumos médico quirúrgicos por evento al FOMAG para el convenio Magisterio, a la Sociedad Clínica Emcosalud S.A. para el convenio Ferrocarriles y a otros clientes particulares, con inclusión de las ventas por el canal comercial - Emcofarmas y Droguerías Farmacia La Popular. f. Otras actividades relacionadas con la salud humana: ingresos de la escuela de salud y recobros por prestación de servicios.
+A continuación, se resumen los ingresos obtenidos con corte al {corte}:`,
+  tb:()=>{const net=(d,c)=>-v(d,c)+(c==='410107'?-v(d,'410190'):0);const ls=kids('41',6).filter(c=>c!=='410190'||!kids('41',6).includes('410107')).map(c=>RW(nm(c),net(C,c),net(P,c))).filter(nz);return [RW('INGRESOS DE ACTIVIDADES ORDINARIAS DE LAS ENTIDADES QUE CONFORMAN EL SGSSS','','','h'),...ls,RW('TOTAL INGRESOS DE ACTIVIDADES ORDINARIAS',sv(C,'41'),sv(P,'41'),'t')]}},
+ {id:'20.2',h:'Nota 20.2. Otros Ingresos de Operación',txt:`Son incrementos en los beneficios económicos que no son parte de la actividad operacional de la Cooperativa: a. Ganancias en inversiones e instrumentos financieros: intereses en cuentas bancarias. b. Recuperaciones: descuentos comerciales por pronto pago del proveedor Copidrogas, reintegro de otros costos y gastos y otras recuperaciones de cartera. c. Diversos: aprovechamientos por pago de facturas e incentivos a la creación y permanencia de nuevos empleos formales.`,
+  tb:()=>{const g=kids('4',2).filter(x=>x!=='41');const ls=g.flatMap(x=>KL(x,4));return [RW('OTROS INGRESOS DE OPERACIÓN','','','h'),...ls,TOT('TOTAL OTROS INGRESOS DE OPERACIÓN',ls)]}},
+ {id:'21',h:'Nota 21. COSTOS DEL SISTEMA GENERAL DE SEGURIDAD SOCIAL EN SALUD',txt:`La entidad reconoce sus costos en la medida en que ocurran los hechos económicos, de forma que queden registrados sistemáticamente en el periodo contable correspondiente (causación), independiente del momento en que se paguen. Se incluyen las erogaciones causadas a favor de empleados o terceros directamente relacionadas con la prestación de servicios médicos asistenciales en medicina general, especializada, odontología, terapias, medicamentos y otros costos adscritos al servicio. Los costos de otras actividades relacionadas con la salud corresponden a recobros por laboratorios e imagenología y a las erogaciones de la escuela de salud.`,
+  tb:()=>{const ls=kids('6',2).flatMap(x=>KL(x,6));return [RW('COSTO DEL SISTEMA GENERAL DE SEGURIDAD SOCIAL EN SALUD','','','h'),...ls,TOT('TOTAL COSTOS DEL SISTEMA GENERAL DE SEGURIDAD SOCIAL EN SALUD',ls)]}},
+ {id:'22',h:'Nota 22. GASTOS',txt:`La entidad reconoce sus gastos en la medida en que ocurran los hechos económicos (causación), independiente del momento en que se paguen. Se incluyen las demás erogaciones que no clasifican como costo pero que son requeridas para el normal funcionamiento de la entidad: gastos de administración, de distribución, financieros y otros gastos. Los gastos incurridos con corte al {corte} fueron los siguientes:`,
+  tb:()=>{const ls=kids('5',2).map(c=>NR(c)).filter(nz);return [RW('GASTOS','','','h'),...ls,TOT('TOTAL GASTOS',ls)]}},
+ {id:'22.1',h:'Nota 22.1. Gastos de Administración',txt:`Corresponden a los pagos y causaciones de la Cooperativa durante el período por concepto del funcionamiento administrativo que le permite cumplir su objeto social.`,
+  tb:()=>{const ls=KL('51',4);return [RW('GASTOS DE ADMINISTRACION','','','h'),...ls,TOT('TOTAL GASTOS DE ADMINISTRACION',ls)]}},
+ {id:'22.2',h:'Nota 22.2. Gastos de Distribución (Operación)',txt:`Corresponden a las erogaciones realizadas en el proceso de comercialización o distribución de productos a través del canal minorista de farmacias comerciales Emcofarmas y Droguerías Farmacia La Popular en Neiva, Bogotá y municipios del Huila, Tolima y Caldas; igualmente se registran los gastos del contrato con el Fondo Nacional de Prestaciones Sociales del Magisterio - FOMAG.`,
+  tb:()=>{const ls=KL('52',4);return [RW('GASTOS DE DISTRIBUCION (OPERACIÓN)','','','h'),...ls,TOT('TOTAL GASTOS DE DISTRIBUCION',ls)]}},
+ {id:'22.3',h:'Nota 22.3. Gastos Financieros',txt:`Es el valor pagado o causado para la financiación del capital de trabajo, como gastos bancarios, comisiones, intereses y gravamen a los movimientos financieros.`,
+  tb:()=>{const ls=KL('53',4);return [...ls,TOT('TOTAL GASTOS FINANCIEROS',ls)]}},
+ {id:'22.4',h:'Nota 22.4. Otros Gastos',txt:`Corresponde a erogaciones que no forman parte directa del desarrollo del objeto social, por concepto de impuestos asumidos.`,
+  tb:()=>{const ls=kids('5',2).filter(x=>x>='54').flatMap(x=>KL(x,4));return [...ls,TOT('TOTAL OTROS GASTOS',ls)]}},
+ {id:'23',h:'Nota 23. PARTES RELACIONADAS',txt:`El grupo económico de EMCOSALUD está conformado por la Empresa Cooperativa de Servicios de Salud EMCOSALUD (controladora); la Sociedad Clínica Emcosalud S.A., sociedad anónima con domicilio en Neiva vigilada por la Superintendencia Nacional de Salud, en la que la Cooperativa posee 235 acciones (aproximadamente el 70% de su capital); Distribuciones Emcosalud O.C. y Emcofarma Plus, instituciones auxiliares del cooperativismo vigiladas por la Superintendencia de la Economía Solidaria, en las que posee el 100% de las aportaciones; y Servicios y Suministros Integrales EMCO SAS, en la que posee 850 acciones (aproximadamente el 50% de su capital).
+Las empresas del grupo realizan transacciones entre la controladora y las subsidiarias que incluyen compras o ventas de medicamentos e insumos y prestación de servicios de salud. El personal clave de la gerencia es: Gerente General, Dirección Financiera y Administrativa, Recursos Humanos, Dirección de Calidad, Dirección de Aseguramiento, Tesorería, TICS y Control Interno.`},
+ {id:'23.1',h:'Nota 23.1. Consejo de Administración y Junta de Vigilancia',rev:1,txt:`En la Asamblea General de Asociados realizada el 26 de abril de 2022 se autorizó el reconocimiento del pago de honorarios trimestrales de dos (2) S.M.M.L.V. para los miembros del cuerpo directivo, Consejo de Administración y Junta de Vigilancia. Los gastos directivos del periodo ascienden a $ (completar).`},
+ {id:'24',h:'Nota 24. CONTROLES LEGALES',rev:1,txt:`Dentro de los controles legales que la Cooperativa debe cumplir en desarrollo de su objeto social, se observan los siguientes aspectos:
+- La Cooperativa realizó la presentación y liquidación del impuesto de renta del año gravable 2025 (tarifa 20%) ante la DIAN el día 26 de mayo de 2026, y el trámite de actualización para la permanencia en el Régimen Tributario Especial antes del 30 de junio de 2026. Igualmente actualizó el Registro Único de Beneficiarios Finales - RUB.
+- La Cooperativa ha venido presentando la totalidad de las obligaciones tributarias de orden nacional respecto al IVA y a la Retención en la Fuente, y las de orden municipal de Industria y Comercio y Reteica. (Actualizar los pagos pendientes al corte.)
+- La Cooperativa reportó la información exógena nacional en el plazo establecido correspondiente al año gravable 2025.
+- La Cooperativa expide facturación electrónica de venta y nómina electrónica conforme a la normatividad vigente.
+- Para el reporte de información financiera a la Superintendencia Nacional de Salud (CE 018 de 2015 y CE 016 de 2016), a partir de mayo de 2023 fue reclasificada al Grupo C1 con periodicidad mensual; además presenta los reportes técnicos, financieros y operativos como Gestor Farmacéutico y Operador Logístico de Tecnologías en Salud.
+- Ha cumplido con el envío de los reportes mensuales a la UIAF (Circular Externa 009 de 2016) y realizó el pago de la contribución de vigilancia ante la Superintendencia Nacional de Salud por la vigencia 2026.
+- Renovó el registro mercantil ante las Cámaras de Comercio del Huila, Tolima y Bogotá y el Registro Único de Proponentes.
+- Se encuentra al día con el pago de cesantías e intereses sobre cesantías y en la cancelación de sus aportes a la seguridad social integral.
+- Ha cumplido con el envío de la encuesta anual de servicios del año 2025 al DANE y con los reportes mensuales de 2026.`},
+ {id:'25',h:'Nota 25. HIPOTESIS DE NEGOCIO EN MARCHA',txt:`De acuerdo con la información financiera, la entidad se encuentra en condiciones normales de funcionamiento y continuará estándolo dentro de un futuro previsible. El periodo de funcionamiento estimado de la Cooperativa es indefinido; la Administración tiene la intención de continuar las operaciones y no tiene la necesidad de liquidar, suspender o recortar de forma importante la escala de sus operaciones.
+Sin embargo, el sector salud continúa desarrollándose en un entorno de alta incertidumbre, marcado por cambios regulatorios, ajustes en los modelos de contratación y retrasos en el flujo de recursos del sistema, que generan presiones sobre la liquidez. En este contexto, la Administración ha fortalecido las estrategias de control del gasto, gestión de cartera y optimización del flujo de caja. Con base en el análisis realizado, la Cooperativa mantiene su capacidad para continuar bajo el principio de negocio en marcha.`},
+ {id:'26',h:'Nota 26. HECHOS POSTERIORES',txt:`No se generaron hechos relevantes después del cierre de los estados financieros y la presentación de estos que puedan afectar de manera significativa la situación financiera de la Cooperativa, reflejada en los estados financieros con corte al {corte}.`}
+];
+function tok(t){
+ return String(t||'').replace(/\{corte\}/g,fecha('d1')).replace(/\{corteAnt\}/g,fecha('d2')).replace(/\{yp\}/g,yr('d2')).replace(/\{y\}/g,yr('d1'))
+  .replace(/\{R\}/g,()=>fm(R(C),1)).replace(/\{v:(\d+)\}/g,(_,c)=>fm(Math.abs(sv(C,c)),1)).replace(/\{vp:(\d+)\}/g,(_,c)=>fm(Math.abs(sv(P,c)),1));
+}
+function notes(){
+ return NOTX.map(n=>{
+  const raw=LS.get('n2.'+n.id,null);
+  const parts=[];
+  const t1=raw?.txt??n.txt;if(t1)parts.push({p:tok(t1)});
+  if(n.tb)parts.push({rows:n.tb()});
+  const t2=raw?.post??n.post;if(t2)parts.push({p:tok(t2)});
+  if(n.tb2)parts.push({rows:n.tb2()});
+  if(n.post2)parts.push({p:tok(n.post2)});
+  return {id:n.id,h:n.h,sec:n.sec,rev:n.rev,parts,raw:{txt:raw?.txt??n.txt,post:raw?.post??n.post}};
+ });
+}
+const NCOLS=()=>['CUENTAS',yr('d1'),yr('d2')];
+const cap=s=>{s=String(s).toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)};
+
+// ---------- format ----------
+const nf=new Intl.NumberFormat('es-CO',{maximumFractionDigits:0});
+function fm(x,u){u=u||S.unit;return nf.format(Math.round(x/u)||0)}
+function cell(x,u){if(x==null||x==='')return '';if(typeof x==='object'){if('p' in x)return (x.p*100).toFixed(1).replace('.',',')+'%';return x.u==='x'?x.x.toFixed(2).replace('.',','):x.u==='d'?nf.format(Math.round(x.x))+' días':nf.format(Math.round(x.x))}if(typeof x==='number')return fm(x,u);return String(x)}
+const pct=x=>x==null?'':(x*100).toFixed(1).replace('.',',')+'%';
+function txt(rep,i,x,u){const h=rep.cols[i];if(/%/.test(h))return pct(x);return cell(x,u)}
+
+// ---------- render ----------
+let REPS,NT;
+function build(){C=idx(S.cur);P=idx(S.prv);const E=esf(),I=eri();REPS=[E,I,ecp(),efe(),ind(E,I)];NT=notes();}
+function table(rep){
+ const isN=i=>rep.rows.some(r=>typeof r.cells[i]==='number'||(r.cells[i]&&typeof r.cells[i]==='object'));
+ const nn=rep.cols.map((_,i)=>isN(i));
+ return `<div class="scroll"><table><thead><tr>${rep.cols.map((c,i)=>`<th class="${nn[i]?'n':''}">${esc(c)}</th>`).join('')}</tr></thead><tbody>${rep.rows.map(r=>`<tr class="${r.kind}">${r.cells.map((x,i)=>`<td class="${nn[i]?'n':''}${x==='Cumple'?' sok':x==='No cumple'?' sno':''}">${esc(txt(rep,i,x))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+const head=(t,p)=>`<div class="hd"><p><b>${ENT}</b></p><p>${NIT}</p><p class="t">${esc(t)}</p><p>${esc(p)}</p><p>(Cifras expresadas en ${S.unit===1?'pesos colombianos':S.unit===1e3?'miles de pesos':'millones de pesos'}) · Vigilado Supersalud</p></div>`;
+const sigs=()=>`<div class="sig"><div>${esc(S.sig.g)}<br>Gerente</div><div>${esc(S.sig.c)}<br>${esc(S.sig.ct)}</div><div>${esc(S.sig.r)}<br>${esc(S.sig.rt)}<br><small>${esc(S.sig.rd)}</small></div></div>`;
+function view(){
+ const tabs=[...REPS.map(r=>[r.id,r.tab]),['not','Notas']];
+ $('tabs').innerHTML=tabs.map(([id,t])=>`<button role="tab" id="t-${id}" aria-selected="${S.tab===id}">${esc(t)}</button>`).join('');
+ if(S.tab==='not'){
+  const ph=t=>esc(t).split('\n').map(l=>`<p>${l}</p>`).join('');
+  $('view').innerHTML=`<div class="doc">${head('Notas a los Estados Financieros Separados',`Al ${fecha('d1')} y ${yr('d2')}`)}<p class="cap">Las cifras, fechas y valores dentro del texto se actualizan solos con cada balance. Los textos marcados "Revisar cada corte" traen hechos del periodo que debes actualizar. En el texto editable, {corte}, {corteAnt}, {v:CUENTA} y {R} se reemplazan automáticamente.</p>`+
+  NT.map(n=>`<div class="note">${n.sec?`<h2>${esc(n.sec)}</h2>`:''}<h3>${esc(n.h)}${n.rev?'<span class="tag">Revisar cada corte</span>':''}</h3>`+
+   n.parts.map(pt=>pt.p!=null?ph(pt.p):table({cols:NCOLS(),rows:pt.rows})).join('')+
+   `<button type="button" class="ed" data-ed="${esc(n.id)}">Editar texto</button><div class="edw" id="edw-${esc(n.id)}">${n.raw.txt!=null&&n.raw.txt!==undefined?`<label class="cap">Texto antes de la tabla<textarea data-id="${esc(n.id)}" data-f="txt">${esc(n.raw.txt||'')}</textarea></label>`:''}${NOTX.find(x=>x.id===n.id).tb?`<label class="cap">Texto después de la tabla<textarea data-id="${esc(n.id)}" data-f="post">${esc(n.raw.post||'')}</textarea></label>`:''}<button type="button" class="ed" data-rs="${esc(n.id)}">Restaurar texto del modelo</button></div></div>`).join('')+sigs()+'</div>';
+  return;
+ }
+ const r=REPS.find(r=>r.id===S.tab)||REPS[0];
+ const pend=r.id==='esf'&&!+S.nc.cur['1302']?'<p class="pend">La cartera 1302 está toda en el activo corriente porque falta el informe de edades de cartera. Indica la porción mayor a 360 días en Ajustes, abajo.</p>':'';
+ $('view').innerHTML=`<div class="doc">${pend}${head(r.title,r.per)}${table(r)}${r.id==='ind'?'':'<p class="cap">Las notas a los estados financieros son parte integral de la información.</p>'}${sigs()}</div>`;
+}
+function summary(){
+ const E=REPS[0],I=REPS[1],F=REPS[3];
+ const res=[R(C),R(P)],vr=res[1]?(res[0]-res[1])/Math.abs(res[1]):0;
+ $('ttl').textContent=`${res[0]>=0?'Excedente':'Pérdida'} de $${fm(Math.abs(res[0]),1e6)} millones a ${mesTxt('d1')} de ${yr('d1')}, ${vr>=0?'+':'−'}${Math.abs(vr*100).toFixed(1).replace('.',',')}% frente a ${yr('d2')}`;
+ const K=[['Activo total',v(C,'1'),v(P,'1')],['Pasivo total',-v(C,'2'),-v(P,'2')],['Patrimonio',E.tot.eq[0],E.tot.eq[1]],['Resultado del periodo',res[0],res[1]],['Efectivo',v(C,'11'),v(P,'11')]];
+ $('kpis').innerHTML=K.map(([t,a,b])=>{const d=b?(a-b)/Math.abs(b):0;return `<div class="kpi"><b>${t}</b><span class="big">$${fm(a,1e6)} M</span><i class="${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${Math.abs(d*100).toFixed(1).replace('.',',')}% vs ${yr('d2')}</i></div>`}).join('');
+ // composition
+ const comp=[[yr('d1'),E.tot.ac.c,E.tot.anc.c,E.tot.pc.c,E.tot.pnc.c,E.tot.eq[0]],[yr('d2'),E.tot.ac.p,E.tot.anc.p,E.tot.pc.p,E.tot.pnc.p,E.tot.eq[1]]];
+ const mx=Math.max(...comp.map(c=>c[1]+c[2]));
+ const bar=(parts)=>`<div class="bar" style="width:${(parts.reduce((a,p)=>a+p[0],0)/mx*100).toFixed(1)}%">${parts.map(p=>`<div style="width:${(p[0]/parts.reduce((a,q)=>a+q[0],0)*100).toFixed(2)}%;background:${p[1]}" title="${p[2]}"></div>`).join('')}</div>`;
+ const c1='var(--ac)',c2='color-mix(in srgb,var(--ac) 50%,var(--bg))',c3='var(--grs)',c4='color-mix(in srgb,var(--grs) 50%,var(--bg))',c5='color-mix(in srgb,var(--ac) 16%,var(--bg))';
+ $('comp').innerHTML=comp.map(c=>`<div><b style="font-size:14px">${c[0]}</b> <span class="cap">activo $${fm(c[1]+c[2],1e6)} M</span>${bar([[c[1],c1,'Activo corriente'],[c[2],c2,'Activo no corriente']])}<div style="height:4px"></div>${bar([[c[3],c3,'Pasivo corriente'],[c[4],c4,'Pasivo no corriente'],[c[5],c5,'Patrimonio']])}</div>`).join('')+
+ `<div class="leg"><span style="--c:${c1}">Activo corriente</span><span style="--c:${c2}">Activo no corriente</span><span style="--c:${c3}">Pasivo corriente</span><span style="--c:${c4}">Pasivo no corriente</span><span style="--c:${c5}">Patrimonio</span></div>`;
+ // checks
+ const sumAll=d=>['1','2','3','4','5','6','7','8','9'].reduce((a,c)=>a+v(d,c),0);
+ const ck=[];
+ for(const [d,y] of [[C,yr('d1')],[P,yr('d2')]])ck.push(Math.abs(sumAll(d))<1?['',`Balance de prueba ${y} cuadra (débitos = créditos)`]:['e',`Balance ${y} descuadrado en $${fm(sumAll(d),1)}`]);
+ const de=[v(C,'1')-(-v(C,'2')+E.tot.eq[0]),v(P,'1')-(-v(P,'2')+E.tot.eq[1])];
+ ck.push(Math.abs(de[0])<1&&Math.abs(de[1])<1?['','Activo = pasivo + patrimonio en ambos años']:['e',`Situación financiera no cuadra: $${fm(de[0],1)}`]);
+ ck.push(Math.abs(F.k.diff[0])<1&&Math.abs(F.k.diff[1])<1?['','El flujo de efectivo concilia con la cuenta 11']:['e','El flujo no concilia con el efectivo']);
+ if(!+S.nc.cur['1302'])ck.push(['w','Pendiente: cartera mayor a 360 días (edades de cartera)']);
+ const eqc=-v(C,'31');ck.push(E.tot.eq[0]>eqc*.5?['',`Patrimonio equivale a ${(E.tot.eq[0]/eqc).toFixed(1).replace('.',',')} veces el capital social (mínimo 0,5)`]:['e','Patrimonio por debajo del 50% del capital social']);
+ $('chk').innerHTML=ck.map(c=>`<li class="${c[0]}">${esc(c[1])}</li>`).join('');
+ // waterfall data
+ WF=[['Ingresos SGSSS',I.k.ing[0],'s'],['Costos en salud',-I.k.cost[0],'d'],['Gastos administración',-I.k.g51[0],'d'],['Gastos operación',-I.k.g52[0],'d'],['Otros ingresos',I.k.oi[0],'d'],['Financieros y otros',-I.k.og[0],'d'],['Excedente',res[0],'e']];
+ $('wft').textContent=`Del ingreso al excedente, enero a ${mesTxt('d1')} ${yr('d1')}`;
+ $('wfc').textContent=`Cifras en millones de pesos. Margen neto ${pct(res[0]/I.k.ing[0])} (${yr('d2')}: ${pct(res[1]/I.k.ing[1])}).`;
+ drawWF();
+}
+let WF=[];
+const wsv=$('wfs');
+function drawWF(){
+ const W=wsv.clientWidth,H=wsv.clientHeight;if(!W||!WF.length)return;
+ const m={t:26,b:W<520?54:40,l:8,r:8},n=WF.length,bw=(W-m.l-m.r)/n,mx=Math.max(WF[0][1],1),y=x=>m.t+(1-x/mx)*(H-m.t-m.b);
+ let run=0,s='';
+ WF.forEach(([t,val,k],i)=>{
+  let a,b;if(k==='s'){a=0;b=val;run=val}else if(k==='e'){a=0;b=val}else{a=run;b=run+val;run=b}
+  const top=y(Math.max(a,b)),h=Math.max(1,Math.abs(y(a)-y(b))),x=m.l+i*bw+bw*.14,w=bw*.72;
+  const col=k==='d'?(val<0?'color-mix(in srgb,var(--ac) 38%,var(--bg))':'var(--grs)'):k==='e'?'var(--grs)':'var(--ac)';
+  s+=`<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="${col}"/>`;
+  if(i<n-1)s+=`<line x1="${x+w}" x2="${x+bw}" y1="${y(k==='e'?b:run)}" y2="${y(k==='e'?b:run)}" stroke="var(--mut)" stroke-dasharray="2 3"/>`;
+  s+=`<text x="${x+w/2}" y="${top-7}" text-anchor="middle" font-weight="600">${esc(fm(val,1e6))}</text>`;
+  const lab=W<520?t.split(' ')[0]:t;s+=`<text x="${x+w/2}" y="${H-m.b+18}" text-anchor="middle">${esc(lab)}</text>`;
+ });
+ s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ink)"/>`;
+ wsv.innerHTML=s;
+}
+const roWF=new ResizeObserver(drawWF);roWF.observe(wsv);
+function cfgUI(){
+ const f=(id,l,val)=>`<label>${l}<input type="text" inputmode="decimal" id="${id}" value="${esc(val)}"></label>`;
+ $('cfgf').innerHTML=
+  ['1302','2106','2134','2501'].map(c=>f('nc-cur-'+c,`${yr('d1')} · porción no corriente ${c}`,nf.format(S.nc.cur[c]||0))).join('')+
+  ['1302','2106','2134','2501'].map(c=>f('nc-prv-'+c,`${yr('d2')} · porción no corriente ${c}`,nf.format(S.nc.prv[c]||0))).join('')+
+  f('ipc-v','IPC del año anterior (para el ROE), %',String((S.ipc*100).toFixed(2)).replace('.',','))+`<label>Unidades en pantalla<select id="unit"><option value="1">Pesos</option><option value="1000">Miles de pesos</option><option value="1000000">Millones de pesos</option></select></label>`+
+  f('sg-g','Gerente',S.sig.g)+f('sg-c','Contador',S.sig.c)+f('sg-ct','Tarjeta profesional contador',S.sig.ct)+f('sg-r','Revisor fiscal',S.sig.r)+f('sg-rt','Tarjeta profesional revisor',S.sig.rt)+f('sg-rd','Firma de revisoría',S.sig.rd)+
+  '<p class="cap" style="grid-column:1/-1">Siempre se clasifican como no corrientes: inversiones, propiedades, deterioro de cartera (1320), beneficios a largo plazo (2302) y litigios (2401). Las descargas salen en pesos.</p>';
+ $('unit').value=String(S.unit);
+}
+function all(){
+ if(!S.cur.rows.length){
+  $('ttl').textContent='Estados financieros EMCO';$('kpis').innerHTML='';$('comp').innerHTML='<p class="cap">Aparece al cargar los balances.</p>';WF=[];wsv.innerHTML='';$('wfc').textContent='';$('tabs').innerHTML='';
+  $('chk').innerHTML='<li class="w">Carga el balance de prueba del periodo (SIIMED, Excel)</li><li class="w">Carga el balance comparativo del año anterior</li>';
+  $('view').innerHTML='<div class="doc"><h2>Empieza cargando los balances</h2><p>1. Exporta de SIIMED el balance de prueba por subcategoría del periodo (enero a la fecha de corte) en Excel y cárgalo arriba en "Balance de prueba del periodo".</p><p>2. Carga el balance del mismo corte del año anterior en "Balance comparativo".</p><p>3. Revisa en Ajustes la porción no corriente de cartera (1302) y cuentas por pagar (2106, 2134, 2501) según edades de cartera y el pasivo a largo plazo.</p><p class="cap">Los archivos se procesan solo en tu navegador: no se envían a ningún servidor y nadie más los ve. El último balance cargado queda guardado en este navegador.</p></div>';
+  return;
+ }
+ build();summary();view()}
+
+// ---------- parsing ----------
+function parseWB(buf,want){
+ const wb=XLSX.read(buf,{type:'array',cellDates:true});const found=[];
+ for(const sn of wb.SheetNames){
+  const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});
+  const hi=A.findIndex(r=>r&&r.some(x=>String(x??'').trim().toUpperCase()==='NUEVOSALDO')&&r.some(x=>String(x??'').trim().toUpperCase()==='DESCRIPCION'));
+  if(hi<0)continue;
+  const U=A[hi].map(x=>String(x??'').trim().toUpperCase()),body=A.slice(hi+1);
+  const cand=U.map((x,i)=>x==='CUENTA'?i:-1).filter(i=>i>=0);
+  if(!cand.length)continue;
+  const ci=cand.sort((a,b)=>body.filter(r=>typeof r[b]==='number').length-body.filter(r=>typeof r[a]==='number').length)[0];
+  const ix=k=>U.indexOf(k);const [iD,iS,iDb,iCr,iN]=['DESCRIPCION','SALDOANTERIOR','DEBITO','CREDITO','NUEVOSALDO'].map(ix);
+  const rows=[];
+  for(const r of body){const c=r[ci];if(typeof c!=='number'||c>1e15)continue;const s=String(Math.trunc(c));if(s.length>6&&!(s.length===10&&/^(120[47]|3504|3103)/.test(s)))continue;rows.push([s,String(r[iD]??'').trim(),+r[iS]||0,+r[iDb]||0,+r[iCr]||0,+r[iN]||0])}
+  if(!rows.length)continue;
+  let corte=null;const top=A.slice(0,hi).flat().filter(x=>x!=null);
+  for(const x of top){const t=String(x).toLowerCase();let m=t.match(/(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\s+(\d{1,2})\s+del?\s+(\d{4})/);if(m){corte=[+m[3],MES.indexOf(m[1])+1,+m[2]];break}m=t.match(/al\s+(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\s+de\s+(\d{4})/);if(m){corte=[+m[3],MES.indexOf(m[2])+1,+m[1]];break}}
+  if(!corte){const dt=top.find(x=>x instanceof Date);if(dt)corte=[dt.getFullYear(),dt.getMonth()+1,dt.getDate()]}
+  found.push({rows,sheet:sn,corte});
+ }
+ if(found.length)return (want&&found.find(f=>f.corte&&f.corte[0]===want))||(!want&&[...found].sort((a,b)=>(b.corte?b.corte[0]:0)-(a.corte?a.corte[0]:0))[0])||found[0];
+ throw new Error('No encontré columnas DESCRIPCION y NUEVOSALDO en ninguna hoja.');
+}
+async function load(inp,key,dateId,lab){
+ const f=inp.files[0];if(!f)return;
+ $('msg').textContent=`Leyendo ${f.name}…`;
+ try{
+  const p=parseWB(await f.arrayBuffer(),key==='prv'?yr('d1')-1:null);
+  S[key]={rows:p.rows,name:f.name};LS.set(key,S[key]);
+  if(p.corte){$(dateId).value=`${p.corte[0]}-${String(p.corte[1]).padStart(2,'0')}-${String(p.corte[2]).padStart(2,'0')}`;LS.set(dateId,$(dateId).value)}
+  $(lab).textContent=`Cargado: ${f.name} (hoja ${p.sheet}, ${p.rows.length} cuentas)`;
+  $('msg').textContent=`Listo. ${p.rows.length} cuentas leídas${p.corte?', corte detectado':''}. Revisa la fecha de corte.`;
+  all();cfgUI();
+ }catch(e){$('msg').textContent='No pude leer el archivo: '+e.message}
+}
+
+// ---------- exports ----------
+const hdr=(t,p)=>[ENT,NIT,t,p,'(Cifras expresadas en pesos colombianos)','Vigilado Supersalud'];
+const sigLines=()=>[[S.sig.g,'Gerente'],[S.sig.c,S.sig.ct],[S.sig.r,S.sig.rt+' · '+S.sig.rd]];
+const raw=(rep,i,x)=>{if(x==null||x==='')return '';if(typeof x==='object')return 'p' in x?+(x.p*100).toFixed(2):+x.x.toFixed(2);if(typeof x==='number')return /%/.test(rep.cols[i])?+(x*100).toFixed(2):Math.round(x);return x};
+const SHEET={esf:'Comparativo SIF FRA',eri:'Comparativo RI',ecp:'Cambios en el patrimonio',efe:'Flujo de efectivo',ind:'Indicadores'};
+function xlsx(){
+ const wb=XLSX.utils.book_new();
+ for(const rep of REPS){
+  const aoa=[...hdr(rep.title,rep.per).map(x=>[x]),[],rep.cols.map(String),...rep.rows.map(r=>r.cells.map((x,i)=>raw(rep,i,x))),[],[rep.id==='ind'?'':'LAS NOTAS A LOS ESTADOS FINANCIEROS SON PARTE INTEGRAL DE LA INFORMACION'],[],...sigLines().map(s=>[s[0],s[1]])];
+  const ws=XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols']=rep.cols.map((c,i)=>({wch:(rep.id==='esf'||rep.id==='eri')?[8,62,7,18,18,18,12][i]:rep.id==='ind'?[30,48,22,16,16,12,70][i]:i===0?52:20}));
+  for(const k in ws){if(k[0]==='!')continue;const c=ws[k];if(typeof c.v==='number')c.z=Number.isInteger(c.v)?'#,##0':'#,##0.00'}
+  XLSX.utils.book_append_sheet(wb,ws,SHEET[rep.id]);
+ }
+ const bal=XLSX.utils.aoa_to_sheet([['CUENTA','DESCRIPCION','SALDO ANTERIOR','DEBITO','CREDITO','NUEVO SALDO'],...S.cur.rows]);XLSX.utils.book_append_sheet(wb,bal,'Insumo balance '+yr('d1'));
+ return new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'}));
+}
+const COVER=()=>[`Contiene las principales políticas aprobadas por el consejo directivo, la regulación sobre las NIIF y el estado comparativo de las principales cuentas de los Estados Financieros ${mesTxt('d1')} de ${yr('d1')}-${yr('d2')}.`];
+function docxXml(){
+ const x=s=>esc(s);
+ const p=(t,o={})=>`<w:p><w:pPr>${o.c?'<w:jc w:val="center"/>':'<w:jc w:val="both"/>'}<w:spacing w:after="${o.a??80}"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/>${o.b?'<w:b/>':''}<w:sz w:val="${o.s||20}"/></w:rPr><w:t xml:space="preserve">${x(t)}</w:t></w:r></w:p>`;
+ const brk='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+ const tbl=(rep)=>{const cols=rep.cols;const nn=cols.map((_,i)=>rep.rows.some(r=>typeof r.cells[i]==='number'||(r.cells[i]&&typeof r.cells[i]==='object')));
+  const tc=(t,i,b,sh)=>`<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/>${sh?'<w:shd w:val="clear" w:color="auto" w:fill="EFEFEF"/>':''}</w:tcPr><w:p><w:pPr><w:spacing w:after="0"/>${nn[i]?'<w:jc w:val="right"/>':''}</w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/>${b?'<w:b/>':''}<w:sz w:val="16"/></w:rPr><w:t xml:space="preserve">${x(t)}</w:t></w:r></w:p></w:tc>`;
+  return `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders><w:top w:val="single" w:sz="8" w:color="000000"/><w:bottom w:val="single" w:sz="8" w:color="000000"/><w:insideH w:val="single" w:sz="2" w:color="BBBBBB"/></w:tblBorders></w:tblPr><w:tblGrid>${cols.map(()=>'<w:gridCol/>').join('')}</w:tblGrid>`+
+  `<w:tr>${cols.map((c,i)=>tc(String(c),i,1,1)).join('')}</w:tr>`+rep.rows.map(r=>`<w:tr>${r.cells.map((c,i)=>tc(txt(rep,i,c,1),i,r.kind!=='a',r.kind==='t'||r.kind==='h')).join('')}</w:tr>`).join('')+'</w:tbl>'};
+ const sg=()=>p('',{a:600})+sigLines().map(s=>p(s[0],{c:1,b:1,a:0})+p(s[1],{c:1,a:300})).join('');
+ let body=p('',{a:2400})+p('NOTAS A LOS ESTADOS FINANCIEROS',{c:1,b:1,s:44,a:120})+p('EMCOSALUD',{c:1,b:1,s:36,a:600})+COVER().map(t=>p(t,{c:1,s:24})).join('')+p(`${ENT} · ${NIT}`,{c:1,s:18,a:0})+brk;
+ body+=p('NOTAS A LOS ESTADOS FINANCIEROS SEPARADOS',{c:1,b:1,s:24,a:60})+p(`Al ${fecha('d1')} y ${yr('d2')} · Cifras expresadas en pesos colombianos`,{c:1,s:18,a:240});
+ for(const n of NT){if(n.sec)body+=p(n.sec,{b:1,s:22,a:120});body+=p(n.h,{b:1,s:20,a:80});for(const pt of n.parts){if(pt.p!=null)for(const l of pt.p.split('\n'))body+=p(l);else body+=tbl({cols:NCOLS(),rows:pt.rows})+p('',{a:120})}}
+ body+=sg();
+ return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1300" w:right="1300" w:bottom="1300" w:left="1300" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+}
+async function docx(){
+ const z=new JSZip();
+ z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+ z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ z.file('word/document.xml',docxXml());
+ return z.generateAsync({type:'uint8array'});
+}
+function pdf(){
+ const doc=new window.jspdf.jsPDF({unit:'pt',format:'letter'});const W=doc.internal.pageSize.getWidth();
+ const LG=document.querySelector('.brand img').src;const H=(t,pp)=>{let y=40;try{doc.addImage(LG,'JPEG',36,22,62,37)}catch(e){}hdr(t,pp).forEach((l,i)=>{doc.setFont('helvetica',i<3?'bold':'normal');doc.setFontSize(i===2?13:9);doc.setTextColor(...(i===2?[5,49,126]:[14,28,56]));doc.text(l,W/2,y,{align:'center'});y+=i===2?16:12});doc.setTextColor(14,28,56);doc.setDrawColor(90,174,34);doc.setLineWidth(1.5);doc.line(36,y-4,W-36,y-4);doc.setDrawColor(0);doc.setLineWidth(.5);return y+6};
+ const sg=()=>{let y=doc.lastAutoTable.finalY+50;if(y>700){doc.addPage();y=80}const cw=W/3;sigLines().forEach((s,i)=>{const cx=cw*i+cw/2;doc.line(cx-80,y,cx+80,y);doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.text(s[0],cx,y+10,{align:'center'});doc.setFont('helvetica','normal');doc.text(doc.splitTextToSize(s[1],170),cx,y+20,{align:'center'})})};
+ const T=(rep,y)=>{const nn=rep.cols.map((_,i)=>rep.rows.some(r=>typeof r.cells[i]==='number'||(r.cells[i]&&typeof r.cells[i]==='object')));
+  doc.autoTable({startY:y,head:[rep.cols.map(String)],body:rep.rows.map(r=>r.cells.map((c,i)=>txt(rep,i,c,1))),theme:'plain',styles:{fontSize:rep.wide||rep.id==='ind'?6:7,cellPadding:2.2},headStyles:{fontStyle:'bold',lineWidth:{bottom:1},lineColor:[5,49,126],textColor:[5,49,126]},
+   columnStyles:Object.fromEntries(nn.map((n,i)=>[i,n?{halign:'right'}:{}])),margin:{left:36,right:36},
+   didParseCell:d=>{if(d.section!=='body')return;const k=rep.rows[d.row.index].kind;if(k!=='a')d.cell.styles.fontStyle='bold';if(k==='t'||k==='h'){d.cell.styles.fillColor=[232,238,248];d.cell.styles.textColor=[5,49,126]}}})};
+ REPS.forEach((r,i)=>{if(i)doc.addPage();T(r,H(r.title,r.per));sg()});
+ doc.addPage();let y=H('Notas a los Estados Financieros Separados',`Al ${fecha('d1')} y ${yr('d2')}`);
+ const para=(t,b,sz)=>{doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(sz||(b?10:8.5));const ls=doc.splitTextToSize(t,W-72);for(const l of ls){if(y>740){doc.addPage();y=50}doc.text(l,36,y);y+=11}y+=4};
+ for(const n of NT){if(n.sec)para(n.sec,1,11);para(n.h,1);for(const pt of n.parts){if(pt.p!=null)for(const l of pt.p.split('\n'))para(l);else{T({cols:NCOLS(),rows:pt.rows},y);y=doc.lastAutoTable.finalY+14}}}
+ sg();
+ return new Uint8Array(doc.output('arraybuffer'));
+}
+let DLN=null;
+const MIME={xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',pdf:'application/pdf'};
+async function saveFile(filename,data){
+ if(DLN)return DLN.save({filename,data});
+ const u=URL.createObjectURL(new Blob([data],{type:MIME[filename.split('.').pop()]||'application/octet-stream'}));
+ const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+async function save(kind){
+ const base=`EEFF_EMCO_${yr('d1')}-${$('d1').value.slice(5,7)}`;
+ try{
+  $('msg').textContent='Generando archivo…';
+  const data=kind==='x'?xlsx():kind==='w'?await docx():pdf();
+  await saveFile(kind==='w'?`Notas_EEFF_EMCO_${yr('d1')}-${$('d1').value.slice(5,7)}.docx`:`${base}.${kind==='x'?'xlsx':'pdf'}`,data);
+  $('msg').textContent='Archivo descargado.';
+ }catch(e){$('msg').textContent=e&&e.code==='declined'?'Descarga cancelada.':e&&e.code==='unavailable'?'Las descargas no están disponibles en esta vista; abre la página en claude.ai.':'No se pudo descargar: '+(e.message||e.code||e)}
+}
+
+// ---------- events ----------
+$('f1').addEventListener('change',e=>load(e.target,'cur','d1','f1n'));
+$('f2').addEventListener('change',e=>load(e.target,'prv','d2','f2n'));
+for(const id of ['d1','d2'])$(id).addEventListener('change',()=>{LS.set(id,$(id).value);all();cfgUI()});
+$('bx').addEventListener('click',()=>save('x'));$('bw').addEventListener('click',()=>save('w'));$('bp').addEventListener('click',()=>save('p'));
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.id.slice(2);LS.set('tab',S.tab);view()});
+$('view').addEventListener('change',e=>{const t=e.target;if(!t.dataset.id)return;const k='n2.'+t.dataset.id;const cur=LS.get(k,{})||{};cur[t.dataset.f]=t.value;LS.set(k,cur);const open=t.dataset.id;build();view();const w=$('edw-'+open);if(w)w.classList.add('on')});
+$('view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ed){$('edw-'+b.dataset.ed).classList.toggle('on')}if(b.dataset.rs){try{localStorage.removeItem('emco.n2.'+b.dataset.rs)}catch(x){}build();view()}});
+$('cfgf').addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='unit'){S.unit=+t.value;LS.set('unit',S.unit)}
+ else if(t.id==='ipc-v'){S.ipc=(+String(t.value).replace(',','.')||0)/100;LS.set('ipc',S.ipc)}
+ else if(t.id.startsWith('nc-')){const [,w,c]=t.id.split('-');const n=+String(t.value).replace(/\./g,'').replace(',','.')||0;S.nc[w][c]=n;t.value=nf.format(n);LS.set('nc2',S.nc)}
+ else if(t.id.startsWith('sg-')){S.sig[t.id.slice(3)]=t.value;LS.set('sig',S.sig)}
+ all();
+});
+$('loadf').addEventListener('submit',e=>e.preventDefault());
+// ---------- parámetros: exportar / importar ----------
+const PCODES=['1302','2106','2134','2501'];
+const SIGN={g:'Gerente',c:'Contador',ct:'Tarjeta profesional contador',r:'Revisor fiscal',rt:'Tarjeta profesional revisor',rd:'Firma de revisoría'};
+function paramRows(){
+ const r=[['corte_actual','Fecha de corte actual (AAAA-MM-DD)',$('d1').value],['corte_comparativo','Fecha de corte comparativo (AAAA-MM-DD)',$('d2').value]];
+ for(const c of PCODES)r.push(['nc_actual_'+c,`Porción no corriente ${c} · corte actual (pesos)`,+(S.nc.cur[c]||0)]);
+ for(const c of PCODES)r.push(['nc_comparativo_'+c,`Porción no corriente ${c} · corte comparativo (pesos)`,+(S.nc.prv[c]||0)]);
+ r.push(['ipc','IPC del año anterior para el ROE (%)',+(S.ipc*100).toFixed(4)]);
+ r.push(['unidades','Unidades en pantalla (1, 1000 o 1000000)',S.unit]);
+ for(const k in SIGN)r.push(['firma_'+k,SIGN[k],S.sig[k]||'']);
+ return r;
+}
+function noteRows(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith('emco.n2.'))continue;const o=JSON.parse(localStorage.getItem(k)||'{}')||{};for(const f in o)if(o[f]!=null&&o[f]!=='')out.push([k.slice(8),f,String(o[f])])}}catch(e){}return out.sort((a,b)=>a[0].localeCompare(b[0],'es',{numeric:true}))}
+function paramXlsx(){
+ const wb=XLSX.utils.book_new();
+ const a=XLSX.utils.aoa_to_sheet([['Clave','Parámetro','Valor'],...paramRows()]);a['!cols']=[{wch:24},{wch:52},{wch:40}];
+ XLSX.utils.book_append_sheet(wb,a,'Parametros');
+ const b=XLSX.utils.aoa_to_sheet([['Nota','Campo','Texto'],...noteRows()]);b['!cols']=[{wch:10},{wch:10},{wch:100}];
+ XLSX.utils.book_append_sheet(wb,b,'Textos de notas');
+ const c=XLSX.utils.aoa_to_sheet([['Cómo usar este archivo'],['Edita solo la columna Valor de la hoja Parametros y luego impórtalo en Ajustes > Importar parámetros desde Excel.'],['Las claves de la columna Clave no se deben cambiar. Montos en pesos sin puntos de miles; IPC en porcentaje (5,1 = 5,1%).'],['La hoja Textos de notas guarda los textos de notas que editaste en la página; si la dejas vacía, se usan los textos del modelo.']]);c['!cols']=[{wch:120}];
+ XLSX.utils.book_append_sheet(wb,c,'Instrucciones');
+ return new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array'}));
+}
+const num=x=>typeof x==='number'?x:+String(x??'').trim().replace(/\$/g,'').replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');
+const isoD=x=>{if(x instanceof Date&&!isNaN(x))return x.toISOString().slice(0,10);if(typeof x==='number'){const d=XLSX.SSF.parse_date_code(x);return d?`${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`:''}const t=String(x??'').trim();if(/^\d{4}-\d{2}-\d{2}$/.test(t))return t;const m=t.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:''};
+function importParams(buf){
+ const wb=XLSX.read(buf,{type:'array',cellDates:true});
+ const ws=wb.Sheets['Parametros']||wb.Sheets[wb.SheetNames[0]];if(!ws)throw new Error('el archivo no tiene la hoja Parametros');
+ const A=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});let n=0;const bad=[];
+ for(const r of A.slice(1)){
+  const k=String(r[0]??'').trim(),val=r[2];if(!k)continue;let ok=true;
+  if(k==='corte_actual'||k==='corte_comparativo'){const d=isoD(val);if(d){const id=k==='corte_actual'?'d1':'d2';$(id).value=d;LS.set(id,d)}else ok=false}
+  else if(/^nc_(actual|comparativo)_\d{4}$/.test(k)){const x=num(val);const w=k.includes('actual')?'cur':'prv';if(isFinite(x))S.nc[w][k.slice(-4)]=x;else ok=false}
+  else if(k==='ipc'){const x=num(val);if(isFinite(x))S.ipc=x/100;else ok=false}
+  else if(k==='unidades'){const x=num(val);if([1,1e3,1e6].includes(x))S.unit=x;else ok=false}
+  else if(k.startsWith('firma_')&&SIGN[k.slice(6)]){S.sig[k.slice(6)]=String(val??'')}
+  else ok=false;
+  if(ok)n++;else bad.push(k);
+ }
+ LS.set('nc2',S.nc);LS.set('ipc',S.ipc);LS.set('unit',S.unit);LS.set('sig',S.sig);
+ let nt=0;const wn=wb.Sheets['Textos de notas'];
+ if(wn){const N=XLSX.utils.sheet_to_json(wn,{header:1,raw:true,defval:null}).slice(1);const g={};for(const r of N){const id=String(r[0]??'').trim(),f=String(r[1]??'').trim();if(!id||!f)continue;(g[id]=g[id]||{})[f]=String(r[2]??'');nt++}for(const id in g)LS.set('n2.'+id,g[id])}
+ return {n,nt,bad};
+}
+$('pexp').addEventListener('click',async()=>{try{await saveFile(`Parametros_EEFF_EMCO_${$('d1').value.slice(0,7)}.xlsx`,paramXlsx());$('pmsg').textContent='Parámetros descargados.'}catch(e){$('pmsg').textContent=e&&e.code==='declined'?'Descarga cancelada.':e&&e.code==='unavailable'?'Las descargas no están disponibles en esta vista.':'No se pudo exportar: '+(e.message||e.code||e)}});
+$('pimp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const r=importParams(new Uint8Array(await f.arrayBuffer()));cfgUI();all();$('pmsg').textContent=`Importados ${r.n} parámetros${r.nt?` y ${r.nt} textos de notas`:''} de ${f.name}.${r.bad.length?' Revisa: '+r.bad.join(', '):''}`}catch(x){$('pmsg').textContent='No se pudo importar: '+(x.message||x)}e.target.value=''});
+const MODS=['estados','impuestos','supersalud','exogena'];
+function goMod(m,push){if(!MODS.includes(m))m='estados';for(const x of MODS){$('m-'+x).hidden=x!==m}for(const b of $('mods').querySelectorAll('button'))b.setAttribute('aria-selected',b.dataset.m===m);LS.set('mod',m);if(push&&location.hash!=='#'+m)try{history.replaceState(null,'','#'+m)}catch(e){}if(m==='estados')requestAnimationFrame(drawWF);if(push)window.scrollTo(0,0)}
+$('mods').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goMod(b.dataset.m,1)});
+$('mods').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const bs=[...$('mods').querySelectorAll('button')];const i=bs.indexOf(document.activeElement);if(i<0)return;const n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];n.focus();goMod(n.dataset.m,1)});
+window.addEventListener('hashchange',()=>goMod(location.hash.slice(1)));
+const abh=()=>document.documentElement.style.setProperty('--abh',$('appbar').offsetHeight+'px');abh();window.addEventListener('resize',abh);
+goMod((location.hash||'').slice(1)||LS.get('mod','estados'));
+if(S.cur.name)$('f1n').textContent='Cargado: '+S.cur.name;if(S.prv.name)$('f2n').textContent='Cargado: '+S.prv.name;
+all();cfgUI();
+if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DLN=d||null}).catch(()=>{});
+}
+</script>
+</body>
+</html>

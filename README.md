@@ -1,2 +1,15 @@
-# Plataforma-Financiera
-Proyecto Plataforma Financiera de EmcoSalud.
+# Plataforma financiera EMCOSALUD
+
+Herramienta web de la Dirección Financiera de EMCOSALUD (NIIF para Pymes, vigilado Supersalud).
+
+Módulos:
+1. **Estados financieros**: situación financiera, resultados, cambios en el patrimonio, flujo de efectivo, indicadores y notas, comparativos, a partir del balance de prueba por subcategoría de SIIMED. Descargas en Excel, Word y PDF.
+2. **Impuestos** (en construcción): retención en la fuente, ReteICA, IVA, ICA y renta.
+3. **Supersalud FT** (en construcción): FT001, FT003, FT004, FT006, FT008, FT010, FT018, FT025 y GT010.
+4. **Exógena** (en construcción): DIAN, distrital y municipal.
+
+## Privacidad
+La página no contiene datos contables. Cada usuario carga sus archivos de Excel y estos se procesan solo en su navegador; no se envían a ningún servidor. Los parámetros del mes (porción no corriente, IPC, firmas, textos de notas) se comparten con el botón **Exportar parámetros a Excel** de Ajustes.
+
+## Publicación
+El sitio se publica con GitHub Pages desde la rama `main` (archivo `index.html`).
