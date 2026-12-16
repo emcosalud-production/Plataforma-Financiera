@@ -883,16 +883,18 @@ function riParseRet(buf){
   return {L,per:riPer(A)}}
  throw new Error('no encontré el encabezado COMPROBANTE / BASE / VALOR')}
 function riParseAux(buf,y,mo){
- for(const {A} of riSheets(buf)){
+ const nm=XLSX.read(buf,{type:'array',bookSheets:true}).SheetNames,ord=[...nm.filter(n=>riU(n)==='DATOS'),...nm.filter(n=>riU(n)!=='DATOS')];
+ for(const sn of ord){const wb=XLSX.read(buf,{type:'array',cellDates:true,dense:true,sheets:[sn]});const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});
   const hi=A.findIndex(r=>r&&r.some(x=>riU(x)==='CENTRO COSTO')&&r.some(x=>riU(x)==='CUENTA'));if(hi<0)continue;
   const h=A[hi].map(riU),g=k=>h.indexOf(k),iS=g('SALDO'),iD=g('DEBITOS'),iC=g('CREDITOS'),iF=g('FECHA');
   const agg={};let n=0,skip=0;
   for(const r of A.slice(hi+1)){if(!r)continue;const c=String(r[g('CUENTA')]??'').trim();if(!/^\d+$/.test(c))continue;
-   const f=r[iF];if(iF>=0&&f instanceof Date&&y&&mo&&(f.getFullYear()!==y||f.getMonth()+1!==mo)){skip++;continue}
+   let f=iF>=0?r[iF]:null;if(typeof f==='number'){const q=XLSX.SSF.parse_date_code(f);f=q?{y:q.y,m:q.m}:null}else if(f&&typeof f.getFullYear==='function')f={y:f.getFullYear(),m:f.getMonth()+1};else if(typeof f==='string'){const q=f.match(/(\d{4})[\/-](\d{1,2})|(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);f=q?(q[1]?{y:+q[1],m:+q[2]}:{y:+q[5],m:+q[4]}):null}else f=null;
+   if(f&&y&&mo&&(f.y!==y||f.m!==mo)){skip++;continue}
    const k=riConc(c);if(!k)continue;const cc=String(r[g('CENTRO COSTO')]??'').trim();
    const val=iS>=0&&r[iS]!=null?riN(r[iS]):riN(r[iD])+(riN(r[iC])>0?-riN(r[iC]):riN(r[iC]));
    ((agg[k]=agg[k]||{})[cc]=(agg[k][cc]||0)+val);n++}
-  return {agg,n,skip}}
+  if(n||skip)return {agg,n,skip,sheet:sn}}
  throw new Error('no encontré las columnas CENTRO COSTO y CUENTA')}
 const riPerKey=()=>`${$('ri-y').value}-${String($('ri-m').value).padStart(2,'0')}`;
 const riFu=()=>LS.get('ri.fu.'+riPerKey(),{});
@@ -961,9 +963,10 @@ function riCfgUI(){const c=RI.cfg,f=(id,l,v,h)=>`<label>${l}<input type="text" i
 function riSetPer(p){if(!p)return;$('ri-y').value=p.y;$('ri-m').value=p.m2;LS.set('ri.per',{y:p.y,m:p.m2})}
 async function riLoad(inp,kind,lab){const f=inp.files[0];if(!f)return;$('ri-msg').textContent='Leyendo '+f.name+'…';
  try{const buf=new Uint8Array(await f.arrayBuffer());
+  if(f.size>15e6)$('ri-msg').textContent=`Leyendo ${f.name} (${Math.round(f.size/1e6)} MB), puede tardar un minuto…`;await new Promise(r=>setTimeout(r,30));
   if(kind==='bal'){const r=riParseBal(buf);RI.bal={m:r.m,per:r.per,name:f.name};LS.set('ri.bal',RI.bal);riSetPer(r.per);$(lab).textContent=`Cargado: ${f.name}${r.per?` · ${r.per.txt}`:''}`}
   else if(kind==='ret'){const r=riParseRet(buf);RI.ret={L:r.L,per:r.per,name:f.name};LS.set('ri.ret',RI.ret);if(!RI.bal)riSetPer(r.per);$(lab).textContent=`Cargado: ${f.name} · ${r.L.length} movimientos`}
-  else{const r=riParseAux(buf,+$('ri-y').value,+$('ri-m').value);RI.aux={agg:r.agg,n:r.n,skip:r.skip,name:f.name};LS.set('ri.aux',RI.aux);$(lab).textContent=`Cargado: ${f.name} · ${nf.format(r.n)} movimientos del mes`}
+  else{const r=riParseAux(buf,+$('ri-y').value,+$('ri-m').value);RI.aux={agg:r.agg,n:r.n,skip:r.skip,name:f.name};LS.set('ri.aux',RI.aux);$(lab).textContent=`Cargado: ${f.name} · hoja ${r.sheet} · ${nf.format(r.n)} movimientos de ${RIMES[$('ri-m').value-1].toLowerCase()}`}
   $('ri-msg').textContent='';riView()}catch(e){$('ri-msg').textContent='No se pudo leer el archivo: '+(e.message||e)}inp.value=''}
 function riXlsx(){const R=riCalc();if(!R.ok)throw new Error('carga primero el balance del mes');const wb=XLSX.utils.book_new(),mes=RIMES[$('ri-m').value-1],y=$('ri-y').value,cf=RI.cfg;
  const H=[[ENT],[NIT],['PAPEL DE TRABAJO RETENCIÓN Y AUTORRETENCIÓN ICA NEIVA'],[`Periodo: ${mes} de ${y}`],[]];
