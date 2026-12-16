@@ -155,6 +155,7 @@ table.ri td.w,table.ri th.w{width:22%}
 .cpt select.est{font-weight:700;border-radius:99px;min-width:8.5em}.cpt select.e-PAGADO{background:color-mix(in srgb,var(--grs) 18%,var(--bg));color:var(--gr)}.cpt select.e-PENDIENTE{background:color-mix(in srgb,var(--warn) 16%,var(--bg));color:var(--warn)}.cpt select.e-INEFICAZ{background:color-mix(in srgb,var(--bad) 14%,var(--bg));color:var(--bad)}.cpt select.e-PAGOPARCIAL{background:color-mix(in srgb,var(--nv) 12%,var(--bg));color:var(--ac)}
 .cpt tr.grp td{background:var(--nv);color:#fff;font-weight:700;padding:0;border-left:4px solid var(--grs)}
 .cpt .gtg{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;cursor:pointer;font-weight:700;color:#fff}.cpt .gtg:hover{background:rgba(255,255,255,.08)}.cpt .gtg:focus-visible{outline:2px solid var(--grs);outline-offset:-2px}.cpt .gtg .car{display:inline-block;width:1em}.cpt .gtg .gsm{margin-left:auto;font-weight:600;opacity:.9}.dbst{font-size:.85em;color:var(--mut,#667);margin:4px 0}.dbst.ok{color:var(--grs)}.dbst.w{color:#9a6a00}.dbst.e{color:#b3261e}
+.cplogin{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:12px;margin:8px 0;border:1px solid var(--grs);border-left:5px solid var(--grs);border-radius:8px;background:color-mix(in srgb,var(--grs) 8%,var(--bg))}.cplogin b{flex-basis:100%;color:var(--nv)}.cplogin label{display:flex;flex-direction:column;font-size:.85em;gap:3px}#cp-logout{all:unset;cursor:pointer;font-size:.8em;color:var(--nv);text-decoration:underline}
 .cpcol{display:flex;gap:6px;justify-content:flex-end;margin:4px 0 6px}.cpcol .cpcb{padding:4px 10px;font-size:.85em}
 .cpt tr.sub td{font-weight:700;background:var(--pan);color:var(--ac);padding:6px 4px}.cpt tr.t td{font-weight:800;background:color-mix(in srgb,var(--grs) 16%,var(--bg));color:var(--ac);border-top:2px solid var(--grs);padding:8px 4px}
 .cpt td.fm small.cl{display:block;font-size:12px;line-height:1.35;color:var(--mut);padding:2px 5px 4px;max-width:26em;white-space:normal}.cpt td.fm small.cl.e{color:var(--bad)}.cpt td.fm small.cl.w{color:var(--warn)}.cpt td.fm small.cl b{color:var(--ac)}
@@ -278,7 +279,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
     <label>Importar cuadro en Excel<small>Tu cuadro de control o uno exportado desde aquí. Reemplaza lo que hay; puedes deshacer.</small><input type="file" id="cp-imp" accept=".xlsx,.xls"></label>
     <label>Importar declaraciones o pagos en PDF<small>Formulario 350, 300, ReteICA, recibo 490 o soporte del banco. Puedes elegir varios a la vez; antes de agregarlos te muestro lo que leí.</small><input type="file" id="cp-pdf" accept=".pdf" multiple></label>
     <div class="dl"><button type="button" class="gr" id="cp-exp">Exportar a Excel</button><button type="button" id="cp-undo" hidden>Deshacer</button></div>
-    <div class="msg" id="cp-msg" role="status"></div><div class="dbst" id="cp-dbst" role="status">Los datos se guardan en este navegador.</div>
+    <div class="msg" id="cp-msg" role="status"></div><div class="dbst" id="cp-dbst" role="status">Los datos se guardan en este navegador.</div><button type="button" id="cp-logout" class="lnk" hidden></button><div id="cp-login" class="cplogin" hidden></div>
    </form>
   </div>
   <div id="cp-rev"></div>
@@ -1385,8 +1386,8 @@ function cpDbPush(){if(!CPDB.ok)return;clearTimeout(CPDB.t);CPDB.t=setTimeout(()
   if(bad)cpDbStat(bad.code==='invalid_argument'?'No tienes permiso para guardar cambios en la nube: los cambios quedan solo en este navegador.':'No se pudo guardar en la nube ('+(bad.message||bad.code||bad)+'). Los cambios siguen en este navegador.','e');
   else cpDbStat('Guardado en la nube · '+new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}),'ok')})},700)}
 function cpDbList(c){return new Promise((res,rej)=>{let un=null;un=CPDB.db.collection(c).onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache)return;try{un&&un()}catch(e){}res(s.docs.map(d=>({...d.data()})))},e=>rej(e))})}
-async function cpDbInit(){if(!(window.claude&&window.claude.use))return;let db=null;try{db=await window.claude.use('db')}catch(e){}if(!db)return;CPDB.db=db;
- try{CPDB.as=await window.claude.use('assets')}catch(e){}
+async function cpDbInit(){let db=null;if(window.claude&&window.claude.use){try{db=await window.claude.use('db')}catch(e){}}
+ if(db){CPDB.db=db;try{CPDB.as=await window.claude.use('assets')}catch(e){}}else{const S=await sbInit();if(!S)return;CPDB.db=S.db;CPDB.as=S.as;CPDB.sb=1}
  cpDbStat('Cargando el historial guardado en la nube…','w');let tm=setTimeout(()=>cpDbStat('La nube no responde todavía; mientras tanto ves lo guardado en este navegador.','w'),10000);
  let rows,pagos,cfg;try{[rows,pagos,cfg]=await Promise.all([cpDbList('cprows'),cpDbList('cppagos'),cpDbList('cpcfg')])}catch(e){clearTimeout(tm);cpDbStat('No se pudo leer la nube ('+(e.message||e.code||e)+'). Se usa lo guardado en este navegador.','e');return}
  clearTimeout(tm);const strip=a=>a.sort((x,y)=>(x.o??0)-(y.o??0)).map(x=>{const y={...x};delete y.o;return y});
@@ -1397,11 +1398,26 @@ async function cpDbInit(){if(!(window.claude&&window.claude.use))return;let db=n
   rows.forEach(r=>{CPDB.last['r/'+r.id]=JSON.stringify(r)});pagos.forEach(p=>{CPDB.last['p/'+p.id]=JSON.stringify(p)});if(c)CPDB.last['c/main']=JSON.stringify(c)}
  LS.set('cp.dbsync',true);CPDB.ok=true;LS.set('cp.rows',CP.rows);LS.set('cp.pagos',CP.pagos);LS.set('cp.fc',CP.fc);LS.set('cp.cfg',CPC);
  cpDbStat('Historial guardado en la nube: se conserva al volver a entrar y lo ve tu equipo.','ok');cpRefresh();cpDbPush();cpDbPdfUp()}
+/* Supabase: guardado para el enlace de GitHub Pages (fuera de Claude). Dirección y clave pública del proyecto de EMCOSALUD. */
+const SB={url:'',key:''};
+function sbLib(){return window.supabase?Promise.resolve(window.supabase):new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js';s.onload=()=>res(window.supabase);s.onerror=()=>rej(new Error('No se pudo cargar la conexión a la base de datos'));document.head.appendChild(s)})}
+function sbLogin(cl){return new Promise(res=>{const b=$('cp-login');b.hidden=false;b.innerHTML=`<b>Ingresa para ver el historial guardado del equipo</b><label>Correo<input type="email" id="sb-em" autocomplete="username"></label><label>Contraseña<input type="password" id="sb-pw" autocomplete="current-password"></label><button type="button" class="pri" id="sb-go">Entrar</button><span class="cap" id="sb-msg"></span>`;
+ const go=async()=>{$('sb-msg').textContent='Ingresando…';const {data,error}=await cl.auth.signInWithPassword({email:$('sb-em').value.trim(),password:$('sb-pw').value});if(error){$('sb-msg').textContent='No se pudo ingresar: revisa el correo y la contraseña.';return}b.hidden=true;b.innerHTML='';res(data.session)};
+ $('sb-go').onclick=go;$('sb-pw').onkeydown=e=>{if(e.key==='Enter')go()}})}
+async function sbInit(){if(!SB.url||!SB.key)return null;let lib;try{lib=await sbLib()}catch(e){cpDbStat(e.message+'. Los datos quedan en este navegador.','e');return null}
+ const cl=lib.createClient(SB.url,SB.key);let {data:{session}}=await cl.auth.getSession();if(!session){cpDbStat('Ingresa con tu correo para cargar el historial.','w');session=await sbLogin(cl)}
+ const who=session.user&&session.user.email||'';const out=$('cp-logout');if(out){out.hidden=false;out.textContent='Salir ('+who+')';out.onclick=async()=>{await cl.auth.signOut();location.reload()}}
+ const er=e=>({code:/JWT|auth|permission|policy/i.test(e.message||'')?'invalid_argument':'unavailable',message:e.message});
+ const db={collection:c=>({doc:id=>({set:async v=>{const {error}=await cl.from('cp_docs').upsert({col:c,id,body:v,updated_at:new Date().toISOString(),updated_by:who});if(error)throw er(error)},delete:async()=>{const {error}=await cl.from('cp_docs').delete().eq('col',c).eq('id',id);if(error)throw er(error)}}),
+  onSnapshot:(n,e)=>{cl.from('cp_docs').select('id,body').eq('col',c).range(0,9999).then(({data,error})=>error?e(er(error)):n({metadata:{fromCache:false},docs:(data||[]).map(x=>({id:x.id,data:()=>x.body}))}));return ()=>{}}})};
+ const as={upload:async bl=>{const p=new Date().toISOString().slice(0,10)+'/'+cpId()+cpId()+'.pdf';const {error}=await cl.storage.from('soportes').upload(p,bl,{contentType:'application/pdf'});if(error)throw er(error);return {id:'sb:'+p}},
+  get:async id=>{const {data,error}=await cl.storage.from('soportes').download(id.slice(3));if(error)throw er(error);return data.arrayBuffer()}};
+ return {db,as}}
 /* PDF: se suben a la nube para verlos desde cualquier equipo */
 async function cpAssetUp(f,buf){if(!CPDB.as||f.a)return false;try{const r=await CPDB.as.upload(new Blob([buf],{type:'application/pdf'}));f.a=r.id;return true}catch(e){if(e&&e.code==='unsupported_type')cpDbStat(String(e.message||'Tipo de archivo no permitido'),'e');return false}}
 async function cpDbPdfUp(){if(!CPDB.as)return;let n=0;for(const o of [...CP.rows,...CP.pagos])for(const f of o.files||[]){if(f.a)continue;const v=await kvDB('get',f.k);if(v&&v.data&&await cpAssetUp(f,v.data))n++}if(n){cpSave()}}
 function cpFileByK(k){for(const o of [...CP.rows,...CP.pagos])for(const f of o.files||[])if(f.k===k)return f;return null}
-async function cpGetPdf(k){const v=await kvDB('get',k);if(v)return v;const f=cpFileByK(k);if(f&&f.a){try{const r=await fetch('/_blob/'+encodeURIComponent(f.a));if(r.ok){const data=await r.arrayBuffer();kvDB('put',k,{name:f.name,data});return {name:f.name,data}}}catch(e){}}return null}
+async function cpGetPdf(k){const v=await kvDB('get',k);if(v)return v;const f=cpFileByK(k);if(f&&f.a){try{const r=/^sb:/.test(f.a)?(CPDB.as&&CPDB.as.get?{ok:true,arrayBuffer:()=>CPDB.as.get(f.a)}:{ok:false}):await fetch('/_blob/'+encodeURIComponent(f.a));if(r.ok){const data=await r.arrayBuffer();kvDB('put',k,{name:f.name,data});return {name:f.name,data}}}catch(e){}}return null}
 
 async function cpVer(k,name){const v=await cpGetPdf(k);if(!v){$('cp-msg').textContent=CPDB.ok?'Ese PDF no se encontró: se cargó antes de activar el guardado en la nube, en otro navegador. Cárgalo de nuevo con + PDF.':'Ese PDF no está guardado en este navegador. Abre la plataforma desde Claude para ver los soportes guardados en la nube.';return}
  const url=URL.createObjectURL(new Blob([v.data],{type:'application/pdf'}));let d=$('cp-dlg');if(!d){d=document.createElement('div');d.id='cp-dlg';d.className='dlg';document.body.appendChild(d)}
