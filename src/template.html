@@ -154,7 +154,8 @@ table.ri td.w,table.ri th.w{width:22%}
 .cpt td.tot{font-weight:700;color:var(--ac)}.cpt td.pe{font-weight:700;color:var(--warn)}
 .cpt select.est{font-weight:700;border-radius:99px;min-width:8.5em}.cpt select.e-PAGADO{background:color-mix(in srgb,var(--grs) 18%,var(--bg));color:var(--gr)}.cpt select.e-PENDIENTE{background:color-mix(in srgb,var(--warn) 16%,var(--bg));color:var(--warn)}.cpt select.e-INEFICAZ{background:color-mix(in srgb,var(--bad) 14%,var(--bg));color:var(--bad)}.cpt select.e-PAGOPARCIAL{background:color-mix(in srgb,var(--nv) 12%,var(--bg));color:var(--ac)}
 .cpt tr.grp td{background:var(--nv);color:#fff;font-weight:700;padding:0;border-left:4px solid var(--grs)}
-.cpt .gtg{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;cursor:pointer;font-weight:700;color:#fff}.cpt .gtg:hover{background:rgba(255,255,255,.08)}.cpt .gtg:focus-visible{outline:2px solid var(--grs);outline-offset:-2px}.cpt .gtg .car{display:inline-block;width:1em}.cpt .gtg .gsm{margin-left:auto;font-weight:600;opacity:.9}.cpcol{display:flex;gap:6px;justify-content:flex-end;margin:4px 0 6px}.cpcol .cpcb{padding:4px 10px;font-size:.85em}
+.cpt .gtg{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;cursor:pointer;font-weight:700;color:#fff}.cpt .gtg:hover{background:rgba(255,255,255,.08)}.cpt .gtg:focus-visible{outline:2px solid var(--grs);outline-offset:-2px}.cpt .gtg .car{display:inline-block;width:1em}.cpt .gtg .gsm{margin-left:auto;font-weight:600;opacity:.9}.dbst{font-size:.85em;color:var(--mut,#667);margin:4px 0}.dbst.ok{color:var(--grs)}.dbst.w{color:#9a6a00}.dbst.e{color:#b3261e}
+.cpcol{display:flex;gap:6px;justify-content:flex-end;margin:4px 0 6px}.cpcol .cpcb{padding:4px 10px;font-size:.85em}
 .cpt tr.sub td{font-weight:700;background:var(--pan);color:var(--ac);padding:6px 4px}.cpt tr.t td{font-weight:800;background:color-mix(in srgb,var(--grs) 16%,var(--bg));color:var(--ac);border-top:2px solid var(--grs);padding:8px 4px}
 .cpt td.fm small.cl{display:block;font-size:12px;line-height:1.35;color:var(--mut);padding:2px 5px 4px;max-width:26em;white-space:normal}.cpt td.fm small.cl.e{color:var(--bad)}.cpt td.fm small.cl.w{color:var(--warn)}.cpt td.fm small.cl b{color:var(--ac)}
 .cpt .sg{display:block;color:var(--ac)}.cpt .sg button{min-height:24px;padding:0 8px;font-size:12px;border-radius:99px;margin-left:4px;border-color:var(--grs);color:var(--gr)}
@@ -277,7 +278,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
     <label>Importar cuadro en Excel<small>Tu cuadro de control o uno exportado desde aquí. Reemplaza lo que hay; puedes deshacer.</small><input type="file" id="cp-imp" accept=".xlsx,.xls"></label>
     <label>Importar declaraciones o pagos en PDF<small>Formulario 350, 300, ReteICA, recibo 490 o soporte del banco. Puedes elegir varios a la vez; antes de agregarlos te muestro lo que leí.</small><input type="file" id="cp-pdf" accept=".pdf" multiple></label>
     <div class="dl"><button type="button" class="gr" id="cp-exp">Exportar a Excel</button><button type="button" id="cp-undo" hidden>Deshacer</button></div>
-    <div class="msg" id="cp-msg" role="status"></div>
+    <div class="msg" id="cp-msg" role="status"></div><div class="dbst" id="cp-dbst" role="status">Los datos se guardan en este navegador.</div>
    </form>
   </div>
   <div id="cp-rev"></div>
@@ -1225,7 +1226,7 @@ if(RI.aux)riDB('get').then(v=>{if(v&&v.rows&&RI.aux&&v.name===RI.aux.name)RI.det
 // ===== CONTROL DE PAGO DE IMPUESTOS =====
 const CPI=['RETEFUENTE','IVA','RETEICA','ICA','RENTA'],CPE=['PENDIENTE','PAGADO','INEFICAZ','PAGO PARCIAL'];
 const CP={rows:LS.get('cp.rows',[]),pagos:LS.get('cp.pagos',[]),fc:LS.get('cp.fc',''),undo:null};
-const cpSave=()=>{LS.set('cp.rows',CP.rows);LS.set('cp.pagos',CP.pagos);LS.set('cp.fc',CP.fc)};
+const cpSave=()=>{LS.set('cp.rows',CP.rows);LS.set('cp.pagos',CP.pagos);LS.set('cp.fc',CP.fc);cpDbPush()};
 const cpId=()=>Math.random().toString(36).slice(2,10);
 const nf2=new Intl.NumberFormat('es-CO',{maximumFractionDigits:2});
 function cpTok(s){s=String(s??'').trim().replace(/^=/,'').replace(/\$/g,'').replace(/\s+/g,'').toUpperCase().replace(/×/g,'*').replace(/÷/g,'/').replace(/X/g,'*');
@@ -1257,7 +1258,7 @@ const CPFEST=new Set(['2026-01-01','2026-01-12','2026-03-23','2026-04-02','2026-
 const cpHabil=iso=>{let d=new Date(iso+'T12:00:00Z');for(;;){const k=d.toISOString().slice(0,10),w=d.getUTCDay();if(w!==0&&w!==6&&!CPFEST.has(k))return k;d=new Date(d.getTime()+864e5)}};
 for(const y of [2026,2027])for(let m=1;m<=12;m++){const ny=m===12?y+1:y,nm=m===12?1:m+1;CPDEF.cal.RETEICA[`${y}-${String(m).padStart(2,'0')}`]=cpHabil(`${ny}-${String(nm).padStart(2,'0')}-15`)}
 const CPC=(()=>{const c=LS.get('cp.cfg',{});return {...CPDEF,...c,tasas:{...CPDEF.tasas,...(c.tasas||{})},cal:Object.fromEntries([...new Set([...Object.keys(CPDEF.cal),...Object.keys(c.cal||{})])].map(k=>[k,{...(CPDEF.cal[k]||{}),...((c.cal||{})[k]||{})}]))}})();
-const cpCfgSave=()=>LS.set('cp.cfg',CPC);
+const cpCfgSave=()=>{LS.set('cp.cfg',CPC);cpDbPush()};
 const cpHoy=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 if(!CP.fc)CP.fc=cpHoy();
 const dP=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)},dDays=(a,b)=>Math.round((dP(b)-dP(a))/864e5);
@@ -1370,8 +1371,39 @@ function cpShort(A,r){if(!A.venc)return ['w','Falta fecha de vencimiento'];const
 function cpChips(files,kind,id,lab){return (files||[]).map(f=>`<button type="button" class="chip" data-ver="${esc(f.k)}" data-nm="${esc(f.name)}" title="Ver ${esc(f.name)}">${kind==='p'?'💳':'📄'} ${esc((lab?lab+' · ':'')+(f.name.length>18?f.name.slice(0,16)+'…':f.name))}</button>`).join('')+`<label class="chip add" title="Adjuntar PDF">+ PDF<input type="file" accept=".pdf" data-att="${kind}" data-aid="${id}"></label>`}
 function cpSopHtml(r){const ps=CP.pagos.filter(p=>p.dec===r.id&&p.files&&p.files.length);return cpChips(r.files,'r',r.id)+ps.map(p=>(p.files||[]).map(f=>`<button type="button" class="chip pg" data-ver="${esc(f.k)}" data-nm="${esc(f.name)}" title="Pago del ${fD(p.fecha)}: ${esc(f.name)}">💳 Pago ${fD(p.fecha)}</button>`).join('')).join('')}
 function kvDB(mode,key,val){return new Promise(res=>{try{const o=indexedDB.open('emco',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onerror=()=>res(null);o.onsuccess=()=>{try{const st=o.result.transaction('kv',mode==='get'?'readonly':'readwrite').objectStore('kv'),q=mode==='get'?st.get(key):mode==='del'?st.delete(key):st.put(val,key);q.onsuccess=()=>res(mode==='get'?q.result:true);q.onerror=()=>res(null)}catch(e){res(null)}}}catch(e){res(null)}})}
-async function cpAttach(obj,name,buf){if(!obj)return false;const k='cpf:'+cpId();const ok=await kvDB('put',k,{name,data:buf});if(!ok)return false;obj.files=(obj.files||[]).concat({k,name,size:buf.byteLength});cpSave();return true}
-async function cpVer(k,name){const v=await kvDB('get',k);if(!v){$('cp-msg').textContent='Ese PDF no está guardado en este navegador. Se guarda solo donde se cargó.';return}
+async function cpAttach(obj,name,buf){if(!obj)return false;const k='cpf:'+cpId();const ok=await kvDB('put',k,{name,data:buf});const f={k,name,size:buf.byteLength};await cpAssetUp(f,buf);if(!ok&&!f.a)return false;obj.files=(obj.files||[]).concat(f);cpSave();return true}
+/* Guardado permanente en la nube del artifact (db + assets). En GitHub Pages queda solo en el navegador. */
+const CPDB={db:null,as:null,ok:false,last:{},q:Promise.resolve(),t:0};
+function cpDbStat(t,k){const e=$('cp-dbst');if(e){e.textContent=t;e.className='dbst '+(k||'')}}
+const cpDbBody=o=>JSON.parse(JSON.stringify(o));
+function cpDbWant(){const w={};CP.rows.forEach((r,i)=>{w['r/'+r.id]=['cprows',r.id,{...r,o:i}]});CP.pagos.forEach((p,i)=>{w['p/'+p.id]=['cppagos',p.id,{...p,o:i}]});w['c/main']=['cpcfg','main',{fc:CP.fc,cfg:CPC}];return w}
+function cpDbPush(){if(!CPDB.ok)return;clearTimeout(CPDB.t);CPDB.t=setTimeout(()=>{const w=cpDbWant(),ops=[];
+ for(const [k,[c,id,v]] of Object.entries(w)){const s=JSON.stringify(v);if(CPDB.last[k]!==s)ops.push({set:1,c,id,v,k,s})}
+ for(const k of Object.keys(CPDB.last))if(!w[k]){const [t,id]=k.split('/');ops.push({c:t==='r'?'cprows':'cppagos',id,k})}
+ if(!ops.length)return;cpDbStat('Guardando en la nube…','w');
+ CPDB.q=CPDB.q.then(async()=>{let bad=null;for(const o of ops){const ref=CPDB.db.collection(o.c).doc(o.id);for(let i=0;i<2;i++){try{if(o.set){await ref.set(cpDbBody(o.v));CPDB.last[o.k]=o.s}else{await ref.delete();delete CPDB.last[o.k]}bad=null;break}catch(e){bad=e;if(!(e&&e.code==='unavailable'))break;await new Promise(r=>setTimeout(r,800+Math.random()*800))}}if(bad)break}
+  if(bad)cpDbStat(bad.code==='invalid_argument'?'No tienes permiso para guardar cambios en la nube: los cambios quedan solo en este navegador.':'No se pudo guardar en la nube ('+(bad.message||bad.code||bad)+'). Los cambios siguen en este navegador.','e');
+  else cpDbStat('Guardado en la nube · '+new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}),'ok')})},700)}
+function cpDbList(c){return new Promise((res,rej)=>{let un=null;un=CPDB.db.collection(c).onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache)return;try{un&&un()}catch(e){}res(s.docs.map(d=>({...d.data()})))},e=>rej(e))})}
+async function cpDbInit(){if(!(window.claude&&window.claude.use))return;let db=null;try{db=await window.claude.use('db')}catch(e){}if(!db)return;CPDB.db=db;
+ try{CPDB.as=await window.claude.use('assets')}catch(e){}
+ cpDbStat('Cargando el historial guardado en la nube…','w');let tm=setTimeout(()=>cpDbStat('La nube no responde todavía; mientras tanto ves lo guardado en este navegador.','w'),10000);
+ let rows,pagos,cfg;try{[rows,pagos,cfg]=await Promise.all([cpDbList('cprows'),cpDbList('cppagos'),cpDbList('cpcfg')])}catch(e){clearTimeout(tm);cpDbStat('No se pudo leer la nube ('+(e.message||e.code||e)+'). Se usa lo guardado en este navegador.','e');return}
+ clearTimeout(tm);const strip=a=>a.sort((x,y)=>(x.o??0)-(y.o??0)).map(x=>{const y={...x};delete y.o;return y});
+ const cloud=rows.length||pagos.length,first=!LS.get('cp.dbsync',false);
+ if(cloud){const R=strip(rows),P=strip(pagos);
+  if(first){const ids=new Set(R.map(r=>r.id)),pid=new Set(P.map(p=>p.id));R.push(...CP.rows.filter(r=>!ids.has(r.id)));P.push(...CP.pagos.filter(p=>!pid.has(p.id)))}
+  CP.rows=R;CP.pagos=P;const c=cfg.find(x=>x.cfg);if(c){if(c.fc)CP.fc=c.fc;const g=c.cfg;Object.assign(CPC,g,{tasas:{...CPC.tasas,...(g.tasas||{})},cal:{...CPC.cal,...(g.cal||{})}})}
+  rows.forEach(r=>{CPDB.last['r/'+r.id]=JSON.stringify(r)});pagos.forEach(p=>{CPDB.last['p/'+p.id]=JSON.stringify(p)});if(c)CPDB.last['c/main']=JSON.stringify(c)}
+ LS.set('cp.dbsync',true);CPDB.ok=true;LS.set('cp.rows',CP.rows);LS.set('cp.pagos',CP.pagos);LS.set('cp.fc',CP.fc);LS.set('cp.cfg',CPC);
+ cpDbStat('Historial guardado en la nube: se conserva al volver a entrar y lo ve tu equipo.','ok');cpRefresh();cpDbPush();cpDbPdfUp()}
+/* PDF: se suben a la nube para verlos desde cualquier equipo */
+async function cpAssetUp(f,buf){if(!CPDB.as||f.a)return false;try{const r=await CPDB.as.upload(new Blob([buf],{type:'application/pdf'}));f.a=r.id;return true}catch(e){if(e&&e.code==='unsupported_type')cpDbStat(String(e.message||'Tipo de archivo no permitido'),'e');return false}}
+async function cpDbPdfUp(){if(!CPDB.as)return;let n=0;for(const o of [...CP.rows,...CP.pagos])for(const f of o.files||[]){if(f.a)continue;const v=await kvDB('get',f.k);if(v&&v.data&&await cpAssetUp(f,v.data))n++}if(n){cpSave()}}
+function cpFileByK(k){for(const o of [...CP.rows,...CP.pagos])for(const f of o.files||[])if(f.k===k)return f;return null}
+async function cpGetPdf(k){const v=await kvDB('get',k);if(v)return v;const f=cpFileByK(k);if(f&&f.a){try{const r=await fetch('/_blob/'+encodeURIComponent(f.a));if(r.ok){const data=await r.arrayBuffer();kvDB('put',k,{name:f.name,data});return {name:f.name,data}}}catch(e){}}return null}
+
+async function cpVer(k,name){const v=await cpGetPdf(k);if(!v){$('cp-msg').textContent=CPDB.ok?'Ese PDF no se encontró: se cargó antes de activar el guardado en la nube, en otro navegador. Cárgalo de nuevo con + PDF.':'Ese PDF no está guardado en este navegador. Abre la plataforma desde Claude para ver los soportes guardados en la nube.';return}
  const url=URL.createObjectURL(new Blob([v.data],{type:'application/pdf'}));let d=$('cp-dlg');if(!d){d=document.createElement('div');d.id='cp-dlg';d.className='dlg';document.body.appendChild(d)}
  d.innerHTML=`<div class="dlgb" role="dialog" aria-modal="true" aria-label="${esc(name)}"><div class="dlgh"><b>${esc(name)}</b><button type="button" class="gr" id="cp-dlgd">Descargar</button><button type="button" id="cp-dlgc">Cerrar</button></div><iframe src="${url}" title="${esc(name)}"></iframe><p class="cap">Si tu navegador no muestra el PDF aquí, usa Descargar.</p></div>`;d.hidden=false;
  $('cp-dlgc').onclick=()=>{d.hidden=true;URL.revokeObjectURL(url)};d.onclick=e=>{if(e.target===d){d.hidden=true;URL.revokeObjectURL(url)}};$('cp-dlgd').onclick=async()=>{try{await saveFile(name,new Uint8Array(v.data))}catch(e){}};$('cp-dlgc').focus()}
@@ -1571,7 +1603,7 @@ const abh=()=>document.documentElement.style.setProperty('--abh',$('appbar').off
 goMod((location.hash||'').slice(1)||LS.get('mod','estados'));
 if(S.cur.name)$('f1n').textContent='Cargado: '+S.cur.name;if(S.prv.name)$('f2n').textContent='Cargado: '+S.prv.name;
 all();cfgUI();
-if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DLN=d||null}).catch(()=>{});
+cpDbInit();if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DLN=d||null}).catch(()=>{});
 }
 </script>
 </body>
