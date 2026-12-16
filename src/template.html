@@ -843,9 +843,9 @@ const RIC=[
  {k:'RECUPERACION CARTERA',t:'srv',sp:'',d:'Recuperación de cartera (421110)'},
  {k:'RECOBROS',t:'srv',sp:'',d:'Ingresos servicios especiales (4101080602)'},
  {k:'DONACIONES',t:'srv',sp:'',d:'Donaciones (421403)'},
- {k:'SUBVENCIONES',t:'no',sp:'',d:'Subvenciones (421402): tu papel de trabajo no las incluye'},
- {k:'EVENTOS',t:'no',sp:'',d:'Eventos (4101020605 y 410105): tu papel de trabajo no los incluye'},
- {k:'CAPITADOS',t:'no',sp:'',d:'Capitados (4101020601, 410106): tu papel de trabajo no los incluye'},
+ {k:'SUBVENCIONES',t:'no',sp:'',d:'Subvenciones (421402): no se incluyen en la base'},
+ {k:'EVENTOS',t:'no',sp:'',d:'Eventos (4101020605 y 410105): no se incluyen en la base'},
+ {k:'CAPITADOS',t:'no',sp:'',d:'Capitados (4101020601, 410106): no se incluyen en la base'},
  {k:'OTROS INGRESOS',t:'no',sp:'',d:'Cuentas de ingreso sin concepto asignado: revisar'}];
 function riConc(c){c=String(c);
  if(c.startsWith('4101900604'))return 'CAPITADOS';
@@ -936,7 +936,7 @@ function riCalc(){
   if(!R.chk.some(c=>c[0]==='w'&&/auxiliar suma/.test(c[1])))R.chk.push(['','El auxiliar de ingresos cuadra con el balance en todos los conceptos.'])}
  else R.chk.push(['w','Sin auxiliar de ingresos: la columna "Fuera de Neiva" queda en cero salvo lo que digites.']);
  const dsc=R.conc.find(x=>x.k==='DESCUENTOS COMERCIALES');if(dsc&&dsc.T&&dsc.man==null)R.chk.push(['w','Descuentos comerciales no tienen centro de costo: digita la parte de fuera de Neiva si aplica.']);
- const no=R.conc.filter(x=>x.t==='no'&&Math.abs(x.T)>=1);if(no.length)R.chk.push(['w','No entran a la base, como en tu papel de trabajo: '+no.map(x=>`${x.k.toLowerCase()} $${nf.format(x.T)}`).join(', ')+'. Confirma el tratamiento.']);
+ const no=R.conc.filter(x=>x.t==='no'&&Math.abs(x.T)>=1);if(no.length)R.chk.push(['','No entran a la base, por política de la entidad: '+no.filter(x=>x.k!=='OTROS INGRESOS').map(x=>`${x.k.toLowerCase()} $${nf.format(x.T)}`).join(', ')+'.']);const ot=no.find(x=>x.k==='OTROS INGRESOS');if(ot)R.chk.push(['w',`Hay ingresos sin concepto asignado por $${nf.format(ot.T)} (cuentas ${ot.acc.join(', ')}): revisa si deben ir a la base.`]);
  return R}
 function riKpis(R){const k=[['Total a pagar',R.F[23]],['Autorretenciones',R.F[17]],['Retenciones practicadas',R.F[16]],['Base gravable Neiva',R.F[13][0]+R.F[14][0]]];
  $('ri-kpis').innerHTML=k.map(([t,x])=>`<div class="kpi"><b>${t}</b><span class="big">$${nf.format(x)}</span></div>`).join('')}
