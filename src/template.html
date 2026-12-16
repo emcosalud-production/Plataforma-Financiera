@@ -1420,7 +1420,7 @@ function cpCross(){const open=new Set();
   if(!p.dec){const v=cpEval(p.val).v||0;let best=null,bd=1e18;for(const r of CP.rows){if(r.est==='PAGADO'&&r.src!=='pagos')continue;if(p.imp&&riU(p.imp)!==riU(r.imp))continue;const c=cpCalc(p.fecha?{...r,fpag:p.fecha,est:'PENDIENTE'}:r);for(const t of [c.tot,c.vr.v||0]){const d=Math.abs(t-v);if(d<=1000&&d<bd){bd=d;best=r}}}if(best){p.dec=best.id;p.how='Mismo valor'+(p.imp?' e impuesto':'')}}}
  const by={};for(const p of CP.pagos)if(p.dec)(by[p.dec]=by[p.dec]||[]).push(p);
  for(const [id,ps] of Object.entries(by)){const r=CP.rows.find(x=>x.id===id);if(!r)continue;const s=ps.reduce((a,p)=>a+(cpEval(p.val).v||0),0);
-  r.src='pagos';r.fpag=ps.map(p=>p.fecha).filter(Boolean).sort().pop()||'';r.pag=String(s);r.est='PAGADO';const c=cpCalc(r);if(s<c.tot-1000)r.est='PAGO PARCIAL'}
+  r.src='pagos';r.fpag=r.fpagm||ps.map(p=>p.fecha).filter(Boolean).sort().pop()||'';r.pag=String(s);r.est='PAGADO';const c=cpCalc(r);if(s<c.tot-1000)r.est='PAGO PARCIAL'}
  cpSave()}
 function cpFilt(){const fi=$('cp-fi').value,fe=$('cp-fe').value,fy=$('cp-fy').value,q=riU($('cp-fq').value);
  return CP.rows.filter(r=>(!fi||r.imp===fi)&&(!fe||r.est===fe)&&(!fy||String(r.fp||'').slice(0,4)===fy)&&(!q||riU([r.doc,r.form,r.obs,r.imp].join(' ')).includes(q)))
@@ -1602,7 +1602,7 @@ function cpParse(buf){const wb=XLSX.read(buf,{type:'array',cellFormula:true,cell
  throw new Error('no encontré una hoja con la columna IMPUESTO')}
 function cpRefresh(){const a=document.activeElement,k=a&&a.dataset&&(a.dataset.id||a.dataset.pid)?{id:a.dataset.id,pid:a.dataset.pid,f:a.dataset.f}:null;CP.busy=1;try{cpFilters();cpView()}finally{CP.busy=0}
  if(k){const e=$('cp-view').querySelector(k.id?`[data-id="${k.id}"][data-f="${k.f}"]`:`[data-pid="${k.pid}"][data-f="${k.f}"]`);if(e){e.focus();if(e.classList.contains('x')){const r=k.id?CP.rows.find(x=>x.id===k.id):CP.pagos.find(x=>x.id===k.pid);e.value=r[k.f]??'';e.select&&e.select()}}}}
-function cpSet(id,f,v){const r=CP.rows.find(x=>x.id===id);if(!r)return;r[f]=v;if(f==='est'&&r.src==='pagos')delete r.src;if((f==='fpag'||f==='pag')&&v&&r.est!=='PAGADO'&&r.est!=='PAGO PARCIAL'&&f==='fpag'){}cpSave()}
+function cpSet(id,f,v){const r=CP.rows.find(x=>x.id===id);if(!r)return;r[f]=v;if(f==='fpag'){if(v)r.fpagm=v;else delete r.fpagm;if(r.src==='pagos'){cpCross();return}}if(f==='est'&&r.src==='pagos')delete r.src;if((f==='fpag'||f==='pag')&&v&&r.est!=='PAGADO'&&r.est!=='PAGO PARCIAL'&&f==='fpag'){}cpSave()}
 const cpRow=t=>t.dataset.id?CP.rows.find(x=>x.id===t.dataset.id):CP.pagos.find(x=>x.id===t.dataset.pid);
 $('cp-view').addEventListener('focusin',e=>{const t=e.target;if(!t.classList||!t.classList.contains('x'))return;const r=cpRow(t);if(r){t.value=r[t.dataset.f]??'';t.select()}});
 $('cp-view').addEventListener('focusout',e=>{const t=e.target;if(CP.busy||!t.isConnected||!t.classList||!t.classList.contains('x'))return;const r=cpRow(t);if(!r)return;const v=t.value.trim();if(v!==(r[t.dataset.f]??'')){r[t.dataset.f]=v;if(t.dataset.pid)cpCross();cpSave()}setTimeout(cpRefresh,0)});
