@@ -1387,10 +1387,10 @@ function cpDbPush(){if(!CPDB.ok)return;clearTimeout(CPDB.t);CPDB.t=setTimeout(()
   if(bad)cpDbStat(bad.code==='invalid_argument'?'No tienes permiso para guardar cambios en la nube: los cambios quedan solo en este navegador.':'No se pudo guardar en la nube ('+(bad.message||bad.code||bad)+'). Los cambios siguen en este navegador.','e');
   else cpDbStat('Guardado en la nube · '+new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}),'ok')})},700)}
 function cpDbList(c){return new Promise((res,rej)=>{let un=null;un=CPDB.db.collection(c).onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache)return;try{un&&un()}catch(e){}res(s.docs.map(d=>({...d.data()})))},e=>rej(e))})}
-async function cpDbInit(){let db=null;if(!PF.gh&&window.claude&&window.claude.use){try{db=await window.claude.use('db')}catch(e){}}
- const S=ghInit();if(S){CPDB.db=S.db;CPDB.as=S.as;CPDB.gh=1}else if(db){CPDB.db=db;try{CPDB.as=await window.claude.use('assets')}catch(e){}}else return;
+async function cpDbInit(noGh){let db=null;if((noGh||!PF.gh)&&window.claude&&window.claude.use){try{db=await window.claude.use('db')}catch(e){}}
+ const S=noGh?null:ghInit();if(S){CPDB.db=S.db;CPDB.as=S.as;CPDB.gh=1}else if(db){CPDB.db=db;try{CPDB.as=await window.claude.use('assets')}catch(e){}}else return;
  cpDbStat('Cargando el historial guardado en la nube…','w');let tm=setTimeout(()=>cpDbStat('La nube no responde todavía; mientras tanto ves lo guardado en este navegador.','w'),10000);
- let rows,pagos,cfg;try{[rows,pagos,cfg]=await Promise.all([cpDbList('cprows'),cpDbList('cppagos'),cpDbList('cpcfg')])}catch(e){clearTimeout(tm);cpDbStat('No se pudo leer la nube ('+(e.message||e.code||e)+'). Se usa lo guardado en este navegador.','e');return}
+ let rows,pagos,cfg;try{[rows,pagos,cfg]=await Promise.all([cpDbList('cprows'),cpDbList('cppagos'),cpDbList('cpcfg')])}catch(e){clearTimeout(tm);if(CPDB.gh&&!noGh&&window.claude&&window.claude.use){CPDB.gh=0;return cpDbInit(true)}cpDbStat('No se pudo leer la nube ('+(e.message||e.code||e)+'). Se usa lo guardado en este navegador.','e');return}
  clearTimeout(tm);const strip=a=>a.sort((x,y)=>(x.o??0)-(y.o??0)).map(x=>{const y={...x};delete y.o;return y});
  const cloud=rows.length||pagos.length,first=!LS.get('cp.dbsync',false);
  if(cloud){const R=strip(rows),P=strip(pagos);
