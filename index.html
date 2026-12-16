@@ -184,7 +184,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
 .fl2{display:grid;grid-template-columns:minmax(0,6.6em) minmax(0,1fr);align-items:center;gap:4px;min-height:32px}.fl2>span small{display:block;text-transform:none;font-weight:500;letter-spacing:0}.cpt.cpd td.c2 .fl2{grid-template-columns:minmax(0,6.2em) minmax(0,1fr)}.cpt.cpd td.c2 input[type=date]{padding:4px 1px;font-size:12.5px;min-width:0}.fl2>span{font-size:11.5px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.02em;line-height:1.15}
 .fl2 input{min-width:0!important}.cpt .calc{text-align:right;font-variant-numeric:tabular-nums;padding:4px 6px;border-radius:4px;background:color-mix(in srgb,var(--grs) 9%,var(--bg));color:var(--ink);font-weight:600}.cpt .calc.tot{color:var(--ac);font-weight:800;background:color-mix(in srgb,var(--nv) 7%,var(--bg))}.cpt .calc.pe{color:var(--warn);font-weight:800;background:color-mix(in srgb,var(--warn) 9%,var(--bg))}
 .cpt.cpd tr.sub .fl2 b,.cpt.cpd tr.t .fl2 b{display:block;text-align:right;font-variant-numeric:tabular-nums}.cpt.cpd td.c5{display:grid;gap:6px;align-content:start;justify-items:start}.cpt.cpd td.c5 .sop{min-width:0}
-.cpt.cpd details.cld .fl2{padding:2px 0}
+.cpt.cpd details.cld .fl2{padding:2px 0}.cpt ul.fx{margin:4px 0 6px;padding-left:16px;font-size:12px;line-height:1.4;color:var(--ink);max-width:40em}.cpt ul.fx li{margin-bottom:3px}
 @media(max-width:900px){.cpt.cpd{min-width:900px}}
 .cpt button.del{min-height:30px;width:30px;padding:0;border:1px solid transparent;background:none;color:var(--mut);font-size:18px;line-height:1}.cpt button.del:hover{border-color:var(--bad);color:var(--bad)}
 .pend{background:color-mix(in srgb,var(--warn) 14%,var(--bg));border-left:3px solid var(--warn);padding:10px 12px;font-size:14px;margin:0 0 14px}
@@ -1278,12 +1278,17 @@ function cpAuto(r,vr){const per=cpPer(r),venc=r.venc||((CPC.cal[riU(r.imp)]||{})
  const fref=paid&&r.fpag?r.fpag:CP.fc,A={per,venc,vencCal:!r.venc&&!!venc,fref,paid,dias:0,intS:0,sanS:0,mSan:0,ine:false,lim:'',late:false,tasa:null};
  if(!venc){A.cl=['w','Falta la fecha de vencimiento: escríbela en la columna Vence o en el calendario de Ajustes.'];A.ce=paid?r.est:'PENDIENTE';return A}
  A.dias=Math.max(0,dDays(venc,fref));A.tasa=cpTasa(fref);
- A.intS=A.dias&&vr>0?r1k(vr*A.tasa.t/100/365*A.dias):0;
+ const fy=+fref.slice(0,4),yd=(fy%4===0&&fy%100!==0)||fy%400===0?366:365,nn=x=>nf.format(Math.round(x)),ts=String(A.tasa.t).replace('.',',');
+ A.intS=A.dias&&vr>0?(CPC.rnd==='sup'?Math.ceil(vr*A.tasa.t/100/yd*A.dias/1000-1e-9)*1000:r1k(vr*A.tasa.t/100/yd*A.dias)):0;
+ const mun=/RETEICA|^ICA/.test(riU(r.imp))?'Art. 59 Ley 788 de 2002 y Estatuto Tributario de Neiva, que remiten a los ':'';
  A.lim=cpIsRet(r.imp)?addM(venc,2):'';
  A.ine=!!A.lim&&vr>0&&(paid?(!!r.fpag&&r.fpag>A.lim):fref>A.lim);
  A.late=!!r.fp&&r.fp>venc;
  A.mSan=A.ine?mFrac(venc,fref):A.late?mFrac(venc,r.fp):0;
- A.sanS=A.mSan&&vr>0?r1k(Math.max(10*CPC.uvt,Math.min(vr,vr*0.05*A.mSan)*(+CPC.red||100)/100)):0;
+ const red=+CPC.red||100,raw=vr*0.05*A.mSan,cap=Math.min(vr,raw),rd=cap*red/100,mn=10*CPC.uvt;
+ A.sanS=A.mSan&&vr>0?r1k(Math.max(mn,rd)):0;
+ A.fxI=A.dias&&vr>0?`Intereses (${mun||''}arts. 634 y 635 ET): ${nn(vr)} × ${ts}% ÷ ${yd} × ${A.dias} días, del ${fD(venc)} al ${fD(fref)} (tasa de mora de ${RIMES[+A.tasa.k.slice(5,7)-1]?.toLowerCase()} ${A.tasa.k.slice(0,4)}${paid?', mes del pago':', mes de la fecha de cálculo'}${A.tasa.fb?', última tasa disponible':''}) = ${nn(A.intS)}, ${CPC.rnd==='sup'?'aproximado al mil superior':'aproximado al mil más cercano (art. 577 ET)'}.`:'Intereses: no hay, '+(paid?'se pagó a tiempo.':'aún no vence.');
+ A.fxS=A.mSan&&vr>0?`Sanción de extemporaneidad (${mun||''}art. 641 ET${A.ine?'; declaración ineficaz por el art. 580-1 ET, se presenta de nuevo':''}): ${nn(vr)} × 5% × ${A.mSan} mes${A.mSan>1?'es':''} o fracción${A.ine?` (del ${fD(venc)} al ${fD(fref)})`:` (del ${fD(venc)} al ${fD(r.fp)})`} = ${nn(raw)}${raw>vr?', con tope del 100%':''}${red<100?`, reducida al ${red}% (art. 640 ET) = ${nn(rd)}`:''}${rd<mn?`; se aplica la sanción mínima de 10 UVT = ${nn(mn)} (art. 639 ET)`:''} → ${nn(A.sanS)}.`:'Sanción: no hay, '+(A.late?'':'se presentó a tiempo')+(A.lim?' y '+(paid?'se pagó':'aún está')+' dentro del plazo de eficacia de 2 meses (art. 580-1 ET)':'')+'.';
  A.ce=paid?r.est:A.ine?'INEFICAZ':'PENDIENTE';
  const pre=A.late&&!A.ine?`Presentada extemporánea (${A.mSan} mes${A.mSan>1?'es':''} después del vencimiento). `:'';
  const mora=A.dias?`${A.dias} días de mora a ${String(A.tasa.t).replace('.',',')}% (tasa de ${RIMES[+A.tasa.k.slice(5,7)-1]?.toLowerCase()||'?'}${A.tasa.fb?', la última que hay en Ajustes':''})`:'sin mora';
@@ -1294,7 +1299,7 @@ function cpAuto(r,vr){const per=cpPer(r),venc=r.venc||((CPC.cal[riU(r.imp)]||{})
  else A.cl=[A.dias?'w':'',pre+(A.dias?`Pendiente con ${mora} al ${fD(fref)}.`:`Pendiente; vence el ${fD(venc)}.`)];
  return A}
 function cpCalc(r){const vr=cpEval(r.vr),A=cpAuto(r,vr.v||0);
- const pd=r.est==='PAGADO'||r.est==='PAGO PARCIAL',auto=(f,s,V)=>{if(!pd)return {v:s||0,auto:true};const e=cpEval(r[f],V);return e.v==null&&!e.err?{v:s||0,auto:true}:e};
+ const pd=r.est==='PAGADO'||r.est==='PAGO PARCIAL',auto=(f,s,V)=>{if(true)return {v:s||0,auto:true};const e=cpEval(r[f],V);return e.v==null&&!e.err?{v:s||0,auto:true}:e};
  const san=auto('san',A.sanS,{VR:vr.v||0}),it=auto('int',A.intS,{VR:vr.v||0,SAN:san.v||0});
  const tot=(vr.v||0)+(san.v||0)+(it.v||0),pg=cpEval(r.pag,{VR:vr.v||0,SAN:san.v||0,INT:it.v||0,TOT:tot});
  const pag=pg.v!=null?pg.v:(r.est==='PAGADO'?tot:0),pend=r.est==='PAGADO'?0:Math.max(0,tot-pag);
@@ -1327,12 +1332,12 @@ function cpView(){cpSync();
  const din=(r,f,v,cl='')=>`<input type="date" class="${cl}" data-id="${r.id}" data-f="${f}" value="${esc(v??r[f]??'')}">`;
  const est=r=>`<select class="est e-${(r.est||'PENDIENTE').replace(/\s/g,'')}" data-id="${r.id}" data-f="est">${CPE.map(o=>`<option${o===r.est?' selected':''}>${o}</option>`).join('')}</select>`;
  const groups=[];for(const r of L){const g=groups[groups.length-1];if(g&&g.k===r.imp)g.rs.push(r);else groups.push({k:r.imp,rs:[r]})}
- const sug=(r,c)=>{const o=[];if(!c.san.auto&&c.A.sanS&&Math.abs((c.san.v||0)-c.A.sanS)>=1000)o.push(['san',`sanción ${n(c.A.sanS)}`]);if(!c.it.auto&&c.A.intS&&Math.abs((c.it.v||0)-c.A.intS)>=1000&&r.est!=='PAGADO')o.push(['int',`intereses ${n(c.A.intS)}`]);return o.length?` <span class="sg">Cálculo al ${fD(c.A.fref)}: ${o.map(x=>x[1]).join(' · ')} <button type="button" data-use="${r.id}" data-fs="${o.map(x=>x[0]).join(',')}">Usar cálculo</button></span>`:''};
+ const sug=(r,c)=>{const o=[];for(const [f,l,v] of [['san','sanción',c.A.sanS],['int','intereses',c.A.intS]]){const e=cpEval(r[f],{VR:c.vr.v||0,SAN:0,INT:0,TOT:0});if(e.v!=null&&Math.abs(e.v-v)>=1000)o.push(`${l} ${n(e.v)} (diferencia ${nf.format(Math.round(e.v-v))})`)}return o.length?`<span class="sg">En tu cuadro tenías: ${o.join(' · ')}</span>`:''};
  const cv=(res,t)=>`<div class="calc" title="${esc(t)}">${n(res.v)||'0'}</div>`;
- const vin=(r,f,res,ph)=>res.auto&&r.est!=='PAGADO'&&r.est!=='PAGO PARCIAL'?cv(res,'Calculado automáticamente al '+fD(CP.fc)):xin(r,f,res,ph);
+ const vin=(r,f,res)=>cv(res,f==='san'?res.A_fx||'':'');
  const fl=(lab,html,cl='')=>`<div class="fl2 ${cl}"><span>${lab}</span>${html}</div>`;
  const row=r=>{const c=C.get(r.id),A=c.A,sh=cpShort(A,r);return `<tr class="${r.est==='PAGADO'?'pg':''}">
- <td class="c1"><div class="d1">${tin(r,'imp',6.5,' list="cp-dl" class="imp"')}${tin(r,'form',14)}</div><div class="clw">${A.per?`<span class="per">${esc(cpPerTxt(A.per))}</span>`:''}<span class="bdg ${sh[0]}">${esc(sh[1])}</span></div><details class="cld"><summary>Ver detalle</summary><small class="cl ${A.cl[0]}">${esc(A.cl[1])}${sug(r,c)}</small><div class="fl2"><span>Doc. SIIMED</span>${tin(r,'doc',6)}</div><div class="fl2"><span>Observaciones</span>${tin(r,'obs',10)}</div></details></td>
+ <td class="c1"><div class="d1">${tin(r,'imp',6.5,' list="cp-dl" class="imp"')}${tin(r,'form',14)}</div><div class="clw">${A.per?`<span class="per">${esc(cpPerTxt(A.per))}</span>`:''}<span class="bdg ${sh[0]}">${esc(sh[1])}</span></div><details class="cld"><summary>Ver cálculo y norma</summary><small class="cl ${A.cl[0]}">${esc(A.cl[1])}</small><ul class="fx"><li>${esc(A.fxS||'')}</li><li>${esc(A.fxI||'')}</li></ul>${sug(r,c)}<div class="fl2"><span>Doc. SIIMED</span>${tin(r,'doc',6)}</div><div class="fl2"><span>Observaciones</span>${tin(r,'obs',10)}</div></details></td>
  <td class="c2">${fl('Presentación',din(r,'fp'))}${fl('Vencimiento',din(r,'venc',A.venc,A.vencCal?'cal':''))}${fl('Pago',din(r,'fpag'))}</td>
  <td class="c3">${fl('Valor declarado',xin(r,'vr',c.vr))}${fl(`Sanción${A.mSan?`<small>${A.mSan} mes${A.mSan>1?'es':''} × 5%</small>`:''}`,vin(r,'san',c.san))}${fl(`Intereses${A.dias?`<small>${A.dias} días</small>`:''}`,vin(r,'int',c.it))}</td>
  <td class="c4">${fl('Total a pagar',`<div class="calc tot">${n(c.tot)||'0'}</div>`)}${fl('Valor pagado',xin(r,'pag',c.pg,c.auto?nf.format(Math.round(c.tot)):''))}${fl('Pendiente',`<div class="calc pe">${n(c.pend)||'0'}</div>`)}</td>
@@ -1374,7 +1379,7 @@ function cpPagosHtml(){const opts=p=>`<option value="">Cruce automático</option
  ${CP.pagos.length?`<div class="scroll stk"><table class="cpt cpp"><thead><tr><th>Fecha de pago</th><th class="n">Valor</th><th>Impuesto</th><th>Referencia (formulario, recibo 490, banco)</th><th>Declaración</th><th>Cruce</th><th>Soporte PDF</th><th></th></tr></thead><tbody>${CP.pagos.map(p=>{const v=cpEval(p.val);return `<tr><td><input type="date" data-pid="${p.id}" data-f="fecha" value="${esc(p.fecha||'')}"></td><td><input class="x${v.err?' bad':''}" data-pid="${p.id}" data-f="val" value="${esc(v.err?p.val:v.v==null?'':nf2.format(v.v))}"></td><td><input data-pid="${p.id}" data-f="imp" value="${esc(p.imp||'')}" list="cp-dl" style="min-width:7em"></td><td><input data-pid="${p.id}" data-f="ref" value="${esc(p.ref||'')}" style="min-width:16em"></td><td><select data-pid="${p.id}" data-f="man">${opts(p)}</select></td><td class="cr">${dec(p)}</td><td class="sop">${cpChips(p.files,'p',p.id)}</td><td><button type="button" class="del" data-pdel="${p.id}" aria-label="Eliminar pago">×</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="cap">Aún no hay pagos cargados.</p>'}</div>`}
 function cpCfgUI(){const e=$('cp-cfgf');if(!e||e.contains(document.activeElement))return;
  const ms=[...new Set([...Object.keys(CPC.tasas)])].sort();
- e.innerHTML=`<div class="grid3"><label>UVT del año<input type="text" data-c="uvt" value="${CPC.uvt}"></label><label>Sanción reducida (art. 640 ET)<select data-c="red">${[[100,'Sin reducción (100%)'],[75,'75% de la sanción'],[50,'50% de la sanción']].map(([v,t])=>`<option value="${v}"${+CPC.red===v?' selected':''}>${t}</option>`).join('')}</select></label><label>Impuestos que quedan ineficaces si no se pagan en 2 meses<input type="text" data-c="ine" value="${esc(CPC.ine)}"></label></div>
+ e.innerHTML=`<div class="grid3"><label>UVT del año<input type="text" data-c="uvt" value="${CPC.uvt}"></label><label>Sanción reducida (art. 640 ET)<select data-c="red">${[[100,'Sin reducción (100%)'],[75,'75% de la sanción'],[50,'50% de la sanción']].map(([v,t])=>`<option value="${v}"${+CPC.red===v?' selected':''}>${t}</option>`).join('')}</select></label><label>Redondeo de intereses<select data-c="rnd"><option value=""${CPC.rnd!=='sup'?' selected':''}>Al mil más cercano (art. 577 ET)</option><option value="sup"${CPC.rnd==='sup'?' selected':''}>Al mil superior</option></select></label><label>Impuestos que quedan ineficaces si no se pagan en 2 meses<input type="text" data-c="ine" value="${esc(CPC.ine)}"></label></div>
  <h3>Tasa de interés moratorio (% efectivo anual, la del mes en que se paga)</h3><div class="tgrid">${ms.map(k=>`<label>${RIMES[+k.slice(5,7)-1]} ${k.slice(0,4)}<input type="text" data-t="${k}" value="${String(CPC.tasas[k]).replace('.',',')}"></label>`).join('')}<label>Agregar mes (AAAA-MM)<input type="text" data-tn="1" placeholder="2027-01"></label></div>
  <h3>Calendario de vencimientos</h3><div class="tgrid">${Object.entries(CPC.cal).map(([imp,o])=>Object.keys(o).sort().map(p=>`<label>${esc(imp)} · ${esc(cpPerTxt(p))}<input type="date" data-ci="${esc(imp)}" data-cp="${esc(p)}" value="${esc(o[p])}"></label>`).join('')).join('')}</div>
  <div class="grid3" style="margin-top:10px"><label>Impuesto<input type="text" id="cpn-i" list="cp-dl" placeholder="RETEICA"></label><label>Periodo (AAAA-MM o AAAA-B1…B6)<input type="text" id="cpn-p" placeholder="2026-11"></label><label>Vence<input type="date" id="cpn-f"></label></div><div class="dl" style="margin-top:8px"><button type="button" id="cpn-add">Agregar al calendario</button></div>
@@ -1444,10 +1449,10 @@ $('cp-cfgf').addEventListener('click',e=>{if(e.target.id!=='cpn-add')return;cons
  if(!i||!/^\d{4}(-\d\d|-B[1-6])?$/.test(p)||!f){$('cp-msg').textContent='Para el calendario escribe impuesto, periodo (2026-11 o 2026-B6) y fecha.';return}(CPC.cal[i]=CPC.cal[i]||{})[p]=f;cpCfgSave();$('cp-cfgf').innerHTML='';cpView()});
 function cpXlsx(){const L=cpFilt(),wb=XLSX.utils.book_new(),hoy=new Date(),C=L.map(cpCalc);
  const T=[[ENT],[NIT],['CONTROL DE PAGO DE IMPUESTOS'],[`Generado el ${hoy.toLocaleDateString('es-CO')} · Sanción e intereses calculados al ${fD(CP.fc)} · Cifras en pesos`],[]];
- const K=['doc','imp','form','per','fp','venc','vr','san','fpag','int','tot','pag','est','pend','dias','tasa','cl','obs'];
- const H=['DOC EN SIIMED','IMPUESTO','FORMULARIO','PERIODO','FECHA PRESENTACION','VENCIMIENTO','VR','SANCION','FECHA DE PAGO','INTERESES','TOTAL A PAGAR','VR PAGADO','ESTADO','PENDIENTE','DIAS DE MORA','TASA MORA %','CLASIFICACION','OBSERVACIONES'];
+ const K=['doc','imp','form','per','fp','venc','vr','san','fpag','int','tot','pag','est','pend','dias','tasa','cl','fx','obs'];
+ const H=['DOC EN SIIMED','IMPUESTO','FORMULARIO','PERIODO','FECHA PRESENTACION','VENCIMIENTO','VR','SANCION','FECHA DE PAGO','INTERESES','TOTAL A PAGAR','VR PAGADO','ESTADO','PENDIENTE','DIAS DE MORA','TASA MORA %','CLASIFICACION','CALCULO Y NORMA','OBSERVACIONES'];
  const X=k=>XLSX.utils.encode_col(K.indexOf(k)),ci=k=>K.indexOf(k);
- const s=[...T,H,...L.map((r,i)=>{const c=C[i],A=c.A;return [r.doc,r.imp,r.form,cpPerTxt(A.per),'','',c.vr.v??'',c.san.v??'','',c.it.v??'',c.tot,c.pag,r.est,c.pend,A.dias||'',A.tasa&&A.dias?A.tasa.t:'',A.cl[1],r.obs]}),['TOTAL']];
+ const s=[...T,H,...L.map((r,i)=>{const c=C[i],A=c.A;return [r.doc,r.imp,r.form,cpPerTxt(A.per),'','',c.vr.v??'',c.san.v??'','',c.it.v??'',c.tot,c.pag,r.est,c.pend,A.dias||'',A.tasa&&A.dias?A.tasa.t:'',A.cl[1],[A.fxS,A.fxI].filter(Boolean).join(' | '),r.obs]}),['TOTAL']];
  const ws=XLSX.utils.aoa_to_sheet(s),h0=5,d0=6,dn=d0+L.length-1,KK={};KK[s.length-1]='t';const A1=(r,c)=>XLSX.utils.encode_cell({r,c});
  const ser=iso=>{const [y,m,d]=iso.split('-').map(Number);return Math.round((Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/864e5)};
  L.forEach((r,i)=>{const R=d0+i,rn=R+1,ref={VR:X('vr')+rn,SAN:X('san')+rn,INT:X('int')+rn,TOT:X('tot')+rn};
@@ -1459,7 +1464,7 @@ function cpXlsx(){const L=cpFilt(),wb=XLSX.utils.book_new(),hoy=new Date(),C=L.m
  xs(ws,{title:4,head:[h0],kinds:KK,nc:K.length,filter:h0,fend:Math.max(h0,dn)});
  const EC={PAGADO:['2F6E0E',XC.lg],PENDIENTE:[XC.am,XC.al],INEFICAZ:[XC.red,XC.rl],'PAGO PARCIAL':[XC.nv,XC.lb]};
  L.forEach((r,i)=>{const x=ws[A1(d0+i,ci('est'))],e=EC[r.est];if(x&&e)x.s={...x.s,font:{name:'Arial',sz:9,bold:true,color:{rgb:e[0]}},fill:{fgColor:{rgb:e[1]}},alignment:{horizontal:'center'}};for(const f of ['fp','venc','fpag']){const y=ws[A1(d0+i,ci(f))];if(y&&y.s)y.s={...y.s,alignment:{horizontal:'center'}}}const t=ws[A1(d0+i,ci('tasa'))];if(t&&typeof t.v==='number')t.z='0.00';const cl=ws[A1(d0+i,ci('cl'))];if(cl&&cl.s)cl.s={...cl.s,alignment:{wrapText:true,vertical:'top'},font:{...cl.s.font,color:{rgb:r.est==='INEFICAZ'?XC.red:XC.ink}}}});
- ws['!cols']=[{wch:12},{wch:12},{wch:32},{wch:16},{wch:12},{wch:12},{wch:15},{wch:13},{wch:12},{wch:13},{wch:15},{wch:15},{wch:13},{wch:15},{wch:9},{wch:9},{wch:60},{wch:26}];
+ ws['!cols']=[{wch:12},{wch:12},{wch:32},{wch:16},{wch:12},{wch:12},{wch:15},{wch:13},{wch:12},{wch:13},{wch:15},{wch:15},{wch:13},{wch:15},{wch:9},{wch:9},{wch:60},{wch:90},{wch:26}];
  XLSX.utils.book_append_sheet(wb,ws,'CONTROL PAGOS');
  const imps=[...new Set(L.map(r=>r.imp))],rng=k=>`'CONTROL PAGOS'!$${X(k)}$${d0+1}:$${X(k)}$${Math.max(d0+1,dn+1)}`;
  const s2=[...T.slice(0,2),['RESUMEN POR IMPUESTO'],T[3],[],['IMPUESTO','DECLARACIONES','INEFICACES','DECLARADO','SANCIONES','INTERESES','TOTAL A PAGAR','PAGADO','PENDIENTE','% PAGADO'],...imps.map(k=>[k,0,0,0,0,0,0,0,0,0]),['TOTAL']];
