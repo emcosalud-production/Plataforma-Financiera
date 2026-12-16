@@ -143,6 +143,19 @@ tr.nb td{color:var(--mut)}
 @media(max-width:700px){.f350 .g4,.f350 .g5,.f350 .g6{grid-template-columns:repeat(2,minmax(0,1fr))}.f350 .fhd{grid-template-columns:1fr}.f350 .fno{justify-items:stretch}.f350 .ftit b{font-size:16px}}
 .nbar{display:flex;height:12px;min-width:120px;background:color-mix(in srgb,var(--ac) 7%,var(--bg));border-radius:2px;overflow:hidden}.nbar i{display:block;height:100%;background:var(--nv)}.nbar i.o{background:color-mix(in srgb,var(--grs) 60%,var(--bg))}
 table.ri td.w,table.ri th.w{width:22%}
+.cpt{font-size:13px}.cpt th{font-size:13px}.cpt td{padding:3px 3px;vertical-align:middle}
+.cpt input,.cpt select{font-size:13px;padding:4px 5px;border:1px solid transparent;border-radius:4px;background:transparent;width:100%;color:var(--ink)}
+.cpt input:hover,.cpt select:hover{border-color:var(--ln)}.cpt input:focus,.cpt select:focus{border-color:var(--nv);background:var(--bg);outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--nv) 22%,transparent)}
+.cpt input[type=date]{min-width:8.6em;padding:4px 2px}.cpt input.x{text-align:right;font-variant-numeric:tabular-nums;min-width:7.4em}
+#cp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#cp-kpis .big{font-size:clamp(22px,2.4vw,30px)}#cp-kpis .kpi{padding-right:14px}#cp-kpis i{display:block;color:var(--warn);font-weight:600}
+#sub-cp .sect .scroll{margin:0 calc(-1*min(40px,(100vw - 100%)/2))}
+.cpt input.x.f{border-bottom:2px dotted var(--grs)}.cpt input.x.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--bg))}
+.cpt input.x::placeholder{color:var(--mut);font-style:italic;opacity:1}
+.cpt td.tot{font-weight:700;color:var(--ac)}.cpt td.pe{font-weight:700;color:var(--warn)}
+.cpt select.est{font-weight:700;border-radius:99px;min-width:8.5em}.cpt select.e-PAGADO{background:color-mix(in srgb,var(--grs) 18%,var(--bg));color:var(--gr)}.cpt select.e-PENDIENTE{background:color-mix(in srgb,var(--warn) 16%,var(--bg));color:var(--warn)}.cpt select.e-INEFICAZ{background:color-mix(in srgb,var(--bad) 14%,var(--bg));color:var(--bad)}.cpt select.e-PAGOPARCIAL{background:color-mix(in srgb,var(--nv) 12%,var(--bg));color:var(--ac)}
+.cpt tr.grp td{background:var(--nv);color:#fff;font-weight:700;padding:6px 8px;border-left:4px solid var(--grs)}
+.cpt tr.sub td{font-weight:700;background:var(--pan);color:var(--ac);padding:6px 4px}.cpt tr.t td{font-weight:800;background:color-mix(in srgb,var(--grs) 16%,var(--bg));color:var(--ac);border-top:2px solid var(--grs);padding:8px 4px}
+.cpt button.del{min-height:30px;width:30px;padding:0;border:1px solid transparent;background:none;color:var(--mut);font-size:18px;line-height:1}.cpt button.del:hover{border-color:var(--bad);color:var(--bad)}
 .pend{background:color-mix(in srgb,var(--warn) 14%,var(--bg));border-left:3px solid var(--warn);padding:10px 12px;font-size:14px;margin:0 0 14px}
 @media(max-width:860px){.top,.vis{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.row2{grid-template-columns:minmax(0,1fr)}tr.a td:nth-child(2){padding-left:10px}}
@@ -197,7 +210,8 @@ table.ri td.w,table.ri th.w{width:22%}
 </div>
 <div class="mod" id="m-impuestos" hidden><div class="hero band"><div class="wrap"><p class="kick">Módulo 2</p><h1>Impuestos del periodo</h1><p class="sub">Empresa Cooperativa de Servicios de Salud Emcosalud · NIT 800.006.150-6 · Vigilado Supersalud</p></div></div>
 <main class="band"><div class="wrap">
- <nav class="subnav" aria-label="Impuestos"><button type="button" class="on" aria-current="true">ReteICA Neiva</button><span>Retención en la fuente · pronto</span><span>IVA · pronto</span><span>ICA anual · pronto</span><span>Renta · pronto</span></nav>
+ <nav class="subnav" aria-label="Impuestos" id="isub"><button type="button" class="on" aria-current="true" data-s="ri">ReteICA Neiva</button><button type="button" data-s="cp">Control de pagos</button><span>Retención en la fuente · pronto</span><span>IVA · pronto</span><span>ICA anual · pronto</span><span>Renta · pronto</span></nav>
+ <div id="sub-ri">
  <div class="top" style="margin-top:22px">
   <div>
    <h2 class="hl" id="ri-ttl">Retención y autorretención de ICA · Neiva</h2>
@@ -215,6 +229,26 @@ table.ri td.w,table.ri th.w{width:22%}
  </div>
  <div id="ri-view"></div>
  <details class="cfg" id="ri-cfg"><summary>Ajustes de ReteICA: tarifas, centros de costo de Neiva, datos del formulario</summary><div class="grid3" id="ri-cfgf"></div></details>
+ </div>
+ <div id="sub-cp" hidden>
+  <div class="top" style="margin-top:22px">
+   <div>
+    <h2 class="hl" id="cp-ttl">Control de pago de impuestos</h2>
+    <p class="sub">Lleva aquí cada declaración: cuándo se presentó, cuánto vale, sanciones, intereses y si ya se pagó. En VR, sanción, intereses y VR pagado puedes escribir operaciones, como en Excel: <b>=135845000+1000</b>, <b>=VR*5%*3</b> o <b>=VR+INT</b>.</p>
+    <div class="kpis" id="cp-kpis"></div>
+   </div>
+   <form class="load" id="cp-load">
+    <div class="row2"><label>Impuesto<select id="cp-fi"></select></label><label>Estado<select id="cp-fe"></select></label></div>
+    <div class="row2"><label>Año de presentación<select id="cp-fy"></select></label><label>Buscar<input type="text" id="cp-fq" placeholder="Formulario, documento…"></label></div>
+    <div class="dl"><button type="button" class="pri" id="cp-add">+ Agregar declaración</button><button type="button" id="cp-ri">Traer ReteICA del periodo</button></div>
+    <label>Importar cuadro en Excel<small>Tu cuadro de control o uno exportado desde aquí. Reemplaza lo que hay; puedes deshacer.</small><input type="file" id="cp-imp" accept=".xlsx,.xls"></label>
+    <div class="dl"><button type="button" class="gr" id="cp-exp">Exportar a Excel</button><button type="button" id="cp-undo" hidden>Deshacer</button></div>
+    <div class="msg" id="cp-msg" role="status"></div>
+   </form>
+  </div>
+  <div id="cp-view"></div>
+  <details class="cfg"><summary>Cómo escribir operaciones en las casillas de valores</summary><div class="doc" style="margin:10px 0 0"><p>Escribe un número o una operación, con o sin el signo igual: <b>135845000+1000</b>, <b>=1.470.000+24.486.000</b>, <b>=(120000*3)-5000</b>. Puedes usar + − * / % ^ y paréntesis.</p><p>Puedes referirte a otras casillas de la misma fila: <b>VR</b> (valor declarado), <b>SAN</b> (sanción), <b>INT</b> (intereses) y <b>TOT</b> (total a pagar). Ejemplos: sanción por extemporaneidad de tres meses <b>=VR*5%*3</b>; pagado sin sanción <b>=VR+INT</b>.</p><p>Al entrar a la casilla ves la operación; al salir ves el resultado. Las casillas con operación quedan subrayadas en verde. Si VR pagado está vacío y el estado es Pagado, se toma el total a pagar.</p><p>Los datos se guardan en este navegador. Para compartirlos con el equipo, exporta a Excel y que cada persona lo importe; el Excel conserva las operaciones como fórmulas.</p></div></details>
+ </div>
  <div class="sect"><h2>Lo que sigue en este módulo</h2><div class="cards"><div class="card"><span class="per">Mensual</span><h3>Retención en la fuente</h3><p>Retenciones practicadas por concepto, a partir de las cuentas de retención.</p><ul><li>Balance por terceros del mes</li><li>Formato de declaración que usas</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Bimestral</span><h3>IVA</h3><p>IVA generado y descontable del bimestre.</p><ul><li>Auxiliares de IVA</li><li>Formato de declaración</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Anual por municipio</span><h3>ICA</h3><p>Ingresos por municipio y liquidación del impuesto en cada uno.</p><ul><li>Ingresos por sede o municipio</li><li>Tarifas y formularios municipales</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Anual</span><h3>Renta</h3><p>Depuración de la renta a partir de los estados financieros del año.</p><ul><li>Balance de diciembre</li><li>Formato de depuración que usas</li></ul><span class="st">En construcción</span></div></div></div>
 </div></main></div>
 <div class="mod" id="m-supersalud" hidden><div class="hero band"><div class="wrap"><p class="kick">Módulo 3</p><h1>Reportes Supersalud</h1><p class="sub">Empresa Cooperativa de Servicios de Salud Emcosalud · NIT 800.006.150-6 · Vigilado Supersalud · Grupo C1 · Paso 4 del plan</p></div></div><main class="band"><div class="wrap"><p class="lead">Cada formato se va a llenar desde el balance y los informes de SIIMED, con validaciones antes de descargar el archivo listo para cargar. Para armarlos necesito la plantilla vigente de cada uno.</p><div class="cards"><div class="card"><span class="per">Formato Supersalud</span><h3>FT001</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card g"><span class="per">Formato Supersalud</span><h3>FT003</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Formato Supersalud</span><h3>FT004</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card g"><span class="per">Formato Supersalud</span><h3>FT006</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Formato Supersalud</span><h3>FT008</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card g"><span class="per">Formato Supersalud</span><h3>FT010</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Formato Supersalud</span><h3>FT018</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card g"><span class="per">Formato Supersalud</span><h3>FT025</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Formato Supersalud</span><h3>GT010</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div></div></div></main></div>
@@ -1151,6 +1185,130 @@ async function riSave(kind){try{$('ri-msg').textContent='Generando archivo…';c
 $('ri-bx').addEventListener('click',()=>riSave('x'));$('ri-bp').addEventListener('click',()=>riSave('p'));
 riCfgUI();riView();
 if(RI.aux)riDB('get').then(v=>{if(v&&v.rows&&RI.aux&&v.name===RI.aux.name)RI.det=v.rows});
+// ===== CONTROL DE PAGO DE IMPUESTOS =====
+const CPI=['RETEFUENTE','IVA','RETEICA','ICA','RENTA'],CPE=['PENDIENTE','PAGADO','INEFICAZ','PAGO PARCIAL'];
+const CP={rows:LS.get('cp.rows',[]),undo:null};
+const cpSave=()=>LS.set('cp.rows',CP.rows);
+const cpId=()=>Math.random().toString(36).slice(2,10);
+const nf2=new Intl.NumberFormat('es-CO',{maximumFractionDigits:2});
+function cpTok(s){s=String(s??'').trim().replace(/^=/,'').replace(/\$/g,'').replace(/\s+/g,'').toUpperCase().replace(/×/g,'*').replace(/÷/g,'/').replace(/X/g,'*');
+ const T=[];let i=0;while(i<s.length){const c=s[i];
+  if(/[\d.,]/.test(c)){let j=i;while(j<s.length&&/[\d.,]/.test(s[j]))j++;let x=s.slice(i,j);
+   if(x.includes(','))x=x.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(x))x=x.replace(/\./g,'');
+   const v=Number(x);if(!isFinite(v))throw new Error('número no válido: '+s.slice(i,j));T.push({n:v});i=j;continue}
+  const w=s.slice(i).match(/^(VR|SAN|INT|TOT)/);if(w){T.push({id:w[1]});i+=w[1].length;continue}
+  if('+-*/()%^'.includes(c)){T.push({o:c});i++;continue}
+  throw new Error('no entiendo "'+c+'"')}
+ return T}
+function cpEval(s,V={}){if(s==null||String(s).trim()===''||String(s).trim()==='=')return {v:null};
+ try{const T=cpTok(s);let p=0;const pk=()=>T[p],op=o=>T[p]&&T[p].o===o&&++p;
+  const prim=()=>{const t=T[p++];if(!t)throw new Error('operación incompleta');if(t.n!=null)return t.n;if(t.id){if(V[t.id]==null)throw new Error(t.id+' no se puede usar aquí');return V[t.id]}if(t.o==='('){const v=ex();if(!op(')'))throw new Error('falta cerrar paréntesis');return v}throw new Error('sobra "'+t.o+'"')};
+  const un=()=>{if(op('-'))return -un();if(op('+'))return un();let v=prim();while(op('%'))v/=100;return v};
+  const pw=()=>{const b=un();return op('^')?Math.pow(b,pw()):b};
+  const tm=()=>{let v=pw();for(;;){if(op('*'))v*=pw();else if(op('/')){const d=pw();if(!d)throw new Error('división por cero');v/=d}else return v}};
+  const ex=()=>{let v=tm();for(;;){if(op('+'))v+=tm();else if(op('-'))v-=tm();else return v}};
+  const v=ex();if(p<T.length)throw new Error('sobra "'+(pk().o||pk().id||pk().n)+'"');return {v:Math.round(v*100)/100,f:T.length>1}}
+ catch(e){return {err:e.message}}}
+function cpXf(s,ref){const T=cpTok(s);return T.map(t=>t.n!=null?String(t.n):t.id?ref[t.id]:t.o).join('')}
+function cpCalc(r){const vr=cpEval(r.vr),san=cpEval(r.san,{VR:vr.v||0}),it=cpEval(r.int,{VR:vr.v||0,SAN:san.v||0});
+ const tot=(vr.v||0)+(san.v||0)+(it.v||0),pg=cpEval(r.pag,{VR:vr.v||0,SAN:san.v||0,INT:it.v||0,TOT:tot});
+ const pag=pg.v!=null?pg.v:(r.est==='PAGADO'?tot:0),pend=r.est==='PAGADO'?0:Math.max(0,tot-pag);
+ return {vr,san,it,pg,tot,pag,auto:pg.v==null&&r.est==='PAGADO',pend}}
+const cpOrd=i=>{const k=CPI.indexOf(i);return k<0?99:k};
+function cpFilt(){const fi=$('cp-fi').value,fe=$('cp-fe').value,fy=$('cp-fy').value,q=riU($('cp-fq').value);
+ return CP.rows.filter(r=>(!fi||r.imp===fi)&&(!fe||r.est===fe)&&(!fy||String(r.fp||'').slice(0,4)===fy)&&(!q||riU([r.doc,r.form,r.obs,r.imp].join(' ')).includes(q)))
+  .sort((a,b)=>cpOrd(a.imp)-cpOrd(b.imp)||String(a.imp).localeCompare(b.imp)||String(a.fp||'9').localeCompare(String(b.fp||'9'))||String(a.form).localeCompare(String(b.form)))}
+function cpFilters(){const sel=(id,ops,all)=>{const e=$(id),v=e.value;e.innerHTML=`<option value="">${all}</option>`+ops.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')};
+ const imps=[...new Set([...CPI,...CP.rows.map(r=>r.imp).filter(Boolean)])].sort((a,b)=>cpOrd(a)-cpOrd(b)||a.localeCompare(b));
+ sel('cp-fi',imps,'Todos');sel('cp-fe',CPE,'Todos');sel('cp-fy',[...new Set(CP.rows.map(r=>String(r.fp||'').slice(0,4)).filter(Boolean))].sort().reverse(),'Todos')}
+function cpView(){
+ const L=cpFilt(),C=new Map(L.map(r=>[r.id,cpCalc(r)])),n=x=>x?nf.format(Math.round(x)):'',sum=(rs,f)=>rs.reduce((a,r)=>a+(f(C.get(r.id),r)||0),0);
+ const kp=[['Total declarado',sum(L,c=>c.vr.v)],['Sanciones e intereses',sum(L,c=>(c.san.v||0)+(c.it.v||0))],['Pagado',sum(L,c=>c.pag)],['Pendiente por pagar',sum(L,c=>c.pend),L.filter(r=>r.est!=='PAGADO').length]];
+ $('cp-kpis').innerHTML=kp.map(([t,x,k])=>`<div class="kpi"><b>${t}</b><span class="big">$${nf.format(Math.round(x))}</span>${k!=null?`<i>${k} declaraci${k===1?'ón':'ones'} sin pagar</i>`:''}</div>`).join('');
+ const xin=(r,f,res,ph)=>{const cls=['x',res.err?'bad':'',res.f?'f':''].join(' ');const shown=res.err?r[f]:(res.v==null?'':nf2.format(res.v));return `<input class="${cls}" data-id="${r.id}" data-f="${f}" value="${esc(shown)}" placeholder="${ph||''}" title="${esc(res.err?'Revisa la operación: '+res.err:r[f]?'Operación: '+r[f]:'Escribe un valor u operación')}" aria-label="${f}">`};
+ const tin=(r,f,w,extra='')=>`<input data-id="${r.id}" data-f="${f}" value="${esc(r[f]??'')}" style="min-width:${w}em"${extra}>`;
+ const din=(r,f)=>`<input type="date" data-id="${r.id}" data-f="${f}" value="${esc(r[f]||'')}">`;
+ const est=r=>`<select class="est e-${(r.est||'PENDIENTE').replace(/\s/g,'')}" data-id="${r.id}" data-f="est">${CPE.map(o=>`<option${o===r.est?' selected':''}>${o}</option>`).join('')}</select>`;
+ const groups=[];for(const r of L){const g=groups[groups.length-1];if(g&&g.k===r.imp)g.rs.push(r);else groups.push({k:r.imp,rs:[r]})}
+ const row=r=>{const c=C.get(r.id);return `<tr class="${r.est==='PAGADO'?'pg':''}"><td>${tin(r,'doc',5.5)}</td><td>${tin(r,'imp',6,' list="cp-dl"')}</td><td>${tin(r,'form',17)}</td><td>${din(r,'fp')}</td><td>${xin(r,'vr',c.vr)}</td><td>${xin(r,'san',c.san)}</td><td>${din(r,'fpag')}</td><td>${xin(r,'int',c.it)}</td><td class="n tot">${n(c.tot)}</td><td>${xin(r,'pag',c.pg,c.auto?nf.format(Math.round(c.tot)):'')}</td><td>${est(r)}</td><td class="n pe">${n(c.pend)}</td><td>${tin(r,'obs',10)}</td><td><button type="button" class="del" data-del="${r.id}" aria-label="Eliminar fila" title="Eliminar fila">×</button></td></tr>`};
+ const sub=(t,rs,cl)=>`<tr class="${cl}"><td colspan="4">${esc(t)}</td><td class="n">${n(sum(rs,c=>c.vr.v))}</td><td class="n">${n(sum(rs,c=>c.san.v))}</td><td></td><td class="n">${n(sum(rs,c=>c.it.v))}</td><td class="n">${n(sum(rs,c=>c.tot))}</td><td class="n">${n(sum(rs,c=>c.pag))}</td><td></td><td class="n">${n(sum(rs,c=>c.pend))}</td><td colspan="2"></td></tr>`;
+ const head=`<thead><tr><th>Doc. SIIMED</th><th>Impuesto</th><th>Formulario</th><th>F. presentación</th><th class="n">VR</th><th class="n">Sanción</th><th>F. de pago</th><th class="n">Intereses</th><th class="n">Total a pagar</th><th class="n">VR pagado</th><th>Estado</th><th class="n">Pendiente</th><th>Observaciones</th><th></th></tr></thead>`;
+ const body=groups.map(g=>`<tr class="grp"><td colspan="14">${esc(g.k||'Sin impuesto')} · ${g.rs.length} declaraci${g.rs.length===1?'ón':'ones'}</td></tr>`+g.rs.map(row).join('')+sub('Subtotal '+(g.k||''),g.rs,'sub')).join('')+(L.length?sub('TOTAL',L,'t'):'');
+ // resumen por impuesto
+ const by=[...new Set(L.map(r=>r.imp))].map(k=>{const rs=L.filter(r=>r.imp===k);return {k,nn:rs.length,vr:sum(rs,c=>c.vr.v),san:sum(rs,c=>c.san.v),it:sum(rs,c=>c.it.v),pag:sum(rs,c=>c.pag),pend:sum(rs,c=>c.pend)}});
+ const bar=x=>{const t=x.pag+x.pend||1;return `<div class="nbar" title="Pagado ${n(x.pag)} · pendiente ${n(x.pend)}"><i style="width:${(x.pag/t*100).toFixed(1)}%;background:var(--grs)"></i><i style="width:${(x.pend/t*100).toFixed(1)}%;background:var(--warn)"></i></div><small class="cap">${(x.pag/t*100).toFixed(0)}% pagado</small>`};
+ const res=by.length?`<div class="sect"><h2>Resumen por impuesto</h2><div class="leg"><span style="--c:var(--grs)">Pagado</span><span style="--c:var(--warn)">Pendiente</span></div><div class="scroll"><table class="ri"><thead><tr><th>Impuesto</th><th class="n">Declaraciones</th><th class="n">Declarado</th><th class="n">Sanciones</th><th class="n">Intereses</th><th class="n">Pagado</th><th class="n">Pendiente</th><th class="w">Avance</th></tr></thead><tbody>${by.map(x=>`<tr><td><b>${esc(x.k||'Sin impuesto')}</b></td><td class="n">${x.nn}</td><td class="n">${n(x.vr)}</td><td class="n">${n(x.san)}</td><td class="n">${n(x.it)}</td><td class="n">${n(x.pag)}</td><td class="n">${n(x.pend)}</td><td class="w">${bar(x)}</td></tr>`).join('')}</tbody></table></div></div>`:'';
+ const bad=L.filter(r=>{const c=C.get(r.id);return c.vr.err||c.san.err||c.it.err||c.pg.err});
+ const ck=[];if(bad.length)ck.push(['e',`${bad.length} casilla(s) con una operación que no se puede calcular: quedan en rojo.`]);
+ const sinF=L.filter(r=>r.est==='PAGADO'&&!r.fpag);if(sinF.length)ck.push(['w',`${sinF.length} declaración(es) marcadas como pagadas sin fecha de pago.`]);
+ const inef=L.filter(r=>r.est==='INEFICAZ');if(inef.length)ck.push(['w',`${inef.length} declaración(es) ineficaces: revisa sanción e intereses antes de volver a presentar. ${inef.map(r=>r.form||r.imp).join(' · ')}`]);
+ $('cp-view').innerHTML=`<datalist id="cp-dl">${[...new Set([...CPI,...CP.rows.map(r=>r.imp)])].filter(Boolean).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`+
+  (CP.rows.length?`<div class="sect"><h2>Declaraciones</h2>${ck.length?`<ul class="checks">${ck.map(c=>`<li class="${c[0]}">${esc(c[1])}</li>`).join('')}</ul>`:''}<div class="scroll"><table class="cpt">${head}<tbody>${body||'<tr><td colspan="14" class="cap">Ninguna declaración con estos filtros.</td></tr>'}</tbody></table></div></div>`+res
+  :`<div class="doc"><h2>Aún no hay declaraciones</h2><p>Importa tu cuadro de control en Excel o agrega la primera declaración con el botón verde.</p></div>`);
+ $('cp-ttl').textContent=`Control de pago de impuestos · ${L.length} declaraci${L.length===1?'ón':'ones'}`}
+function cpRefresh(){const a=document.activeElement,k=a&&a.dataset&&a.dataset.id?{id:a.dataset.id,f:a.dataset.f}:null;CP.busy=1;try{cpFilters();cpView()}finally{CP.busy=0}
+ if(k){const e=$('cp-view').querySelector(`[data-id="${k.id}"][data-f="${k.f}"]`);if(e){e.focus();if(e.classList.contains('x')){const r=CP.rows.find(x=>x.id===k.id);e.value=r[k.f]??'';e.select&&e.select()}}}}
+function cpSet(id,f,v){const r=CP.rows.find(x=>x.id===id);if(!r)return;r[f]=v;cpSave()}
+$('cp-view').addEventListener('focusin',e=>{const t=e.target;if(!t.classList||!t.classList.contains('x'))return;const r=CP.rows.find(x=>x.id===t.dataset.id);if(r){t.value=r[t.dataset.f]??'';t.select()}});
+$('cp-view').addEventListener('focusout',e=>{const t=e.target;if(CP.busy||!t.isConnected||!t.classList||!t.classList.contains('x'))return;const r=CP.rows.find(x=>x.id===t.dataset.id);if(!r)return;const v=t.value.trim();if(v!==(r[t.dataset.f]??'')){cpSet(t.dataset.id,t.dataset.f,v)}setTimeout(cpRefresh,0)});
+$('cp-view').addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.id||t.classList.contains('x'))return;let v=t.value;if(t.dataset.f==='imp')v=v.trim().toUpperCase();cpSet(t.dataset.id,t.dataset.f,v);setTimeout(cpRefresh,0)});
+$('cp-view').addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.tagName==='INPUT'){e.preventDefault();t.blur()}});
+$('cp-view').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;CP.undo=CP.rows.slice();CP.rows=CP.rows.filter(r=>r.id!==b.dataset.del);cpSave();$('cp-undo').hidden=false;$('cp-msg').textContent='Fila eliminada.';cpRefresh()});
+$('cp-undo').addEventListener('click',()=>{if(!CP.undo)return;CP.rows=CP.undo;CP.undo=null;cpSave();$('cp-undo').hidden=true;$('cp-msg').textContent='Se deshizo el último cambio.';cpRefresh()});
+for(const id of ['cp-fi','cp-fe','cp-fy'])$(id).addEventListener('change',cpView);$('cp-fq').addEventListener('input',cpView);
+$('cp-load').addEventListener('submit',e=>e.preventDefault());
+$('cp-add').addEventListener('click',()=>{const r={id:cpId(),doc:'',imp:$('cp-fi').value||'',form:'',fp:new Date().toISOString().slice(0,10),vr:'',san:'',fpag:'',int:'',pag:'',est:'PENDIENTE',obs:''};CP.rows.push(r);cpSave();$('cp-fe').value='';$('cp-fy').value='';$('cp-fq').value='';cpFilters();cpView();const e=$('cp-view').querySelector(`[data-id="${r.id}"][data-f="${r.imp?'form':'imp'}"]`);if(e){e.focus();e.scrollIntoView({block:'center'})}});
+$('cp-ri').addEventListener('click',()=>{const R=riCalc();if(!R.ok){$('cp-msg').textContent='Primero carga los archivos del mes en la pestaña ReteICA Neiva.';return}
+ const m=+$('ri-m').value,y=$('ri-y').value,form=`${String(m).padStart(2,'0')} RETEICA ${RIMES[m-1].toUpperCase()} ${y}`;
+ const ex=CP.rows.find(r=>r.imp==='RETEICA'&&riU(r.form)===riU(form));if(ex){ex.vr=String(R.F[20]);cpSave();$('cp-msg').textContent=`Actualicé ${form} con $${nf.format(R.F[20])}.`}
+ else{CP.rows.push({id:cpId(),doc:'',imp:'RETEICA',form,fp:'',vr:String(R.F[20]),san:'',fpag:'',int:'',pag:'',est:'PENDIENTE',obs:'Desde el módulo ReteICA Neiva'});cpSave();$('cp-msg').textContent=`Agregué ${form} por $${nf.format(R.F[20])}.`}cpRefresh()});
+const cpISO=v=>{if(v==null||v==='')return '';if(typeof v==='number'){const q=XLSX.SSF.parse_date_code(v);return q?`${q.y}-${String(q.m).padStart(2,'0')}-${String(q.d).padStart(2,'0')}`:''}if(typeof v.getFullYear==='function'){const z=new Date(v.getTime()+43200000);return `${z.getFullYear()}-${String(z.getMonth()+1).padStart(2,'0')}-${String(z.getDate()).padStart(2,'0')}`}const s=String(v).trim(),a=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/),b=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);return a?`${a[1]}-${a[2].padStart(2,'0')}-${a[3].padStart(2,'0')}`:b?`${b[3]}-${b[2].padStart(2,'0')}-${b[1].padStart(2,'0')}`:''};
+function cpParse(buf){const wb=XLSX.read(buf,{type:'array',cellFormula:true,cellDates:true});const out=[];
+ for(const sn of wb.SheetNames){const ws=wb.Sheets[sn];if(!ws['!ref'])continue;const R=XLSX.utils.decode_range(ws['!ref']),cell=(r,c)=>ws[XLSX.utils.encode_cell({r,c})];
+  let hr=-1;for(let r=R.s.r;r<=Math.min(R.e.r,30)&&hr<0;r++)for(let c=R.s.c;c<=R.e.c;c++){const x=cell(r,c);if(x&&riU(x.v)==='IMPUESTO'){hr=r;break}}if(hr<0)continue;
+  const H={};for(let c=R.s.c;c<=R.e.c;c++){const h=riU(cell(hr,c)&&cell(hr,c).v);if(!h)continue;
+   const k=/^DOC/.test(h)?'doc':h==='IMPUESTO'?'imp':/^FORMULARIO/.test(h)?'form':/PRESENTACI/.test(h)?'fp':/^(VR|VALOR)$/.test(h)?'vr':/^SANCI/.test(h)?'san':/FECHA DE PAGO|FECHA PAGO/.test(h)?'fpag':/^INTERES/.test(h)?'int':/^TOTAL/.test(h)?'tot':/PAGADO/.test(h)?'pag':/^ESTADO/.test(h)?'est':/^PENDIENTE/.test(h)?'pend':/^OBS/.test(h)?'obs':null;if(k&&H[k]==null)H[k]=c}
+  if(H.est==null){let best=-1,bn=0;for(let c=R.s.c;c<=R.e.c;c++){if(Object.values(H).includes(c))continue;let k=0;for(let r=hr+1;r<=R.e.r;r++){const x=cell(r,c);if(x&&/^(PAGADO|PTE|PENDIENTE|INEFICAZ|PAGO PARCIAL)$/.test(riU(x.v)))k++}if(k>bn){bn=k;best=c}}if(best>=0)H.est=best}
+  const ours=H.tot!=null,VN={vr:'VR',san:'SAN',int:'INT',tot:'TOT'},CV={};for(const k in VN)if(H[k]!=null)CV[H[k]]=VN[k];
+  const tr=(f,r,d=0)=>{if(d>6)throw 0;return f.replace(/^\+/,'').replace(/\$?([A-Z]{1,3})\$?(\d+)/g,(m,col,row)=>{const c=XLSX.utils.decode_col(col);if(+row-1!==r)throw 0;if(CV[c])return CV[c];const x=cell(r,c);if(!x)return '0';if(x.f)return '('+tr(x.f,r,d+1)+')';if(typeof x.v==='number')return String(x.v);throw 0}).replace(/\(\+/g,'(')};
+  const ex=(r,k)=>{if(H[k]==null)return '';const x=cell(r,H[k]);if(!x)return '';if(x.f){try{const s=tr(x.f,r);if(!/[A-Z]/.test(s.replace(/VR|SAN|INT|TOT/g,''))&&!cpEval(s,{VR:0,SAN:0,INT:0,TOT:0}).err)return /[-+*/%^()]|VR|SAN|INT|TOT/.test(s.replace(/^-/,''))?'='+s:s}catch(e){}}return typeof x.v==='number'?String(x.v):String(x.v??'').trim()};
+  const tx=(r,k)=>{if(H[k]==null)return '';const x=cell(r,H[k]);return x?String(x.w??x.v??'').trim():''};
+  for(let r=hr+1;r<=R.e.r;r++){const form=tx(r,'form'),vr=ex(r,'vr');if(!form&&!vr)continue;if(/^(TOTAL|SUBTOTAL)/.test(riU(tx(r,'doc'))))continue;
+   let est=riU(tx(r,'est'));est=est==='PTE'||!est?'PENDIENTE':est;if(!CPE.includes(est))est='PENDIENTE';
+   const fpv=H.fp!=null&&cell(r,H.fp)?cell(r,H.fp).v:'',fgv=H.fpag!=null&&cell(r,H.fpag)?cell(r,H.fpag).v:'';
+   const pag=ours?ex(r,'pag'):'';
+   out.push({id:cpId(),doc:tx(r,'doc'),imp:riU(tx(r,'imp')),form,fp:cpISO(fpv),vr,san:ex(r,'san'),fpag:cpISO(fgv),int:ex(r,'int'),pag,est,obs:tx(r,'obs')})}
+  if(out.length)return {rows:out,sheet:sn}}
+ throw new Error('no encontré una hoja con la columna IMPUESTO')}
+$('cp-imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const r=cpParse(new Uint8Array(await f.arrayBuffer()));CP.undo=CP.rows.slice();CP.rows=r.rows;cpSave();$('cp-undo').hidden=!CP.undo.length;$('cp-fi').value='';$('cp-fe').value='';$('cp-fy').value='';$('cp-fq').value='';$('cp-msg').textContent=`Importé ${r.rows.length} declaraciones de ${f.name} (hoja ${r.sheet}).`;cpRefresh()}catch(x){$('cp-msg').textContent='No se pudo importar: '+(x.message||x)}e.target.value=''});
+function cpXlsx(){const L=cpFilt(),wb=XLSX.utils.book_new(),hoy=new Date(),C=L.map(cpCalc);
+ const T=[[ENT],[NIT],['CONTROL DE PAGO DE IMPUESTOS'],[`Generado el ${hoy.toLocaleDateString('es-CO')} · Cifras en pesos colombianos`],[]];
+ const H=['DOC EN SIIMED','IMPUESTO','FORMULARIO','FECHA PRESENTACION','VR','SANCION','FECHA DE PAGO','INTERESES','TOTAL A PAGAR','VR PAGADO','ESTADO','PENDIENTE','OBSERVACIONES'];
+ const s=[...T,H,...L.map((r,i)=>[r.doc,r.imp,r.form,'',C[i].vr.v??'',C[i].san.v??'','',C[i].it.v??'',C[i].tot,C[i].pag,r.est,C[i].pend,r.obs]),['TOTAL']];
+ const ws=XLSX.utils.aoa_to_sheet(s),h0=5,d0=6,dn=d0+L.length-1,K={};K[s.length-1]='t';const A=(r,c)=>XLSX.utils.encode_cell({r,c});
+ const ser=iso=>{const [y,m,d]=iso.split('-').map(Number);return Math.round((Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/864e5)};
+ L.forEach((r,i)=>{const R=d0+i,rn=R+1,ref={VR:'E'+rn,SAN:'F'+rn,INT:'H'+rn,TOT:'I'+rn};
+  for(const [f,c] of [['vr',4],['san',5],['int',7],['pag',9]]){const x=ws[A(R,c)];if(r[f]&&!cpEval(r[f],{VR:0,SAN:0,INT:0,TOT:0}).err){try{const fx=cpXf(r[f],ref);if(/[-+*/%^()A-Z]/.test(fx.replace(/^-/,'')))x.f=fx}catch(e){}}}
+  if(!r.pag&&r.est==='PAGADO')ws[A(R,9)].f=`I${rn}`;
+  ws[A(R,8)].f=`E${rn}+F${rn}+H${rn}`;ws[A(R,11)].f=`IF(K${rn}="PAGADO",0,MAX(0,I${rn}-J${rn}))`;
+  for(const [f,c] of [['fp',3],['fpag',6]])if(r[f])ws[A(R,c)]={t:'n',v:ser(r[f]),z:'dd/mm/yyyy'}});
+ const tr=s.length-1;for(const c of [4,5,7,8,9,11])ws[A(tr,c)]={t:'n',v:C.reduce((a,x)=>a+([0,0,0,0,x.vr.v||0,x.san.v||0,0,x.it.v||0,x.tot,x.pag,0,x.pend][c]),0),f:L.length?`SUBTOTAL(9,${XLSX.utils.encode_col(c)}${d0+1}:${XLSX.utils.encode_col(c)}${dn+1})`:undefined};
+ xs(ws,{title:4,head:[h0],kinds:K,nc:13,filter:h0,fend:Math.max(h0,dn)});
+ const EC={PAGADO:['2F6E0E',XC.lg],PENDIENTE:[XC.am,XC.al],INEFICAZ:[XC.red,XC.rl],'PAGO PARCIAL':[XC.nv,XC.lb]};
+ L.forEach((r,i)=>{const x=ws[A(d0+i,10)],e=EC[r.est];if(x&&e)x.s={...x.s,font:{name:'Arial',sz:9,bold:true,color:{rgb:e[0]}},fill:{fgColor:{rgb:e[1]}},alignment:{horizontal:'center'}};for(const c of [3,6]){const y=ws[A(d0+i,c)];if(y&&y.s)y.s={...y.s,alignment:{horizontal:'center'}}}});
+ ws['!cols']=[{wch:13},{wch:13},{wch:34},{wch:13},{wch:15},{wch:13},{wch:13},{wch:13},{wch:15},{wch:15},{wch:13},{wch:15},{wch:30}];
+ XLSX.utils.book_append_sheet(wb,ws,'CONTROL PAGOS');
+ const imps=[...new Set(L.map(r=>r.imp))],rng=c=>`'CONTROL PAGOS'!$${c}$${d0+1}:$${c}$${Math.max(d0+1,dn+1)}`;
+ const s2=[...T.slice(0,2),['RESUMEN POR IMPUESTO'],T[3],[],['IMPUESTO','DECLARACIONES','DECLARADO','SANCIONES','INTERESES','TOTAL A PAGAR','PAGADO','PENDIENTE','% PAGADO'],...imps.map(k=>{const ix=L.map((r,i)=>r.imp===k?i:-1).filter(i=>i>=0),sm=f=>ix.reduce((a,i)=>a+f(C[i]),0),tp=sm(x=>x.tot);return [k,ix.length,sm(x=>x.vr.v||0),sm(x=>x.san.v||0),sm(x=>x.it.v||0),tp,sm(x=>x.pag),sm(x=>x.pend),tp?sm(x=>x.pag)/tp:0]}),['TOTAL']];
+ const w2=XLSX.utils.aoa_to_sheet(s2),K2={};K2[s2.length-1]='t';
+ imps.forEach((k,i)=>{const R=6+i,rn=R+1;w2[A(R,1)].f=`COUNTIF(${rng('B')},A${rn})`;[['C','E'],['D','F'],['E','H'],['F','I'],['G','J'],['H','L']].forEach(([col,src],j)=>{w2[A(R,2+j)].f=`SUMIF(${rng('B')},A${rn},${rng(src)})`});w2[A(R,8)].f=`IF(F${rn}=0,0,G${rn}/F${rn})`;w2[A(R,8)].z='0%'});
+ const t2=s2.length-1;for(let c=1;c<=7;c++){const col=XLSX.utils.encode_col(c);w2[A(t2,c)]={t:'n',v:0,f:imps.length?`SUM(${col}7:${col}${6+imps.length})`:'0'}}w2[A(t2,8)]={t:'n',v:0,f:`IF(F${t2+1}=0,0,G${t2+1}/F${t2+1})`,z:'0%'};
+ xs(w2,{title:4,head:[5],kinds:K2,nc:9});w2['!cols']=[{wch:22},{wch:14},{wch:16},{wch:14},{wch:14},{wch:16},{wch:16},{wch:16},{wch:11}];XLSX.utils.book_append_sheet(wb,w2,'RESUMEN');
+ return new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array'}))}
+$('cp-exp').addEventListener('click',async()=>{try{$('cp-msg').textContent='Generando archivo…';await saveFile(`Control_pago_impuestos_${new Date().toISOString().slice(0,10)}.xlsx`,cpXlsx());$('cp-msg').textContent='Archivo descargado.'}catch(e){$('cp-msg').textContent=e&&e.code==='declined'?'Descarga cancelada.':'No se pudo generar: '+(e.message||e.code||e)}});
+function goSub(s){s=s==='cp'?'cp':'ri';$('sub-ri').hidden=s!=='ri';$('sub-cp').hidden=s!=='cp';for(const b of document.querySelectorAll('#isub button'))b.classList.toggle('on',b.dataset.s===s),b.setAttribute('aria-current',b.dataset.s===s);LS.set('isub',s);if(s==='cp'){cpFilters();cpView()}}
+$('isub').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b)goSub(b.dataset.s)});
+goSub(LS.get('isub','ri'));
 
 const MODS=['estados','impuestos','supersalud','exogena'];
 function goMod(m,push){if(!MODS.includes(m))m='estados';for(const x of MODS){$('m-'+x).hidden=x!==m}for(const b of $('mods').querySelectorAll('button'))b.setAttribute('aria-selected',b.dataset.m===m);LS.set('mod',m);if(push&&location.hash!=='#'+m)try{history.replaceState(null,'','#'+m)}catch(e){}if(m==='estados')requestAnimationFrame(drawWF);if(push)window.scrollTo(0,0)}
