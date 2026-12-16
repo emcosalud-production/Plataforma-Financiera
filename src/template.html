@@ -1276,7 +1276,7 @@ function cpTasa(f){const k=f.slice(0,7);if(CPC.tasas[k]!=null)return {t:+CPC.tas
 const cpIsRet=imp=>String(CPC.ine||'').split(/[,;]+/).map(riU).filter(Boolean).includes(riU(imp));
 const r1k=x=>Math.round(x/1000)*1000;
 function cpAuto(r,vr){const per=cpPer(r),venc=r.venc||((CPC.cal[riU(r.imp)]||{})[per])||'',paid=r.est==='PAGADO'||r.est==='PAGO PARCIAL';
- const fref=paid&&r.fpag?r.fpag:CP.fc,A={per,venc,vencCal:!r.venc&&!!venc,fref,paid,dias:0,intS:0,sanS:0,mSan:0,ine:false,lim:'',late:false,tasa:null};
+ const fref=r.fpag||CP.fc,A={per,venc,vencCal:!r.venc&&!!venc,fref,hoy:CP.fc,paid,dias:0,intS:0,sanS:0,mSan:0,ine:false,lim:'',late:false,tasa:null};
  if(!venc){A.cl=['w','Falta la fecha de vencimiento: escríbela en Fechas o agrégala al calendario de Ajustes.'];A.ce=paid?r.est:'PENDIENTE';A.rS=A.rI='Falta fecha de vencimiento';return A}
  if(!(vr>0)){A.rS=A.rI='Falta el valor declarado'}
  A.dias=Math.max(0,dDays(venc,fref));A.tasa=cpTasa(fref);
@@ -1289,16 +1289,16 @@ function cpAuto(r,vr){const per=cpPer(r),venc=r.venc||((CPC.cal[riU(r.imp)]||{})
  A.mSan=A.ine?mFrac(venc,fref):A.late?mFrac(venc,r.fp):0;
  const red=+CPC.red||100,raw=vr*0.05*A.mSan,cap=Math.min(vr,raw),rd=cap*red/100,mn=10*CPC.uvt;
  A.sanS=A.mSan&&vr>0?r1k(Math.max(mn,rd)):0;
- A.fxI=A.dias&&vr>0?`Intereses (${mun||''}arts. 634 y 635 ET): ${nn(vr)} × ${ts}% ÷ ${yd} × ${A.dias} días, del ${fD(venc)} al ${fD(fref)} (tasa de mora de ${RIMES[+A.tasa.k.slice(5,7)-1]?.toLowerCase()} ${A.tasa.k.slice(0,4)}${paid?', mes del pago':', mes de la fecha de cálculo'}${A.tasa.fb?', última tasa disponible':''}) = ${nn(A.intS)}, ${CPC.rnd==='sup'?'aproximado al mil superior':'aproximado al mil más cercano (art. 577 ET)'}.`:'Intereses: no hay, '+(paid?'se pagó a tiempo.':'aún no vence.');
+ A.fxI=A.dias&&vr>0?`Intereses (${mun||''}arts. 634 y 635 ET): ${nn(vr)} × ${ts}% ÷ ${yd} × ${A.dias} días, del ${fD(venc)} al ${fD(fref)} (tasa de mora de ${RIMES[+A.tasa.k.slice(5,7)-1]?.toLowerCase()} ${A.tasa.k.slice(0,4)}${r.fpag?', mes del pago':', mes de la fecha de cálculo'}${A.tasa.fb?', última tasa disponible':''}) = ${nn(A.intS)}, ${CPC.rnd==='sup'?'aproximado al mil superior':'aproximado al mil más cercano (art. 577 ET)'}.`:'Intereses: no hay, '+(r.fpag?'se paga a tiempo.':'aún no vence.');
  A.fxS=A.mSan&&vr>0?`Sanción de extemporaneidad (${mun||''}art. 641 ET${A.ine?'; declaración ineficaz por el art. 580-1 ET, se presenta de nuevo':''}): ${nn(vr)} × 5% × ${A.mSan} mes${A.mSan>1?'es':''} o fracción${A.ine?` (del ${fD(venc)} al ${fD(fref)})`:` (del ${fD(venc)} al ${fD(r.fp)})`} = ${nn(raw)}${raw>vr?', con tope del 100%':''}${red<100?`, reducida al ${red}% (art. 640 ET) = ${nn(rd)}`:''}${rd<mn?`; se aplica la sanción mínima de 10 UVT = ${nn(mn)} (art. 639 ET)`:''} → ${nn(A.sanS)}.`:'Sanción: no hay, '+(A.late?'':'se presentó a tiempo')+(A.lim?' y '+(paid?'se pagó':'aún está')+' dentro del plazo de eficacia de 2 meses (art. 580-1 ET)':'')+'.';
  A.ce=paid?r.est:A.ine?'INEFICAZ':'PENDIENTE';
- if(!A.rI)A.rI=A.intS?'':paid?(r.fpag?'Pagada a tiempo':'Falta fecha de pago'):`Aún no vence (${fD(venc)})`;if(!A.rS)A.rS=A.sanS?'':A.lim&&!paid?`Sin sanción mientras se pague antes del ${fD(A.lim)}`:'Presentada a tiempo';
+ if(!A.rI)A.rI=A.intS?'':r.fpag?(paid?'Pagada a tiempo':`Pago a tiempo (vence ${fD(venc)})`):paid?'Falta fecha de pago':`Aún no vence (${fD(venc)})`;if(!A.rS)A.rS=A.sanS?'':A.lim&&!paid?`Sin sanción mientras se pague antes del ${fD(A.lim)}`:'Presentada a tiempo';
  const pre=A.late&&!A.ine?`Presentada extemporánea (${A.mSan} mes${A.mSan>1?'es':''} después del vencimiento). `:'';
  const mora=A.dias?`${A.dias} días de mora a ${String(A.tasa.t).replace('.',',')}% (tasa de ${RIMES[+A.tasa.k.slice(5,7)-1]?.toLowerCase()||'?'}${A.tasa.fb?', la última que hay en Ajustes':''})`:'sin mora';
  if(paid&&A.ine)A.cl=['e',`Pagada el ${fD(r.fpag)}, después del plazo de eficacia (${fD(A.lim)}): la declaración quedó ineficaz y hay que presentarla de nuevo con sanción de ${A.mSan} meses. ${mora}.`];
  else if(paid)A.cl=[A.dias?'w':'',pre+(r.fpag?`Pagada el ${fD(r.fpag)}`:'Pagada, sin fecha de pago')+(A.dias?` con ${mora}.`:' a tiempo.')];
  else if(A.ine)A.cl=['e',`Ineficaz: no se pagó a más tardar el ${fD(A.lim)}. Al ${fD(fref)}: sanción de ${A.mSan} mes${A.mSan>1?'es':''} × 5% e intereses por ${mora}.`];
- else if(A.lim)A.cl=['w',pre+`Pendiente: pagar a más tardar el ${fD(A.lim)} para que no quede ineficaz (faltan ${dDays(fref,A.lim)} días). Al ${fD(fref)}: ${mora}.`];
+ else if(A.lim)A.cl=['w',pre+`Pendiente: pagar a más tardar el ${fD(A.lim)} para que no quede ineficaz (faltan ${dDays(CP.fc,A.lim)} días). ${r.fpag?'Con pago el':'Al'} ${fD(fref)}: ${mora}.`];
  else A.cl=[A.dias?'w':'',pre+(A.dias?`Pendiente con ${mora} al ${fD(fref)}.`:`Pendiente; vence el ${fD(venc)}.`)];
  return A}
 function cpCalc(r){const vr=cpEval(r.vr),A=cpAuto(r,vr.v||0);
@@ -1362,9 +1362,9 @@ function cpView(){cpSync();
   (CP.rows.length?`<div class="sect"><h2>Declaraciones</h2><p class="cap">La sanción y los intereses se calculan solos al ${fD(CP.fc)} para las declaraciones sin pagar; en las pagadas se toman a la fecha de pago, o el valor que escribas. La fecha de vencimiento en verde viene del calendario.</p>${ck.length?`<ul class="checks">${ck.map(c=>`<li class="${c[0]}">${esc(c[1])}</li>`).join('')}</ul>`:''}<div class="scroll stk"><table class="cpt cpd">${head}<tbody>${body||'<tr><td colspan="5" class="cap">Ninguna declaración con estos filtros.</td></tr>'}</tbody></table></div></div>`+res
   :`<div class="doc"><h2>Aún no hay declaraciones</h2><p>Importa tu cuadro de control en Excel o agrega la primera declaración con el botón azul.</p></div>`)+cpPagosHtml();
  $('cp-ttl').textContent=`Control de pago de impuestos · ${L.length} declaraci${L.length===1?'ón':'ones'}`;cpCfgUI()}
-function cpShort(A,r){if(!A.venc)return ['w','Falta fecha de vencimiento'];const n=A.lim?dDays(A.fref,A.lim):0;
+function cpShort(A,r){if(!A.venc)return ['w','Falta fecha de vencimiento'];const n=A.lim?dDays(A.hoy,A.lim):0;
  if(A.paid&&A.ine)return ['e','Pagada tarde · quedó ineficaz'];if(A.paid)return A.dias?['w',`Pagada con ${A.dias} días de mora`]:['ok','Pagada a tiempo'];
- if(A.ine)return ['e',`Ineficaz · el plazo venció el ${fD(A.lim)}`];if(A.lim)return ['w',n<=0?'Pagar hoy para que no quede ineficaz':`Pagar antes del ${fD(A.lim)} · faltan ${n} días`];
+ if(A.ine)return ['e',`Ineficaz · el plazo venció el ${fD(A.lim)}`];if(r&&r.fpag)return A.dias?['w',`Pago el ${fD(r.fpag)} · ${A.dias} días de mora`]:['ok',`Pago el ${fD(r.fpag)} · a tiempo`];if(A.lim)return ['w',n<=0?'Pagar hoy para que no quede ineficaz':`Pagar antes del ${fD(A.lim)} · faltan ${n} días`];
  return A.dias?['w',`En mora · ${A.dias} días`]:['ok',`Vence el ${fD(A.venc)}`]}
 function cpChips(files,kind,id,lab){return (files||[]).map(f=>`<button type="button" class="chip" data-ver="${esc(f.k)}" data-nm="${esc(f.name)}" title="Ver ${esc(f.name)}">${kind==='p'?'💳':'📄'} ${esc((lab?lab+' · ':'')+(f.name.length>18?f.name.slice(0,16)+'…':f.name))}</button>`).join('')+`<label class="chip add" title="Adjuntar PDF">+ PDF<input type="file" accept=".pdf" data-att="${kind}" data-aid="${id}"></label>`}
 function cpSopHtml(r){const ps=CP.pagos.filter(p=>p.dec===r.id&&p.files&&p.files.length);return cpChips(r.files,'r',r.id)+ps.map(p=>(p.files||[]).map(f=>`<button type="button" class="chip pg" data-ver="${esc(f.k)}" data-nm="${esc(f.name)}" title="Pago del ${fD(p.fecha)}: ${esc(f.name)}">💳 Pago ${fD(p.fecha)}</button>`).join('')).join('')}
