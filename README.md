@@ -13,3 +13,6 @@ La página no contiene datos contables. Cada usuario carga sus archivos de Excel
 
 ## Publicación
 El sitio se publica con GitHub Pages desde la rama `main` (archivo `index.html`).
+
+## Cómo se actualiza
+`src/template.html` es la fuente (el marcador `/*DATA*/` se reemplaza por `{"b26":[],"b25":[]}` para generar `index.html`). Cada mejora se publica en `index.html` de la rama `main` y GitHub Pages la sirve en https://emcosalud-production.github.io/Plataforma-Financiera/.
