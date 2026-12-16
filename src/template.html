@@ -118,6 +118,7 @@ tr.t td{font-weight:700;border-top:1px solid var(--nv);border-bottom:2px solid v
 .note textarea{min-height:90px;margin:8px 0 12px;font-size:15px;line-height:1.5}
 .auto{font-size:15px;margin:6px 0 10px}
 details.cfg{margin-top:26px;border:1px solid var(--ln);border-radius:10px;padding:0 16px}
+details.hist .dl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 10px}.htab{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:14px}.htab th{background:var(--nv,#05317e);color:#fff;text-align:left;padding:8px 10px;font-weight:600}.htab td{padding:8px 10px;border-bottom:1px solid var(--ln)}.htab tr:nth-child(even) td{background:var(--pan)}.hact{white-space:nowrap;text-align:right}.hact button{margin-left:6px}
 details.cfg summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44px}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;padding-bottom:16px}
 .grid3 label{display:grid;gap:4px;font-size:14px}
@@ -239,6 +240,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
 <main class="band" style="padding-top:0"><div class="wrap">
  <div class="tabs" role="tablist" id="tabs"></div>
  <section id="view"></section>
+ <details class="cfg hist" id="h-eeff" open><summary>Historial de estados financieros guardados</summary><p class="cap" id="h-eeff-src"></p><div class="dl"><button type="button" class="pri" data-hsave="1">Guardar este periodo en el historial</button><span class="msg" id="h-eeff-msg" role="status"></span></div><div id="h-eeff-list"></div></details>
  <details class="cfg" id="cfg">
   <summary>Ajustes: porción no corriente, firmas, unidades y parámetros en Excel</summary>
   <div class="grid3" id="cfgf"></div>
@@ -267,6 +269,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
   </form>
  </div>
  <div id="ri-view"></div>
+ <details class="cfg hist" id="h-reteica" open><summary>Historial de declaraciones de ReteICA guardadas</summary><p class="cap" id="h-reteica-src"></p><div class="dl"><button type="button" class="pri" data-hsave="1">Guardar este periodo en el historial</button><span class="msg" id="h-reteica-msg" role="status"></span></div><div id="h-reteica-list"></div></details>
  <details class="cfg" id="ri-cfg"><summary>Ajustes de ReteICA: tarifas, centros de costo de Neiva, datos del formulario</summary><div class="grid3" id="ri-cfgf"></div></details>
  </div>
  <div id="sub-cp" hidden>
@@ -777,7 +780,7 @@ async function load(inp,key,dateId,lab){
   if(p.corte){$(dateId).value=`${p.corte[0]}-${String(p.corte[1]).padStart(2,'0')}-${String(p.corte[2]).padStart(2,'0')}`;LS.set(dateId,$(dateId).value)}
   $(lab).textContent=`Cargado: ${f.name} (hoja ${p.sheet}, ${p.rows.length} cuentas)`;
   $('msg').textContent=`Listo. ${p.rows.length} cuentas leídas${p.corte?', corte detectado':''}. Revisa la fecha de corte.`;
-  all();cfgUI();
+  all();cfgUI();if(key==='cur'||S.cur.rows.length)histAuto('eeff');
  }catch(e){$('msg').textContent='No pude leer el archivo: '+e.message}
 }
 
@@ -947,14 +950,14 @@ $('pexp').addEventListener('click',async()=>{try{await saveFile(`Parametros_EEFF
 $('pimp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const r=importParams(new Uint8Array(await f.arrayBuffer()));cfgUI();all();riCfgUI();riView();$('pmsg').textContent=`Importados ${r.n} parámetros${r.nt?` y ${r.nt} textos de notas`:''} de ${f.name}.${r.bad.length?' Revisa: '+r.bad.join(', '):''}`}catch(x){$('pmsg').textContent='No se pudo importar: '+(x.message||x)}e.target.value=''});
 // ---------- Módulo Impuestos: ReteICA Neiva ----------
 const RI={bal:LS.get('ri.bal',null),ret:LS.get('ri.ret',null),aux:LS.get('ri.aux',null),
- cfg:Object.assign({pal:'NEIVA, HUILA, IBAGUE',tc:4,ts:3.5,te:3.5,nit:'891180009',srv:'220116060506',com:'220116060507',fmax:'',op:'Inicial',corr:'',dev:0,san:0,int:0,dcc:'',rcc:'',rtp:'92359T'},LS.get('ri.cfg',{}))};
+ cfg:Object.assign({pal:'NEIVA, HUILA, IBAGUE',dneiva:'N191, N192, N193, N194, P99, P191, P192, P193, P196, P197, P201, P202, P711, P716, P721, P722, P723',tc:4,ts:3.5,te:3.5,nit:'891180009',srv:'220116060506',com:'220116060507',fmax:'',op:'Inicial',corr:'',dev:0,san:0,int:0,dcc:'',rcc:'',rtp:'92359T'},LS.get('ri.cfg',{}))};
 const RIMES=MES.map(m=>m[0].toUpperCase()+m.slice(1));
 const RIC=[
  {k:'VENTAS',t:'com',sp:'cc',d:'Ventas de Emcofarmas (410107) netas de devoluciones (410190)'},
  {k:'ESCUELA DE SALUD',t:'esc',sp:'',d:'Escuela de salud (4101080601)'},
  {k:'PARTICULARES',t:'srv',sp:'cc',d:'Consultas, odontología y certificados particulares'},
  {k:'APROVECHAMIENTOS',t:'srv',sp:'cc',d:'Aprovechamientos (421401)'},
- {k:'DESCUENTOS COMERCIALES',t:'srv',sp:'man',d:'Descuentos comerciales condicionados (421105); sin centro de costo, el reparto se digita'},
+ {k:'DESCUENTOS COMERCIALES',t:'srv',sp:'doc',d:'Descuentos comerciales condicionados (421105); se reparten por el documento SIIMED del comprobante'},
  {k:'REINTEGRO DE OTROS COSTOS Y GASTOS',t:'srv',sp:'',d:'Reintegros (421109)'},
  {k:'RENDIMIENTOS FINANCIEROS',t:'srv',sp:'',d:'Rendimientos financieros (4201)'},
  {k:'RECUPERACION CARTERA',t:'srv',sp:'',d:'Recuperación de cartera (421110)'},
@@ -1009,16 +1012,21 @@ function riParseAux(buf,y,mo){
    let f=iF>=0?r[iF]:null,fd='';if(typeof f==='number'){const q=XLSX.SSF.parse_date_code(f);f=q?{y:q.y,m:q.m,d:q.d}:null}else if(f&&typeof f.getFullYear==='function'){const z=new Date(f.getTime()+43200000);f={y:z.getFullYear(),m:z.getMonth()+1,d:z.getDate()}}else if(typeof f==='string'){const q=f.match(/(\d{4})[\/-](\d{1,2})[\/-]?(\d{1,2})?|(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);f=q?(q[1]?{y:+q[1],m:+q[2],d:+(q[3]||0)}:{y:+q[6],m:+q[5],d:+q[4]}):null}else f=null;
    if(f)fd=f.d?`${String(f.d).padStart(2,'0')}/${String(f.m).padStart(2,'0')}/${f.y}`:`${String(f.m).padStart(2,'0')}/${f.y}`;
    if(f&&y&&mo&&(f.y!==y||f.m!==mo)){skip++;continue}
-   const k=riConc(c);if(!k)continue;const cc=String(r[g('CENTRO COSTO')]??'').trim();
+   const k=riConc(c);if(!k)continue;const cc=k==='DESCUENTOS COMERCIALES'?'DOC '+riDocK(cCp(r)):String(r[g('CENTRO COSTO')]??'').trim();
    const val=iS>=0&&r[iS]!=null?riN(r[iS]):riN(r[iD])+(riN(r[iC])>0?-riN(r[iC]):riN(r[iC]));
    ((agg[k]=agg[k]||{})[cc]=(agg[k][cc]||0)+val);n++;
    if(RIC.some(q=>q.k===k&&q.t!=='no'))det.push([k,cc,cSC(r),cTe(r),c,cNC(r),cCp(r),fd,cDe(r),riN(r[iD]),riN(r[iC]),val])}
   if(n||skip)return {agg,n,skip,sheet:sn,det}}
  throw new Error('no encontré las columnas CENTRO COSTO y CUENTA')}
+function riParseDocs(buf){for(const {A} of riSheets(buf)){const hi=A.findIndex(r=>r&&r.some(x=>riU(x)==='CENTRO')&&r.some(x=>/^COD/.test(riU(x))));if(hi<0)continue;const h=A[hi].map(riU),it=h.findIndex(x=>/^TIPO/.test(x)),ic=h.findIndex(x=>/^COD/.test(x)),ie=h.indexOf('CENTRO');
+ const L=[];for(const r of A.slice(hi+1)){if(!r||r[ic]==null)continue;if(riU(r[ie])!=='NEIVA')continue;const k=riDocK(riU(r[it]).charAt(0)+String(r[ic]).trim());if(k&&!L.includes(k))L.push(k)}return L}
+ throw new Error('no encontré las columnas Tipo de Documento, Código y CENTRO')}
 const riPerKey=()=>`${$('ri-y').value}-${String($('ri-m').value).padStart(2,'0')}`;
 const riFu=()=>LS.get('ri.fu.'+riPerKey(),{});
 function riDB(mode,val){return new Promise(res=>{try{const o=indexedDB.open('emco',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onerror=()=>res(null);o.onsuccess=()=>{try{const t=o.result.transaction('kv',mode==='get'?'readonly':'readwrite').objectStore('kv'),q=mode==='get'?t.get('ri.det'):t.put(val,'ri.det');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}}}catch(e){res(null)}})}
-const riIsN=cc=>{const nm=riU(String(cc).replace(/^[\d\s.,]*-\s*/,''));const w=nm.split(/[^A-Z0-9]+/);return String(RI.cfg.pal||'').split(/[,;]+/).map(riU).filter(Boolean).some(p=>w.includes(p)||(p.includes(' ')&&nm.includes(p)))};
+const riDocK=cp=>{const m=String(cp??'').trim().toUpperCase().match(/^([A-Z]+)\s*0*(\d+)/);return m?m[1]+m[2]:String(cp??'').trim().toUpperCase()};
+const riDocL=()=>String(RI.cfg.dneiva||'').toUpperCase().split(/[,;\s]+/).map(riDocK).filter(Boolean);
+const riIsN=cc=>{if(/^DOC /.test(cc))return riDocL().includes(cc.slice(4));const nm=riU(String(cc).replace(/^[\d\s.,]*-\s*/,''));const w=nm.split(/[^A-Z0-9]+/);return String(RI.cfg.pal||'').split(/[,;]+/).map(riU).filter(Boolean).some(p=>w.includes(p)||(p.includes(' ')&&nm.includes(p)))};
 function riCalc(){
  const R={conc:[],ret:[],chk:[],ok:!!(RI.bal&&RI.bal.m)};if(!R.ok)return R;
  const m=RI.bal.m,codes=Object.keys(m),leaf=codes.filter(c=>!codes.some(o=>o.length>c.length&&o.startsWith(c)));
@@ -1026,10 +1034,10 @@ function riCalc(){
  const fu=riFu(),cf=RI.cfg;
  for(const q of RIC){const T=tot[q.k]||0;let auxT=null,auxF=0;
   if(RI.aux&&RI.aux.agg&&RI.aux.agg[q.k]){auxT=0;for(const [cc,vv] of Object.entries(RI.aux.agg[q.k])){auxT-=vv;if(!riIsN(cc))auxF-=vv}}
-  const auto=q.sp==='cc'&&auxT!=null?auxF:0,man=fu[q.k]!=null&&fu[q.k]!==''?+fu[q.k]:null,F=man!=null?man:auto,N=T-F;
+  const docOk=q.sp!=='doc'||!RI.aux||!RI.aux.agg||!RI.aux.agg[q.k]||Object.keys(RI.aux.agg[q.k]).every(cc=>/^DOC /.test(cc)),auto=(q.sp==='cc'||(q.sp==='doc'&&docOk))&&auxT!=null?auxF:0,man=fu[q.k]!=null&&fu[q.k]!==''?+fu[q.k]:null,F=man!=null?man:auto,N=T-F;
   const tar=q.t==='com'?cf.tc:q.t==='esc'?cf.te:q.t==='srv'?cf.ts:0;
   if(!T&&!auxT&&q.t==='no'&&q.k==='OTROS INGRESOS')continue;
-  R.conc.push({...q,T,F,N,auto,man,auxT,tar,ar:q.t==='no'?0:N*tar/1000,acc:acc[q.k]||[]})}
+  R.conc.push({...q,T,F,N,auto,man,auxT,docOk,tar,ar:q.t==='no'?0:N*tar/1000,acc:acc[q.k]||[]})}
  const sum=(f,p)=>R.conc.filter(p).reduce((a,x)=>a+x[f],0);
  R.ven=R.conc.find(x=>x.k==='VENTAS')||{N:0,ar:0};R.esc=R.conc.find(x=>x.k==='ESCUELA DE SALUD')||{N:0,ar:0};
  R.otN=sum('N',x=>x.t==='srv');R.otA=sum('ar',x=>x.t==='srv');
@@ -1055,7 +1063,7 @@ function riCalc(){
   if(RI.aux.skip)R.chk.push(['',`Del auxiliar se omitieron ${nf.format(RI.aux.skip)} movimientos de otros meses.`]);
   if(!R.chk.some(c=>c[0]==='w'&&/auxiliar suma/.test(c[1])))R.chk.push(['','El auxiliar de ingresos cuadra con el balance en todos los conceptos.'])}
  else R.chk.push(['w','Sin auxiliar de ingresos: la columna "Fuera de Neiva" queda en cero salvo lo que digites.']);
- const dsc=R.conc.find(x=>x.k==='DESCUENTOS COMERCIALES');if(dsc&&dsc.T&&dsc.man==null)R.chk.push(['w','Descuentos comerciales no tienen centro de costo: digita la parte de fuera de Neiva si aplica.']);
+ const dsc=R.conc.find(x=>x.k==='DESCUENTOS COMERCIALES');if(dsc&&dsc.T&&dsc.man==null){if(dsc.auxT==null)R.chk.push(['w','Descuentos comerciales: carga el auxiliar de ingresos para repartirlos por documento SIIMED, o digita la parte de fuera de Neiva.']);else if(!dsc.docOk)R.chk.push(['w','Descuentos comerciales: vuelve a cargar el auxiliar de ingresos para repartirlos por documento SIIMED.']);else{const dd=Object.keys(RI.aux.agg[dsc.k]).filter(c=>riIsN(c)).map(c=>c.slice(4)).sort();R.chk.push(['',`Descuentos comerciales: van a Neiva los comprobantes de documentos SIIMED de Neiva (${dd.join(', ')||'ninguno'}): $${nf.format(dsc.N)}; fuera $${nf.format(dsc.F)}.`])}}
  const no=R.conc.filter(x=>x.t==='no'&&Math.abs(x.T)>=1);if(no.length)R.chk.push(['','No entran a la base, por política de la entidad: '+no.filter(x=>x.k!=='OTROS INGRESOS').map(x=>`${x.k.toLowerCase()} $${nf.format(x.T)}`).join(', ')+'.']);const ot=no.find(x=>x.k==='OTROS INGRESOS');if(ot)R.chk.push(['w',`Hay ingresos sin concepto asignado por $${nf.format(ot.T)} (cuentas ${ot.acc.join(', ')}): revisa si deben ir a la base.`]);
  return R}
 function riKpis(R){const k=[['Total a pagar',R.F[22]],['Autorretenciones',R.F[17]],['Retenciones practicadas',R.F[16]],['Base gravable Neiva',R.F[13][0]+R.F[14][0]]];
@@ -1103,14 +1111,14 @@ function riFormHtml(R){const h=riHead(),cf=RI.cfg,n=x=>x==null?'':nf.format(Math
   <div class="frow g2">${L('NOMBRE',S.sig.g)}${L('NOMBRE',S.sig.r)}</div><div class="frow g4">${L('C.C.',cf.dcc)}${L('C.E.','')}${L('C.C.',cf.rcc)}${L('No. T.P.',cf.rtp)}</div></div></div>
  <p class="ffoot">***DOCUMENTO NO VÁLIDO PARA PRESENTAR EN BANCOS*** · Borrador de trabajo generado por la Plataforma financiera EMCOSALUD</p></div>`}
 function riCfgUI(){const c=RI.cfg,f=(id,l,v,h)=>`<label>${l}<input type="text" id="ric-${id}" value="${esc(v)}">${h?`<small class="cap">${h}</small>`:''}</label>`;
- $('ri-cfgf').innerHTML=f('pal','Centros de costo que se declaran en Neiva (palabras en el nombre)',c.pal,'Va a Neiva todo centro de costo cuyo nombre contenga alguna de estas palabras. Sepáralas con coma.')+f('tc','Tarifa autorretención comercial (‰)',c.tc)+f('ts','Tarifa autorretención servicios (‰)',c.ts)+f('te','Tarifa escuela de salud (‰)',c.te)+f('srv','Cuenta ReteICA servicios',c.srv)+f('com','Cuenta ReteICA compras',c.com)+f('nit','NIT que se excluye (pago de la declaración)',c.nit)+f('fmax','Fecha máxima de presentación',c.fmax,'Tómala del calendario tributario de Neiva.')+f('op','Opción de uso (Inicial o Corrección)',c.op)+f('corr','No. de declaración a corregir',c.corr)+f('dev','Renglón 11: devoluciones por operaciones anuladas',c.dev)+f('san','Renglón 18: sanciones',c.san)+f('int','Renglón 21: intereses de mora',c.int)+f('dcc','Cédula del declarante',c.dcc)+f('rcc','Cédula del revisor fiscal',c.rcc)+f('rtp','Tarjeta profesional del revisor',c.rtp)}
+ $('ri-cfgf').innerHTML=f('pal','Centros de costo que se declaran en Neiva (palabras en el nombre)',c.pal,'Va a Neiva todo centro de costo cuyo nombre contenga alguna de estas palabras. Sepáralas con coma.')+f('dneiva','Documentos SIIMED de Neiva (descuentos comerciales)',c.dneiva,'Tipo y código del comprobante: P716 corresponde a P716-00000000016. También puedes cargar la tabla DOC SIIMED.')+`<label>Tabla DOC SIIMED (Excel)<input type="file" id="ri-docx" accept=".xlsx,.xls"><small class="cap" id="ri-docm">Toma los documentos con CENTRO = NEIVA.</small></label>`+f('tc','Tarifa autorretención comercial (‰)',c.tc)+f('ts','Tarifa autorretención servicios (‰)',c.ts)+f('te','Tarifa escuela de salud (‰)',c.te)+f('srv','Cuenta ReteICA servicios',c.srv)+f('com','Cuenta ReteICA compras',c.com)+f('nit','NIT que se excluye (pago de la declaración)',c.nit)+f('fmax','Fecha máxima de presentación',c.fmax,'Tómala del calendario tributario de Neiva.')+f('op','Opción de uso (Inicial o Corrección)',c.op)+f('corr','No. de declaración a corregir',c.corr)+f('dev','Renglón 11: devoluciones por operaciones anuladas',c.dev)+f('san','Renglón 18: sanciones',c.san)+f('int','Renglón 21: intereses de mora',c.int)+f('dcc','Cédula del declarante',c.dcc)+f('rcc','Cédula del revisor fiscal',c.rcc)+f('rtp','Tarjeta profesional del revisor',c.rtp)}
 function riSetPer(p){if(!p)return;$('ri-y').value=p.y;$('ri-m').value=p.m2;LS.set('ri.per',{y:p.y,m:p.m2})}
 async function riLoad(inp,kind,lab){const f=inp.files[0];if(!f)return;$('ri-msg').textContent='Leyendo '+f.name+'…';
  try{if(f.size>15e6)$('ri-msg').textContent=`Leyendo ${f.name} (${Math.round(f.size/1e6)} MB), puede tardar un minuto…`;await new Promise(r=>setTimeout(r,30));const buf=new Uint8Array(await f.arrayBuffer());
   if(kind==='bal'){const r=riParseBal(buf);RI.bal={m:r.m,per:r.per,name:f.name};LS.set('ri.bal',RI.bal);riSetPer(r.per);$(lab).textContent=`Cargado: ${f.name}${r.per?` · ${r.per.txt}`:''}`}
   else if(kind==='ret'){const r=riParseRet(buf);RI.ret={L:r.L,per:r.per,name:f.name};LS.set('ri.ret',RI.ret);if(!RI.bal)riSetPer(r.per);$(lab).textContent=`Cargado: ${f.name} · ${r.L.length} movimientos`}
   else{const r=riParseAux(buf,+$('ri-y').value,+$('ri-m').value);RI.aux={agg:r.agg,n:r.n,skip:r.skip,name:f.name,per:riPerKey()};LS.set('ri.aux',RI.aux);RI.det=r.det;riDB('put',{per:RI.aux.per,name:f.name,rows:r.det});$(lab).textContent=`Cargado: ${f.name} · hoja ${r.sheet} · ${nf.format(r.n)} movimientos de ${RIMES[$('ri-m').value-1].toLowerCase()}`}
-  $('ri-msg').textContent='';riView()}catch(e){$('ri-msg').textContent='No se pudo leer el archivo: '+(e.message||e)}inp.value=''}
+  $('ri-msg').textContent='';riView();if(RI.bal)histAuto('reteica')}catch(e){$('ri-msg').textContent='No se pudo leer el archivo: '+(e.message||e)}inp.value=''}
 function riXlsx(){const R=riCalc();if(!R.ok)throw new Error('carga primero el balance del mes');const wb=XLSX.utils.book_new(),mes=RIMES[$('ri-m').value-1],y=$('ri-y').value,cf=RI.cfg,h=riHead();
  const T=t=>[[ENT],[NIT],[t],[`Periodo: ${mes} de ${y} · Cifras en pesos colombianos`],[]];
  // RESUMEN
@@ -1118,7 +1126,7 @@ function riXlsx(){const R=riCalc();if(!R.ok)throw new Error('carga primero el ba
  const s1=[...T('PAPEL DE TRABAJO RETENCIÓN Y AUTORRETENCIÓN ICA · NEIVA'),
   ['LECTURA RÁPIDA','',''],['Total a pagar (renglón 22)',R.F[22],''],['Autorretenciones (renglón 17)',R.F[17],''],['Retenciones practicadas (renglón 16)',R.F[16],''],['Base gravable autorretención Neiva',R.F[15][0],''],[],
   ['CONCEPTO','TOTAL DEL MES','FUERA DE NEIVA','NEIVA','% NEIVA','TARIFA x MIL','AUTORRETENCIÓN','ORIGEN FUERA DE NEIVA'],
-  ...inc.map(x=>[x.k,r2(x.T),r2(x.F),r2(x.N),x.T?x.N/x.T:0,x.tar,r2(x.ar),x.man!=null?'Digitado':x.sp==='cc'&&x.auxT!=null?'Auxiliar por centro de costo':'Todo Neiva']),
+  ...inc.map(x=>[x.k,r2(x.T),r2(x.F),r2(x.N),x.T?x.N/x.T:0,x.tar,r2(x.ar),x.man!=null?'Digitado':x.sp==='cc'&&x.auxT!=null?'Auxiliar por centro de costo':x.sp==='doc'&&x.auxT!=null&&x.docOk?'Auxiliar por documento SIIMED':'Todo Neiva']),
   ['TOTAL EN LA BASE',r2(inc.reduce((a,x)=>a+x.T,0)),r2(inc.reduce((a,x)=>a+x.F,0)),r2(inc.reduce((a,x)=>a+x.N,0)),'','',r2(inc.reduce((a,x)=>a+x.ar,0)),''],
   ...out.map(x=>[x.k,r2(x.T),'','','','','','No se incluye en la base']),[],
   ['AUTORRETENCIONES','BASE','VALOR'],['Ventas Neiva (comercial)',r2(R.ven.N),r2(R.ven.ar)],['Escuela de salud',r2(R.esc.N),r2(R.esc.ar)],['Certificados, odontología, recobros, particulares y cuenta 42',r2(R.otN),r2(R.otA)],['TOTAL AUTORRETENCIONES',r2(R.ven.N+R.esc.N+R.otN),r2(R.ven.ar+R.esc.ar+R.otA)],[],
@@ -1151,7 +1159,7 @@ function riXlsx(){const R=riCalc();if(!R.ok)throw new Error('carga primero el ba
  const DT=RI.det||[],chkX=[];
  if(RI.aux&&!DT.length)chkX.push(['w','El Excel no trae las hojas de detalle por concepto: vuelve a cargar el auxiliar de ingresos en este navegador.']);
  for(const x of inc){const rows=DT.filter(d=>d[0]===x.k);if(!rows.length)continue;
-  const mun=d=>x.sp==='cc'?(riIsN(d[1])?'NEIVA':'FUERA'):x.sp==='man'?'REPARTO MANUAL':'NEIVA';
+  const mun=d=>x.sp==='cc'?(riIsN(d[1])?'NEIVA':'FUERA'):x.sp==='doc'?(riIsN('DOC '+riDocK(d[6]))?'NEIVA':'FUERA'):'NEIVA';
   const sT=rows.reduce((a,d)=>a+d[11],0);
   const s=[...T(`DETALLE ${x.k} · ${x.d}`),['RESUMEN','','Total del mes',r2(x.T),'Neiva',r2(x.N),'Fuera de Neiva',r2(x.F),'Autorretención',r2(x.ar)],[],
    ['CENTRO COSTO','SUB CENTRO COSTO','TERCERO','CONCEPTO','CUENTA','NOMBRE CUENTA','COMPROBANTE','FECHA','DETALLE','DEBITOS','CREDITOS','SALDO','MUN'],
@@ -1224,7 +1232,7 @@ $('ri-f1').addEventListener('change',e=>riLoad(e.target,'bal','ri-f1n'));$('ri-f
 for(const id of ['ri-y','ri-m'])$(id).addEventListener('change',()=>{LS.set('ri.per',{y:+$('ri-y').value,m:+$('ri-m').value});riView()});
 $('ri-load').addEventListener('submit',e=>e.preventDefault());
 $('ri-view').addEventListener('change',e=>{const t=e.target;if(!t.classList.contains('fu'))return;const fu=riFu();const v=String(t.value).trim();if(v==='')delete fu[t.dataset.k];else fu[t.dataset.k]=riN(v);LS.set('ri.fu.'+riPerKey(),fu);riView()});
-$('ri-cfgf').addEventListener('change',e=>{const k=e.target.id.slice(4);const num=['tc','ts','te','dev','san','int'];RI.cfg[k]=num.includes(k)?riN(e.target.value):e.target.value.trim();LS.set('ri.cfg',RI.cfg);riView()});
+$('ri-cfgf').addEventListener('change',async e=>{if(e.target.id==='ri-docx'){const f=e.target.files[0];if(!f)return;try{const L=riParseDocs(new Uint8Array(await f.arrayBuffer()));RI.cfg.dneiva=L.join(', ');LS.set('ri.cfg',RI.cfg);riCfgUI();$('ri-docm').textContent=`${L.length} documentos de Neiva tomados de ${f.name}.`;riView()}catch(x){$('ri-docm').textContent='No se pudo leer: '+(x.message||x)}return}const k=e.target.id.slice(4);const num=['tc','ts','te','dev','san','int'];RI.cfg[k]=num.includes(k)?riN(e.target.value):e.target.value.trim();LS.set('ri.cfg',RI.cfg);riView()});
 async function riSave(kind){try{$('ri-msg').textContent='Generando archivo…';const p=`${$('ri-y').value}-${String($('ri-m').value).padStart(2,'0')}`;await saveFile(kind==='x'?`PT_ReteICA_Neiva_${p}.xlsx`:`Borrador_ReteICA_Neiva_${p}.pdf`,kind==='x'?riXlsx():riPdf());$('ri-msg').textContent='Archivo descargado.'}catch(e){$('ri-msg').textContent=e&&e.code==='declined'?'Descarga cancelada.':'No se pudo generar: '+(e.message||e.code||e)}}
 $('ri-bx').addEventListener('click',()=>riSave('x'));$('ri-bp').addEventListener('click',()=>riSave('p'));
 riCfgUI();riView();
@@ -1685,6 +1693,62 @@ $('isub').addEventListener('click',e=>{const b=e.target.closest('button[data-s]'
 goSub(LS.get('isub','ri'));
 
 
+// ---------- Historial: estados financieros y declaraciones guardados en la nube ----------
+const HIST={idx:null,sha:null,src:'',busy:null,t:{}};
+const HISTF='historial/archivo/indice.enc.json';
+function kvDB(mode,key,val){return new Promise(res=>{try{const o=indexedDB.open('emco',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onerror=()=>res(null);o.onsuccess=()=>{try{const t=o.result.transaction('kv',mode==='get'?'readonly':'readwrite').objectStore('kv'),q=mode==='get'?t.get(key):mode==='del'?t.delete(key):t.put(val,key);q.onsuccess=()=>res(mode==='get'?q.result:true);q.onerror=()=>res(null)}catch(e){res(null)}}}catch(e){res(null)}})}
+async function histZip(u,inv){if(typeof CompressionStream==='undefined')return null;const s=new Blob([u]).stream().pipeThrough(inv?new DecompressionStream('gzip'):new CompressionStream('gzip'));return new Uint8Array(await new Response(s).arrayBuffer())}
+async function histEnc(obj){let u=new TextEncoder().encode(JSON.stringify(obj)),z=0;const g=await histZip(u).catch(()=>null);if(g){u=g;z=1}return new TextEncoder().encode(JSON.stringify({...(await pfEnc(PF.key,u)),z}))}
+async function histDec(u){const o=JSON.parse(new TextDecoder().decode(u));let d=await pfDec(PF.key,o);if(o.z)d=await histZip(d,1);return JSON.parse(new TextDecoder().decode(d))}
+const histGh=()=>!!(PF.gh&&PF.key);
+async function histLoadIdx(force){
+ if(HIST.idx&&!force)return HIST.idx;
+ if(histGh()){try{const f=await ghGet(HISTF);HIST.sha=f?f.sha:null;HIST.idx=f?await histDec(f.u):{};HIST.src='gh'}catch(e){HIST.idx=HIST.idx||{};HIST.src='err';HIST.err=e.message||String(e)}}
+ else{HIST.idx=(await kvDB('get','hist:idx'))||{};HIST.src='local'}
+ return HIST.idx}
+async function histPutIdx(ap){
+ if(HIST.src!=='gh'){ap(HIST.idx);await kvDB('put','hist:idx',HIST.idx);return}
+ for(let i=0;i<4;i++){ap(HIST.idx);const r=await ghPut(HISTF,await histEnc(HIST.idx),HIST.sha,'Historial: índice');if(!r.conflict){HIST.sha=r.sha;return}await histLoadIdx(true)}
+ throw new Error('conflicto al guardar el índice')}
+function histSnap(t){
+ if(t==='eeff'){if(!S.cur.rows.length)return null;const notes={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('emco.n2.'))notes[k.slice(5)]=LS.get(k.slice(5),null)}
+  const d1=$('d1').value;return {per:d1.slice(0,7),tit:`Estados financieros al ${fecha('d1')}`,res:`Balance: ${S.cur.name||'cargado'}${S.prv.name?` · comparativo: ${S.prv.name}`:''}`,
+   data:{cur:S.cur,prv:S.prv,d1,d2:$('d2').value,nc:S.nc,sig:S.sig,unit:S.unit,ipc:S.ipc,notes}}}
+ if(t==='reteica'){if(!RI.bal)return null;const R=riCalc(),per=riPerKey(),mes=RIMES[(+$('ri-m').value||1)-1];
+  return {per,tit:`ReteICA Neiva · ${mes} de ${$('ri-y').value}`,res:`Total a pagar $${nf.format(R.F[22])} · base Neiva $${nf.format(R.F[13][0]+R.F[14][0])}`,
+   data:{bal:RI.bal,ret:RI.ret,aux:RI.aux,det:RI.det||[],cfg:RI.cfg,fu:riFu(),y:$('ri-y').value,m:$('ri-m').value}}}
+ return null}
+async function histSave(t,auto){
+ const s=histSnap(t);if(!s){histMsg(t,t==='eeff'?'Carga primero el balance del periodo.':'Carga primero el balance del mes.');return}
+ const key=`${t}-${s.per}`;histMsg(t,'Guardando en el historial…');
+ const run=async()=>{await histLoadIdx();const f=new Date().toISOString(),file=`${key}-${Date.now().toString(36)}`;
+  if(HIST.src==='gh'){const r=await ghPut(`historial/archivo/${file}.enc.json`,await histEnc(s.data),null,'Historial: '+s.tit);if(r.conflict)throw new Error('conflicto')}
+  else await kvDB('put','hist:'+file,s.data);
+  await histPutIdx(ix=>{ix[key]={t,per:s.per,tit:s.tit,res:s.res,f,file}});
+  histMsg(t,`${auto?'Guardado automáticamente':'Guardado'} en el historial${HIST.src==='gh'?' de la nube':' de este navegador'}: ${s.tit} · ${new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'})}.`);histView(t)};
+ HIST.busy=(HIST.busy||Promise.resolve()).then(run).catch(e=>histMsg(t,'No se pudo guardar en el historial: '+(e.message||e.code||e)+'. Los datos siguen en este navegador.'));return HIST.busy}
+function histAuto(t){clearTimeout(HIST.t[t]);HIST.t[t]=setTimeout(()=>histSave(t,1),2500)}
+async function histOpen(key){
+ const it=(HIST.idx||{})[key];if(!it)return;const t=it.t;histMsg(t,'Abriendo '+it.tit+'…');
+ try{const d=HIST.src==='gh'?await (async()=>{const f=await ghGet(`historial/archivo/${it.file}.enc.json`);if(!f)throw new Error('no se encontró el archivo');return histDec(f.u)})():await kvDB('get','hist:'+it.file);
+  if(!d)throw new Error('no se encontró el archivo');
+  if(t==='eeff'){S.cur=d.cur;S.prv=d.prv||{rows:[],name:''};LS.set('cur',S.cur);LS.set('prv',S.prv);if(d.nc){S.nc=d.nc;LS.set('nc2',d.nc)}if(d.sig){S.sig=d.sig;LS.set('sig',d.sig)}if(d.unit){S.unit=d.unit;LS.set('unit',d.unit)}if(d.ipc!=null){S.ipc=d.ipc;LS.set('ipc',d.ipc)}
+   for(const [k,v] of Object.entries(d.notes||{}))LS.set(k,v);$('d1').value=d.d1;$('d2').value=d.d2;LS.set('d1',d.d1);LS.set('d2',d.d2);
+   $('f1n').textContent='Cargado del historial: '+(S.cur.name||it.tit);$('f2n').textContent=S.prv.name?'Cargado del historial: '+S.prv.name:'Sin cargar';all();cfgUI();window.scrollTo({top:0,behavior:'smooth'})}
+  else{RI.bal=d.bal;RI.ret=d.ret;RI.aux=d.aux;RI.det=d.det||[];RI.cfg=Object.assign(RI.cfg,d.cfg||{});LS.set('ri.bal',RI.bal);LS.set('ri.ret',RI.ret);LS.set('ri.aux',RI.aux);LS.set('ri.cfg',RI.cfg);
+   $('ri-y').value=d.y;$('ri-m').value=d.m;LS.set('ri.per',{y:+d.y,m:+d.m});LS.set('ri.fu.'+riPerKey(),d.fu||{});if(RI.aux)riDB('put',{per:RI.aux.per,name:RI.aux.name,rows:RI.det});
+   for(const [id,x] of [['ri-f1n',RI.bal],['ri-f2n',RI.ret],['ri-f3n',RI.aux]])$(id).textContent=x?'Cargado del historial: '+x.name:'Sin cargar';riCfgUI();riView();$('sub-ri').scrollIntoView({behavior:'smooth'})}
+  histMsg(t,'Abierto del historial: '+it.tit+'.')}catch(e){histMsg(t,'No se pudo abrir: '+(e.message||e.code||e))}}
+async function histDel(key){const it=(HIST.idx||{})[key];if(!it)return;try{await histPutIdx(ix=>{delete ix[key]});histMsg(it.t,'Quitado del historial: '+it.tit+'.');histView(it.t)}catch(e){histMsg(it.t,'No se pudo quitar: '+(e.message||e))}}
+function histMsg(t,m){const e=$('h-'+t+'-msg');if(e)e.textContent=m}
+async function histView(t){const box=$('h-'+t+'-list');if(!box)return;await histLoadIdx();
+ const L=Object.entries(HIST.idx||{}).filter(([,x])=>x.t===t).sort((a,b)=>b[1].per.localeCompare(a[1].per));
+ const where=HIST.src==='gh'?'Se guarda cifrado en la nube: lo ves desde cualquier equipo al entrar con la clave.':HIST.src==='err'?'No se pudo leer el historial de la nube ('+esc(HIST.err||'')+').':'Sin conexión a la nube: el historial queda solo en este navegador.';
+ $('h-'+t+'-src').textContent=where;
+ box.innerHTML=L.length?`<table class="htab"><thead><tr><th>Periodo</th><th>Detalle</th><th>Guardado</th><th></th></tr></thead><tbody>${L.map(([k,x])=>`<tr><td><b>${esc(x.tit)}</b></td><td>${esc(x.res||'')}</td><td>${new Date(x.f).toLocaleString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td class="hact"><button type="button" class="pri" data-hopen="${esc(k)}">Abrir</button><button type="button" data-hdel="${esc(k)}">Quitar</button></td></tr>`).join('')}</tbody></table>`:'<p class="cap">Aún no hay periodos guardados. Se guardan solos al cargar los archivos, o con el botón.</p>'}
+for(const t of ['eeff','reteica']){const p=$('h-'+t);if(!p)continue;p.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.hsave)histSave(t);else if(b.dataset.hopen)histOpen(b.dataset.hopen);else if(b.dataset.hdel){if(b.dataset.ok){histDel(b.dataset.hdel)}else{b.dataset.ok=1;b.textContent='¿Quitar?';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Quitar'}},4000)}}});
+ p.addEventListener('toggle',()=>{if(p.open)histView(t)})}
+
 const MODS=['estados','impuestos','supersalud','exogena'];
 function goMod(m,push){if(!MODS.includes(m))m='estados';setTimeout(cpStQ,0);for(const x of MODS){$('m-'+x).hidden=x!==m}for(const b of $('mods').querySelectorAll('button'))b.setAttribute('aria-selected',b.dataset.m===m);LS.set('mod',m);if(push&&location.hash!=='#'+m)try{history.replaceState(null,'','#'+m)}catch(e){}if(m==='estados')requestAnimationFrame(drawWF);if(push)window.scrollTo(0,0)}
 $('mods').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goMod(b.dataset.m,1)});
@@ -1694,7 +1758,7 @@ const abh=()=>document.documentElement.style.setProperty('--abh',$('appbar').off
 goMod((location.hash||'').slice(1)||LS.get('mod','estados'));
 if(S.cur.name)$('f1n').textContent='Cargado: '+S.cur.name;if(S.prv.name)$('f2n').textContent='Cargado: '+S.prv.name;
 all();cfgUI();
-pfLock().then(ok=>{if(ok){const b=$('pf-salir');b.hidden=false;b.onclick=pfSalir}return cpDbInit()}).catch(()=>{}).then(()=>cpFixAtt()).catch(()=>{});if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DLN=d||null}).catch(()=>{});
+pfLock().then(ok=>{if(ok){const b=$('pf-salir');b.hidden=false;b.onclick=pfSalir}return cpDbInit()}).catch(()=>{}).then(()=>cpFixAtt()).catch(()=>{}).then(()=>{histView('eeff');histView('reteica')});if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DLN=d||null}).catch(()=>{});
 }
 </script>
 </body>
