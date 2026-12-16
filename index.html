@@ -1435,6 +1435,13 @@ function ghInit(){if(!PF.gh)return null;const G={st:null,sha:null,ops:[],t:0,bus
 /* PDF: se suben a la nube para verlos desde cualquier equipo */
 async function cpAssetUp(f,buf){if(!CPDB.as||f.a)return false;try{const r=await CPDB.as.upload(new Blob([buf],{type:'application/pdf'}));f.a=r.id;return true}catch(e){if(e&&e.code==='unsupported_type')cpDbStat(String(e.message||'Tipo de archivo no permitido'),'e');return false}}
 async function cpDbPdfUp(){if(!CPDB.as)return;let n=0;for(const o of [...CP.rows,...CP.pagos])for(const f of o.files||[]){if(f.a)continue;const v=await kvDB('get',f.k);if(v&&v.data&&await cpAssetUp(f,v.data))n++}if(n){cpSave()}}
+
+/* Un PDF adjunto a una declaración: si es un recibo de pago, se vuelve un pago de esa declaración */
+async function cpLeerAdj(buf){try{const t=await cpPdfText(buf);return cpPdfParse(t,'')}catch(e){return null}}
+function cpPagoDe(r,x,f){const p={id:cpId(),fecha:x.fpag||'',val:x.val||'',imp:riU(x.imp||r.imp),ref:[x.form,...(x.nums||[]).filter(n=>n!==x.form)].join(' ')+' · '+f.name,man:r.id,files:[f]};CP.pagos.push(p);return p}
+async function cpFixAtt(){let n=0;for(const r of CP.rows){for(const f of (r.files||[]).slice()){if(f.rd)continue;const v=await cpGetPdf(f.k);f.rd=1;if(!v||!v.data)continue;const x=await cpLeerAdj(v.data.slice?v.data.slice(0):v.data);
+  if(x&&x.kind==='pago'&&x.val){cpPagoDe(r,x,f);r.files=r.files.filter(y=>y!==f);n++}}}
+ if(n){cpCross();cpRefresh();$('cp-msg').textContent=`Leí ${n} recibo(s) de pago que estaban como soportes y los crucé con su declaración.`}else if(CP.rows.some(r=>(r.files||[]).length))cpSave()}
 function cpFileByK(k){for(const o of [...CP.rows,...CP.pagos])for(const f of o.files||[])if(f.k===k)return f;return null}
 async function cpGetPdf(k){const v=await kvDB('get',k);if(v)return v;const f=cpFileByK(k);if(f&&f.a){try{const r=/^(sb|gh):/.test(f.a)?(CPDB.as&&CPDB.as.get?{ok:true,arrayBuffer:()=>CPDB.as.get(f.a)}:{ok:false}):await fetch('/_blob/'+encodeURIComponent(f.a));if(r.ok){const data=await r.arrayBuffer();kvDB('put',k,{name:f.name,data});return {name:f.name,data}}}catch(e){}}return null}
 
@@ -1489,7 +1496,9 @@ $('cp-view').addEventListener('click',e=>{const g=e.target.closest('[data-gcol],
  else if(b.dataset.use){const r=CP.rows.find(x=>x.id===b.dataset.use);if(r){for(const f of b.dataset.fs.split(','))r[f]='';cpSave()}}
  else if(b.id==='cp-padd'){CP.pagos.push({id:cpId(),fecha:cpHoy(),val:'',imp:'',ref:'',man:''});cpSave();setTimeout(()=>{const x=$('cp-view').querySelector(`[data-pid="${CP.pagos[CP.pagos.length-1].id}"][data-f="val"]`);x&&x.focus()},0)}
  cpRefresh()});
-$('cp-view').addEventListener('change',async e=>{const t=e.target;if(t.dataset&&t.dataset.att){const f=t.files[0];if(!f)return;const o=t.dataset.att==='p'?CP.pagos.find(x=>x.id===t.dataset.aid):CP.rows.find(x=>x.id===t.dataset.aid);const ok=await cpAttach(o,f.name,await f.arrayBuffer());$('cp-msg').textContent=ok?`Guardé ${f.name}.`:'No pude guardar el PDF en este navegador.';cpRefresh();return}
+$('cp-view').addEventListener('change',async e=>{const t=e.target;if(t.dataset&&t.dataset.att){const f=t.files[0];if(!f)return;const o=t.dataset.att==='p'?CP.pagos.find(x=>x.id===t.dataset.aid):CP.rows.find(x=>x.id===t.dataset.aid);const ab=await f.arrayBuffer();
+ if(t.dataset.att==='r'&&o){$('cp-msg').textContent='Leyendo '+f.name+'…';const x=await cpLeerAdj(ab.slice(0));if(x&&x.kind==='pago'&&x.val){const p=cpPagoDe(o,x,{name:f.name});p.files=[];await cpAttach(p,f.name,ab);if(p.files[0])p.files[0].rd=1;cpCross();$('cp-msg').textContent=`${f.name} es un recibo de pago: lo agregué como pago de ${nf.format(+x.val)}${x.fpag?' del '+fD(x.fpag):''} y lo crucé con esta declaración.`;cpRefresh();return}}
+ const ok=await cpAttach(o,f.name,ab);if(ok&&o&&o.files&&o.files.length)o.files[o.files.length-1].rd=1;$('cp-msg').textContent=ok?`Guardé ${f.name}.`:'No pude guardar el PDF en este navegador.';cpRefresh();return}
  if(t.id!=='cp-pimp')return;const f=t.files[0];if(!f)return;try{const ps=cpParsePagos(new Uint8Array(await f.arrayBuffer()));CP.undo={rows:CP.rows.map(r=>({...r})),pagos:CP.pagos.slice()};CP.pagos.push(...ps);cpCross();$('cp-undo').hidden=false;const nc=ps.filter(p=>p.dec).length;$('cp-msg').textContent=`Cargué ${ps.length} pagos de ${f.name}: ${nc} cruzados con su declaración${ps.length-nc?`, ${ps.length-nc} sin cruzar`:''}.`;cpRefresh()}catch(x){$('cp-msg').textContent='No se pudieron leer los pagos: '+(x.message||x)}});
 $('cp-undo').addEventListener('click',()=>{if(!CP.undo)return;if(Array.isArray(CP.undo))CP.rows=CP.undo;else{CP.rows=CP.undo.rows;CP.pagos=CP.undo.pagos}CP.undo=null;cpSave();$('cp-undo').hidden=true;$('cp-msg').textContent='Se deshizo el último cambio.';cpRefresh()});
 for(const id of ['cp-fi','cp-fe','cp-fy'])$(id).addEventListener('change',cpView);$('cp-fq').addEventListener('input',cpView);
@@ -1645,7 +1654,7 @@ const abh=()=>document.documentElement.style.setProperty('--abh',$('appbar').off
 goMod((location.hash||'').slice(1)||LS.get('mod','estados'));
 if(S.cur.name)$('f1n').textContent='Cargado: '+S.cur.name;if(S.prv.name)$('f2n').textContent='Cargado: '+S.prv.name;
 all();cfgUI();
-pfLock().then(ok=>{if(ok){const b=$('pf-salir');b.hidden=false;b.onclick=pfSalir}cpDbInit()});if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DLN=d||null}).catch(()=>{});
+pfLock().then(ok=>{if(ok){const b=$('pf-salir');b.hidden=false;b.onclick=pfSalir}return cpDbInit()}).catch(()=>{}).then(()=>cpFixAtt()).catch(()=>{});if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DLN=d||null}).catch(()=>{});
 }
 </script>
 </body>
