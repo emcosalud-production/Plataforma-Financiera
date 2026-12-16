@@ -1317,7 +1317,7 @@ const cpDig=s=>(String(s||'').match(/\d{9,}/g)||[]);
 function cpCross(){const open=new Set();
  for(const r of CP.rows)if(r.src==='pagos'){r.pag='';r.fpag='';r.est='PENDIENTE';delete r.src}
  for(const p of CP.pagos){p.dec=p.man&&CP.rows.some(r=>r.id===p.man)?p.man:'';p.how=p.dec?'Asignado a mano':'';
-  if(!p.dec){const ds=cpDig(p.ref);let r=ds.length&&CP.rows.find(r=>cpDig(r.form+' '+r.doc).some(d=>ds.includes(d)));if(r){p.dec=r.id;p.how='Mismo número de formulario'}}
+  if(!p.dec){const ds=cpDig(p.ref);let r=ds.length&&CP.rows.find(r=>cpDig(r.form+' '+r.doc).some(d=>ds.some(x=>x===d||(d.length>=13&&x.length>d.length&&x.endsWith(d)))));if(r){p.dec=r.id;p.how='Mismo número de formulario'}}
   if(!p.dec){const v=cpEval(p.val).v||0;let best=null,bd=1e18;for(const r of CP.rows){if(r.est==='PAGADO'&&r.src!=='pagos')continue;if(p.imp&&riU(p.imp)!==riU(r.imp))continue;const c=cpCalc(r);for(const t of [c.tot,c.vr.v||0]){const d=Math.abs(t-v);if(d<=1000&&d<bd){bd=d;best=r}}}if(best){p.dec=best.id;p.how='Mismo valor'+(p.imp?' e impuesto':'')}}}
  const by={};for(const p of CP.pagos)if(p.dec)(by[p.dec]=by[p.dec]||[]).push(p);
  for(const [id,ps] of Object.entries(by)){const r=CP.rows.find(x=>x.id===id);if(!r)continue;const s=ps.reduce((a,p)=>a+(cpEval(p.val).v||0),0);
@@ -1559,8 +1559,8 @@ async function cpPdfText(buf){const L=await cpPdfLib(),doc=await L.getDocument({
   out.push(Object.keys(rows).map(Number).sort((a,b)=>b-a).map(y=>rows[y].sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(' ')).join('\n'))}
  return out.join('\n')}
 const CPMESN={ENERO:1,FEBRERO:2,MARZO:3,ABRIL:4,MAYO:5,JUNIO:6,JULIO:7,AGOSTO:8,SEPTIEMBRE:9,SETIEMBRE:9,OCTUBRE:10,NOVIEMBRE:11,DICIEMBRE:12};
-function cpPdfParse(txt,name){const T=riU(txt).replace(/[ \t]+/g,' '),p2=n=>String(n).padStart(2,'0');
- const nums=[...new Set((T.replace(/(\d) (?=\d{3,}\b)/g,'$1').match(/\b\d{13,16}\b/g)||[]))];
+function cpPdfParse(txt,name){const T=riU(txt).replace(/[ \t]+/g,' ').replace(/(?<=\b\d) (?=\d(?:\s|$))/gm,''),p2=n=>String(n).padStart(2,'0');
+ const nums=[...new Set((T.replace(/(\d) (?=\d{3,}\b)/g,'$1').match(/\b\d{13,16}\b/g)||[]).map(n=>n.length>13&&/^(35\d|30\d|11\d|49\d)/.test(n.slice(-13))&&!/^(35\d|30\d|49\d)/.test(n)?n.slice(-13):n))];
  const dates=[];const pushD=(y,m,d,i)=>{if(y>2000&&y<2100&&m>=1&&m<=12&&d>=1&&d<=31)dates.push({iso:`${y}-${p2(m)}-${p2(d)}`,i})};
  for(const m of T.matchAll(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](20\d\d)\b/g))pushD(+m[3],+m[2],+m[1],m.index);
  for(const m of T.matchAll(/\b(20\d\d)[\/.-](\d{1,2})[\/.-](\d{1,2})\b/g))pushD(+m[1],+m[2],+m[3],m.index);
@@ -1570,19 +1570,22 @@ function cpPdfParse(txt,name){const T=riU(txt).replace(/[ \t]+/g,' '),p2=n=>Stri
  const near=(re,list,span=160)=>{const m=T.match(re);if(!m)return null;const a=list.filter(x=>x.i>=m.index&&x.i<=m.index+m[0].length+span);return a.length?a[0]:null};
  const pre=(nums[0]||'').slice(0,3);
  const isPago=/RECIBO OFICIAL DE PAGO|FORMULARIO 490|COMPROBANTE DE PAGO|PAGO EXITOSO|CONSTANCIA DE PAGO|TRANSACCI[OÓ]N (EXITOSA|APROBADA)|PAGO PSE|SOPORTE DE PAGO/.test(T)||/^49\d/.test(pre);
- const pf=nums.map(n=>n.slice(0,3)),imp=/NEIVA|AUTORRETENCI/.test(T)&&/RETENCI/.test(T)?'RETEICA':pf.includes('351')&&isPago?'RETEFUENTE':pf.some(x=>/^30\d/.test(x))&&isPago?'IVA':/RETE\s?ICA|RETENCI[OÓ]N(ES)? (Y AUTORRETENCIONES )?(DEL |DE )?(IMPUESTO DE )?INDUSTRIA Y COMERCIO|RETEICA/.test(T)?'RETEICA':/^351/.test(pre)||/RETENCI[OÓ]N(ES)? EN LA FUENTE/.test(T)?'RETEFUENTE':/^30[0-9]/.test(pre)||/IMPUESTO SOBRE LAS VENTAS|\bIVA\b/.test(T)?'IVA':/^11[0-9]/.test(pre)||/IMPUESTO SOBRE LA RENTA/.test(T)?'RENTA':/INDUSTRIA Y COMERCIO/.test(T)?'ICA':'';
+ const pf=nums.map(n=>n.slice(0,3)),imp=/^351/.test(pre)&&!isPago?'RETEFUENTE':/NEIVA|AUTORRETENCI/.test(T)&&/RETENCI/.test(T)&&!pf.includes('351')?'RETEICA':pf.includes('351')&&isPago?'RETEFUENTE':pf.some(x=>/^30\d/.test(x))&&isPago?'IVA':/RETE\s?ICA|RETENCI[OÓ]N(ES)? (Y AUTORRETENCIONES )?(DEL |DE )?(IMPUESTO DE )?INDUSTRIA Y COMERCIO|RETEICA/.test(T)?'RETEICA':/^351/.test(pre)||/RETENCI[OÓ]N(ES)? EN LA FUENTE/.test(T)?'RETEFUENTE':/^30[0-9]/.test(pre)||/IMPUESTO SOBRE LAS VENTAS|\bIVA\b/.test(T)?'IVA':/^11[0-9]/.test(pre)||/IMPUESTO SOBRE LA RENTA/.test(T)?'RENTA':/INDUSTRIA Y COMERCIO/.test(T)?'ICA':'';
  let y=(T.match(/\bA[ÑN]O\W{0,12}(20\d\d)\b/)||[])[1],pm=(T.match(/\bPER[IÍ]ODO\W{0,25}(\d{1,2})\b/)||[])[1];
  if(!pm){for(const [k,v] of Object.entries(CPMESN)){const m=T.match(new RegExp('\\b'+k+'\\b(?: DE)? (20\\d\\d)'));if(m){pm=v;y=y||m[1];break}}}
  const per=y&&pm?(imp==='IVA'?`${y}-B${+pm}`:`${y}-${p2(+pm)}`):'';
  const kw=isPago?/VALOR PAGADO|TOTAL PAGADO|VALOR TOTAL|TOTAL A PAGAR|VALOR A PAGAR|VALOR DE LA TRANSACCI|MONTO/:/TOTAL SALDO A PAGAR|SALDO A PAGAR|TOTAL A PAGAR|VALOR A PAGAR|TOTAL RETENCIONES|TOTAL DE RETENCIONES/;
  const va=near(kw,amts),vmax=amts.reduce((a,x)=>x.v>a?x.v:a,0);let val=va?va.v:vmax,cas=null;
+ const bc=T.match(/\(3900\)(\d{6,})/),bd=T.match(/\(96\)(20\d{6})/);if(isPago&&bc)val=+bc[1];const bdISO=bd?`${bd[1].slice(0,4)}-${bd[1].slice(4,6)}-${bd[1].slice(6,8)}`:'';
  if(imp==='RETEFUENTE'&&!isPago){const c130=cpCasilla(T,130),c134=cpCasilla(T,134);if(c130!=null||c134!=null){cas={130:c130||0,134:c134||0};val=cas[130]+cas[134]}}
  const dp=near(/FECHA DE PRESENTACI[OÓ]N|PRESENTACI[OÓ]N|FECHA DE RECEPCI/,dates,90),dpag=near(/FECHA DE PAGO|FECHA DEL PAGO|FECHA DE LA TRANSACCI|FECHA DE RECAUDO|FECHA/,dates,90);
  const lastD=dates.map(d=>d.iso).sort().pop()||'';
  const venc=imp&&per?((CPC.cal[imp]||{})[per]||''):'';
- return {id:cpId(),name,kind:isPago?'pago':'dec',imp,form:nums.find(n=>!/^49/.test(n))||nums[0]||'',nums,per,fp:isPago?'':(dp?dp.iso:lastD),venc,val:val?String(val):'',fpag:isPago?(dpag?dpag.iso:lastD):'',cas,amts:[...new Set(amts.map(a=>a.v))].sort((a,b)=>b-a).slice(0,8),ok:!!(imp&&val),txt:T.length}}
+ return {id:cpId(),name,kind:isPago?'pago':'dec',imp,form:nums.find(n=>!/^49/.test(n))||nums[0]||'',nums,per,fp:isPago?'':(dp?dp.iso:lastD),venc,val:val?String(val):'',fpag:isPago?(bdISO||(dpag?dpag.iso:lastD)):'',cas,amts:[...new Set(amts.map(a=>a.v))].sort((a,b)=>b-a).slice(0,8),ok:!!(imp&&val),txt:T.length}}
 /* Valor de una casilla del formulario DIAN: el primer valor que sigue al número de la casilla en la misma línea */
-function cpCasilla(T,n){const re=new RegExp('(?:^|[^\\d.,])'+n+'(?:\\.|\\s|$)');for(const ln of T.split('\n')){const m=ln.match(re);if(!m)continue;const rest=ln.slice(m.index+m[0].length).replace(/\([^)]*\)/g,' ');
+function cpCasilla(T,n){const L=T.split('\n'),am=t=>{const u=t.replace(/^\$/,'');return /^\d{1,3}([.,]\d{3})+$/.test(u)||/^\d{1,12}$/.test(u)?+u.replace(/[.,]/g,''):null};
+ for(let i=1;i<L.length;i++){if(new RegExp('[A-Z)] '+n+'$').test(L[i].trim())){const tk=L[i-1].trim().split(/\s+/);const v=am(tk[tk.length-1]);if(v!=null)return v}}
+ const re=new RegExp('(?:^|[^\\d.,])'+n+'(?:\\.|\\s|$)');for(const ln of T.split('\n')){const m=ln.match(re);if(!m)continue;const rest=ln.slice(m.index+m[0].length).replace(/\([^)]*\)/g,' ');
  for(const t of rest.split(/\s+/)){const u=t.replace(/^\$/,'');if(/^\d{1,3}([.,]\d{3})+$/.test(u)||/^\d{4,12}$/.test(u))return +u.replace(/[.,]/g,'');if(/^0$/.test(u))return 0;if(/^\d{2,3}\.?$/.test(u)&&+u.replace('.','')>n&&+u.replace('.','')<1000)break}}return null}
 function cpFormTxt(x){const [y,m]=(x.per||'').split('-');if(x.imp==='IVA'&&/^B\d/.test(m||''))return `${p2s(+m.slice(1))} IVA BM ${m.slice(1)} ${x.form}`.trim();if(x.imp==='RETEICA'&&m)return `${m} RETEICA ${CPMES[+m-1]} ${y}`;if(m)return `${m} FORM ${x.form} ${CPMA[+m-1]} ${y}`.trim();return `${x.imp} ${x.form}`.trim()}
 const p2s=n=>String(n).padStart(2,'0');
@@ -1595,8 +1598,8 @@ function cpRevHtml(){if(!CP.rev.length)return '';const n=x=>x?nf.format(+x):'';
 function cpRevAdd(x){const at=o=>{if(x.buf&&o)cpAttach(o,x.name,x.buf).then(()=>cpRefresh())};if(x.kind==='pago'){const p={id:cpId(),fecha:x.fpag||'',val:x.val,imp:riU(x.imp),ref:[x.form,...x.nums.filter(n=>n!==x.form)].join(' ')+' · '+x.name,man:''};CP.pagos.push(p);cpCross();at(p);return 'pago'}
  const ex=x.form&&CP.rows.find(r=>cpDig(r.form+' '+r.doc).includes(x.form));const imp=riU(x.imp);
  const base={imp,per:x.per,fp:x.fp,venc:x.venc,vr:x.cas&&+x.val===x.cas[130]+x.cas[134]&&x.cas[134]?`=${x.cas[130]}+${x.cas[134]}`:x.val};
- if(ex){const dif=[];for(const [k,v] of Object.entries(base)){if(!v)continue;if(!ex[k])ex[k]=v;else if(String(ex[k])!==String(v)&&!(k==='vr'&&cpEval(ex[k]).v===cpEval(v).v))dif.push(`${k==='vr'?'valor':k==='fp'?'presentación':k==='venc'?'vencimiento':k==='per'?'periodo':k}: PDF ${k==='vr'?nf.format(cpEval(v).v||0):v}`)}if(x.fpag&&!ex.fpag){ex.fpag=x.fpag;ex.est='PAGADO'}if(dif.length)ex.obs=((ex.obs?ex.obs+' · ':'')+'Revisar, '+dif.join(', ')).slice(0,300);cpSave();at(ex);return dif.length?'dif':'act'}
- const nr={id:cpId(),doc:'',form:cpFormTxt({...x,imp}),...base,san:'',fpag:x.fpag||'',int:'',pag:'',est:x.fpag?'PAGADO':'PENDIENTE',obs:'Importada de '+x.name};CP.rows.push(nr);cpSave();at(nr);return 'nueva'}
+ if(ex){const dif=[];for(const [k,v] of Object.entries(base)){if(!v)continue;if(!ex[k])ex[k]=v;else if(String(ex[k])!==String(v)&&!(k==='vr'&&cpEval(ex[k]).v===cpEval(v).v))dif.push(`${k==='vr'?'valor':k==='fp'?'presentación':k==='venc'?'vencimiento':k==='per'?'periodo':k}: PDF ${k==='vr'?nf.format(cpEval(v).v||0):v}`)}if(x.fpag&&!ex.fpag){ex.fpag=x.fpag;ex.est='PAGADO'}if(dif.length)ex.obs=((ex.obs?ex.obs+' · ':'')+'Revisar, '+dif.join(', ')).slice(0,300);cpCross();at(ex);return dif.length?'dif':'act'}
+ const nr={id:cpId(),doc:'',form:cpFormTxt({...x,imp}),...base,san:'',fpag:x.fpag||'',int:'',pag:'',est:x.fpag?'PAGADO':'PENDIENTE',obs:'Importada de '+x.name};CP.rows.push(nr);cpCross();at(nr);return 'nueva'}
 $('cp-pdf').addEventListener('change',async e=>{const fs=[...e.target.files];if(!fs.length)return;$('cp-msg').textContent=`Leyendo ${fs.length} PDF…`;let bad=0;
  for(const f of fs){const ab=await f.arrayBuffer();try{const t=await cpPdfText(new Uint8Array(ab.slice(0)));CP.rev.push({...cpPdfParse(t,f.name),buf:ab})}catch(x){bad++;CP.rev.push({id:cpId(),name:f.name,kind:'dec',imp:'',form:'',nums:[],per:'',fp:'',venc:'',val:'',fpag:'',amts:[],ok:false,txt:0,buf:ab});$('cp-msg').textContent='No pude leer '+f.name+': '+(x.message||x)}}
  if(!bad)$('cp-msg').textContent=`Leí ${fs.length} PDF. Revisa los datos abajo y agrégalos.`;e.target.value='';$('cp-rev').innerHTML=cpRevHtml();$('cp-rev').scrollIntoView({block:'start',behavior:'smooth'})});
