@@ -225,6 +225,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
   <form class="load" id="loadf">
    <label>Balance de prueba del periodo (SIIMED)<small id="f1n">Sin cargar</small><input type="file" id="f1" accept=".xlsx,.xls,.csv"></label>
    <label>Balance comparativo año anterior<small id="f2n">Sin cargar</small><input type="file" id="f2" accept=".xlsx,.xls,.csv"></label>
+   <label>O tómalo del historial<select id="f2h"><option value="">Elige un corte guardado…</option></select></label>
    <div class="row2">
     <label>Corte actual<input type="date" id="d1" value="2026-10-31"></label>
     <label>Corte comparativo<input type="date" id="d2" value="2025-10-31"></label>
@@ -1820,7 +1821,7 @@ async function histOpen(key){
   if(!d)throw new Error('no se encontró el archivo');
   if(t==='eeff'){S.cur=d.cur;S.prv=d.prv||{rows:[],name:''};LS.set('cur',S.cur);LS.set('prv',S.prv);if(d.nc){S.nc=d.nc;LS.set('nc2',d.nc)}if(d.sig){S.sig=d.sig;LS.set('sig',d.sig)}if(d.unit){S.unit=d.unit;LS.set('unit',d.unit)}if(d.ipc!=null){S.ipc=d.ipc;LS.set('ipc',d.ipc)}
    for(const [k,v] of Object.entries(d.notes||{}))LS.set(k,v);$('d1').value=d.d1;$('d2').value=d.d2;LS.set('d1',d.d1);LS.set('d2',d.d2);
-   $('f1n').textContent='Cargado del historial: '+(S.cur.name||it.tit);$('f2n').textContent=S.prv.name?'Cargado del historial: '+S.prv.name:'Sin cargar';all();cfgUI();window.scrollTo({top:0,behavior:'smooth'})}
+   $('f1n').textContent='Cargado del historial: '+(S.cur.name||it.tit);$('f2n').textContent=S.prv.name?'Cargado del historial: '+S.prv.name:'Sin cargar';if(S.prv.rows&&S.prv.rows.length)S.prv.per=S.prv.per||d.d2.slice(0,7);all();cfgUI();if(!(S.prv.rows&&S.prv.rows.length))histPrvAuto();window.scrollTo({top:0,behavior:'smooth'})}
   else{RI.bal=d.bal;RI.ret=d.ret;RI.aux=d.aux;RI.det=d.det||[];RI.cfg=Object.assign(RI.cfg,d.cfg||{});LS.set('ri.bal',RI.bal);LS.set('ri.ret',RI.ret);LS.set('ri.aux',RI.aux);LS.set('ri.cfg',RI.cfg);
    $('ri-y').value=d.y;$('ri-m').value=d.m;LS.set('ri.per',{y:+d.y,m:+d.m});LS.set('ri.fu.'+riPerKey(),d.fu||{});if(RI.aux)riDB('put',{per:RI.aux.per,name:RI.aux.name,rows:RI.det});
    for(const [id,x] of [['ri-f1n',RI.bal],['ri-f2n',RI.ret],['ri-f3n',RI.aux]])$(id).textContent=x?'Cargado del historial: '+x.name:'Sin cargar';riCfgUI();riView();$('sub-ri').scrollIntoView({behavior:'smooth'})}
@@ -1832,8 +1833,14 @@ async function histPrvAuto(){try{
  const d=HIST.src==='gh'?await (async()=>{const f=await ghGet(`historial/archivo/${it.file}.enc.json`);return f?histDec(f.u):null})():await kvDB('get','hist:'+it.file);if(!d||!d.cur)return;
  S.prv={rows:d.cur.rows,name:d.cur.name||it.tit,per:tp,hist:it.file};LS.set('prv',S.prv);$('d2').value=d.d1;LS.set('d2',d.d1);
  $('f2n').textContent='Tomado del historial: '+it.tit;$('msg').textContent='Comparativo tomado del historial: '+it.tit+'.';all();cfgUI()}catch(e){}}
+async function histPrvFill(){const sel=$('f2h');if(!sel)return;await histLoadIdx();const L=Object.entries(HIST.idx||{}).filter(([,x])=>x.t==='eeff').sort((a,b)=>b[1].per.localeCompare(a[1].per));
+ const cur=S.prv&&S.prv.hist;sel.innerHTML='<option value="">'+(L.length?'Elige un corte guardado…':'No hay cortes en el historial')+'</option>'+L.map(([k,x])=>`<option value="${esc(k)}"${x.file===cur?' selected':''}>${esc(x.tit.replace('Estados financieros al ','Corte al '))}</option>`).join('')}
+async function histPrvLoad(key){const it=(HIST.idx||{})[key];if(!it)return;$('msg').textContent='Trayendo '+it.tit+' del historial…';
+ try{const d=HIST.src==='gh'?await (async()=>{const f=await ghGet(`historial/archivo/${it.file}.enc.json`);return f?histDec(f.u):null})():await kvDB('get','hist:'+it.file);if(!d||!d.cur)throw new Error('no se encontró el archivo');
+  S.prv={rows:d.cur.rows,name:d.cur.name||it.tit,per:it.per,hist:it.file};LS.set('prv',S.prv);$('d2').value=d.d1;LS.set('d2',d.d1);$('f2n').textContent='Tomado del historial: '+it.tit;$('msg').textContent='Comparativo tomado del historial: '+it.tit+'.';all();cfgUI()}
+ catch(e){$('msg').textContent='No se pudo traer del historial: '+(e.message||e)}}
 function histMsg(t,m){const e=$('h-'+t+'-msg');if(e)e.textContent=m}
-async function histView(t){const box=$('h-'+t+'-list');if(!box)return;await histLoadIdx();
+async function histView(t){const box=$('h-'+t+'-list');if(!box)return;await histLoadIdx();if(t==='eeff')histPrvFill();
  const L=Object.entries(HIST.idx||{}).filter(([,x])=>x.t===t).sort((a,b)=>b[1].per.localeCompare(a[1].per));
  const where=HIST.src==='gh'?'Se guarda cifrado en la nube: lo ves desde cualquier equipo al entrar con la clave.':HIST.src==='err'?'No se pudo leer el historial de la nube ('+esc(HIST.err||'')+').':'Sin conexión a la nube: el historial queda solo en este navegador.';
  $('h-'+t+'-src').textContent=where;
@@ -1842,6 +1849,7 @@ for(const t of ['eeff','reteica']){const p=$('h-'+t);if(!p)continue;p.addEventLi
  p.addEventListener('toggle',()=>{if(p.open)histView(t)})}
 
 function clrBtn(id,fn){const b=$(id);if(!b)return;const t0=b.textContent;b.addEventListener('click',()=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Limpiar? Confirmar';setTimeout(()=>{delete b.dataset.ok;b.textContent=t0},4000);return}delete b.dataset.ok;b.textContent=t0;fn()})}
+$('f2h').addEventListener('change',e=>{if(e.target.value)histPrvLoad(e.target.value)});
 clrBtn('eclr',()=>{S.cur={rows:[],name:''};S.prv={rows:[],name:''};try{localStorage.removeItem('emco.cur');localStorage.removeItem('emco.prv')}catch(x){}for(const id of ['f1','f2'])$(id).value='';$('f1n').textContent='Sin cargar';$('f2n').textContent='Sin cargar';all();cfgUI();$('msg').textContent='Archivos quitados. Lo guardado en el historial sigue disponible abajo.'});
 clrBtn('cp-clr',()=>{CP.rev=[];$('cp-rev').innerHTML='';for(const id of ['cp-imp','cp-pdf','cp-pimp'])if($(id))$(id).value='';$('cp-msg').textContent='Carga limpia. Tus declaraciones y pagos siguen guardados.'});
 
