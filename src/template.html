@@ -155,7 +155,7 @@ table.ri td.w,table.ri th.w{width:22%}
 .cpt select.est{font-weight:700;border-radius:99px;min-width:8.5em}.cpt select.e-PAGADO{background:color-mix(in srgb,var(--grs) 18%,var(--bg));color:var(--gr)}.cpt select.e-PENDIENTE{background:color-mix(in srgb,var(--warn) 16%,var(--bg));color:var(--warn)}.cpt select.e-INEFICAZ{background:color-mix(in srgb,var(--bad) 14%,var(--bg));color:var(--bad)}.cpt select.e-PAGOPARCIAL{background:color-mix(in srgb,var(--nv) 12%,var(--bg));color:var(--ac)}
 .cpt tr.grp td{background:var(--nv);color:#fff;font-weight:700;padding:0;border-left:4px solid var(--grs)}
 .cpt .gtg{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;cursor:pointer;font-weight:700;color:#fff}.cpt .gtg:hover{background:rgba(255,255,255,.08)}.cpt .gtg:focus-visible{outline:2px solid var(--grs);outline-offset:-2px}.cpt .gtg .car{display:inline-block;width:1em}.cpt .gtg .gsm{margin-left:auto;font-weight:600;opacity:.9}.dbst{font-size:.85em;color:var(--mut,#667);margin:4px 0}.dbst.ok{color:var(--grs)}.dbst.w{color:#9a6a00}.dbst.e{color:#b3261e}
-.cplogin{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:12px;margin:8px 0;border:1px solid var(--grs);border-left:5px solid var(--grs);border-radius:8px;background:color-mix(in srgb,var(--grs) 8%,var(--bg))}.cplogin b{flex-basis:100%;color:var(--nv)}.cplogin label{display:flex;flex-direction:column;font-size:.85em;gap:3px}#cp-logout{all:unset;cursor:pointer;font-size:.8em;color:var(--nv);text-decoration:underline}
+html.locked body>*:not(#pflock){display:none!important}#pflock{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:linear-gradient(135deg,#05317e,#0a4bb0 60%,#5aae22)}.pfl{background:#fff;border-radius:16px;padding:32px 36px;width:min(380px,90vw);display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center}.pfl h1{font-size:1.25em;color:#05317e;margin:0}.pfl p{margin:0;color:#556}.pfli{height:64px;object-fit:contain;margin:0 auto}.pfl input[type=password]{padding:10px 12px;border:1px solid #c5cde0;border-radius:8px;font-size:1em}.pflr{font-size:.85em;color:#556;display:flex;gap:6px;justify-content:center;align-items:center}.pfle{color:#b3261e;min-height:1.2em;font-size:.9em}.pfsal{margin-left:auto;background:transparent;border:1px solid rgba(255,255,255,.5);color:inherit;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:.85em}
 .cpcol{display:flex;gap:6px;justify-content:flex-end;margin:4px 0 6px}.cpcol .cpcb{padding:4px 10px;font-size:.85em}
 .cpt tr.sub td{font-weight:700;background:var(--pan);color:var(--ac);padding:6px 4px}.cpt tr.t td{font-weight:800;background:color-mix(in srgb,var(--grs) 16%,var(--bg));color:var(--ac);border-top:2px solid var(--grs);padding:8px 4px}
 .cpt td.fm small.cl{display:block;font-size:12px;line-height:1.35;color:var(--mut);padding:2px 5px 4px;max-width:26em;white-space:normal}.cpt td.fm small.cl.e{color:var(--bad)}.cpt td.fm small.cl.w{color:var(--warn)}.cpt td.fm small.cl b{color:var(--ac)}
@@ -205,6 +205,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
   <button type="button" role="tab" data-m="supersalud" aria-selected="false">Supersalud FT<span class="pr">pronto</span></button>
   <button type="button" role="tab" data-m="exogena" aria-selected="false">Exógena<span class="pr">pronto</span></button>
  </nav>
+ <button type="button" id="pf-salir" class="pfsal" hidden title="Cierra la sesión en este equipo">Cerrar sesión</button>
 </div></div>
 <div class="mod" id="m-estados">
 <div class="hero band"><div class="wrap"><p class="kick">Módulo 1</p><h1>Estados financieros</h1><p class="sub">Empresa Cooperativa de Servicios de Salud Emcosalud · NIT 800.006.150-6 · Vigilado Supersalud · NIIF para Pymes</p></div></div>
@@ -279,7 +280,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
     <label>Importar cuadro en Excel<small>Tu cuadro de control o uno exportado desde aquí. Reemplaza lo que hay; puedes deshacer.</small><input type="file" id="cp-imp" accept=".xlsx,.xls"></label>
     <label>Importar declaraciones o pagos en PDF<small>Formulario 350, 300, ReteICA, recibo 490 o soporte del banco. Puedes elegir varios a la vez; antes de agregarlos te muestro lo que leí.</small><input type="file" id="cp-pdf" accept=".pdf" multiple></label>
     <div class="dl"><button type="button" class="gr" id="cp-exp">Exportar a Excel</button><button type="button" id="cp-undo" hidden>Deshacer</button></div>
-    <div class="msg" id="cp-msg" role="status"></div><div class="dbst" id="cp-dbst" role="status">Los datos se guardan en este navegador.</div><button type="button" id="cp-logout" class="lnk" hidden></button><div id="cp-login" class="cplogin" hidden></div>
+    <div class="msg" id="cp-msg" role="status"></div><div class="dbst" id="cp-dbst" role="status">Los datos se guardan en este navegador.</div>
    </form>
   </div>
   <div id="cp-rev"></div>
@@ -1386,8 +1387,8 @@ function cpDbPush(){if(!CPDB.ok)return;clearTimeout(CPDB.t);CPDB.t=setTimeout(()
   if(bad)cpDbStat(bad.code==='invalid_argument'?'No tienes permiso para guardar cambios en la nube: los cambios quedan solo en este navegador.':'No se pudo guardar en la nube ('+(bad.message||bad.code||bad)+'). Los cambios siguen en este navegador.','e');
   else cpDbStat('Guardado en la nube · '+new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}),'ok')})},700)}
 function cpDbList(c){return new Promise((res,rej)=>{let un=null;un=CPDB.db.collection(c).onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache)return;try{un&&un()}catch(e){}res(s.docs.map(d=>({...d.data()})))},e=>rej(e))})}
-async function cpDbInit(){let db=null;if(window.claude&&window.claude.use){try{db=await window.claude.use('db')}catch(e){}}
- if(db){CPDB.db=db;try{CPDB.as=await window.claude.use('assets')}catch(e){}}else{const S=await sbInit();if(!S)return;CPDB.db=S.db;CPDB.as=S.as;CPDB.sb=1}
+async function cpDbInit(){let db=null;if(!PF.gh&&window.claude&&window.claude.use){try{db=await window.claude.use('db')}catch(e){}}
+ const S=ghInit();if(S){CPDB.db=S.db;CPDB.as=S.as;CPDB.gh=1}else if(db){CPDB.db=db;try{CPDB.as=await window.claude.use('assets')}catch(e){}}else return;
  cpDbStat('Cargando el historial guardado en la nube…','w');let tm=setTimeout(()=>cpDbStat('La nube no responde todavía; mientras tanto ves lo guardado en este navegador.','w'),10000);
  let rows,pagos,cfg;try{[rows,pagos,cfg]=await Promise.all([cpDbList('cprows'),cpDbList('cppagos'),cpDbList('cpcfg')])}catch(e){clearTimeout(tm);cpDbStat('No se pudo leer la nube ('+(e.message||e.code||e)+'). Se usa lo guardado en este navegador.','e');return}
  clearTimeout(tm);const strip=a=>a.sort((x,y)=>(x.o??0)-(y.o??0)).map(x=>{const y={...x};delete y.o;return y});
@@ -1398,26 +1399,44 @@ async function cpDbInit(){let db=null;if(window.claude&&window.claude.use){try{d
   rows.forEach(r=>{CPDB.last['r/'+r.id]=JSON.stringify(r)});pagos.forEach(p=>{CPDB.last['p/'+p.id]=JSON.stringify(p)});if(c)CPDB.last['c/main']=JSON.stringify(c)}
  LS.set('cp.dbsync',true);CPDB.ok=true;LS.set('cp.rows',CP.rows);LS.set('cp.pagos',CP.pagos);LS.set('cp.fc',CP.fc);LS.set('cp.cfg',CPC);
  cpDbStat('Historial guardado en la nube: se conserva al volver a entrar y lo ve tu equipo.','ok');cpRefresh();cpDbPush();cpDbPdfUp()}
-/* Supabase: guardado para el enlace de GitHub Pages (fuera de Claude). Dirección y clave pública del proyecto de EMCOSALUD. */
-const SB={url:'',key:''};
-function sbLib(){return window.supabase?Promise.resolve(window.supabase):new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js';s.onload=()=>res(window.supabase);s.onerror=()=>rej(new Error('No se pudo cargar la conexión a la base de datos'));document.head.appendChild(s)})}
-function sbLogin(cl){return new Promise(res=>{const b=$('cp-login');b.hidden=false;b.innerHTML=`<b>Ingresa para ver el historial guardado del equipo</b><label>Correo<input type="email" id="sb-em" autocomplete="username"></label><label>Contraseña<input type="password" id="sb-pw" autocomplete="current-password"></label><button type="button" class="pri" id="sb-go">Entrar</button><span class="cap" id="sb-msg"></span>`;
- const go=async()=>{$('sb-msg').textContent='Ingresando…';const {data,error}=await cl.auth.signInWithPassword({email:$('sb-em').value.trim(),password:$('sb-pw').value});if(error){$('sb-msg').textContent='No se pudo ingresar: revisa el correo y la contraseña.';return}b.hidden=true;b.innerHTML='';res(data.session)};
- $('sb-go').onclick=go;$('sb-pw').onkeydown=e=>{if(e.key==='Enter')go()}})}
-async function sbInit(){if(!SB.url||!SB.key)return null;let lib;try{lib=await sbLib()}catch(e){cpDbStat(e.message+'. Los datos quedan en este navegador.','e');return null}
- const cl=lib.createClient(SB.url,SB.key);let {data:{session}}=await cl.auth.getSession();if(!session){cpDbStat('Ingresa con tu correo para cargar el historial.','w');session=await sbLogin(cl)}
- const who=session.user&&session.user.email||'';const out=$('cp-logout');if(out){out.hidden=false;out.textContent='Salir ('+who+')';out.onclick=async()=>{await cl.auth.signOut();location.reload()}}
- const er=e=>({code:/JWT|auth|permission|policy/i.test(e.message||'')?'invalid_argument':'unavailable',message:e.message});
- const db={collection:c=>({doc:id=>({set:async v=>{const {error}=await cl.from('cp_docs').upsert({col:c,id,body:v,updated_at:new Date().toISOString(),updated_by:who});if(error)throw er(error)},delete:async()=>{const {error}=await cl.from('cp_docs').delete().eq('col',c).eq('id',id);if(error)throw er(error)}}),
-  onSnapshot:(n,e)=>{cl.from('cp_docs').select('id,body').eq('col',c).range(0,9999).then(({data,error})=>error?e(er(error)):n({metadata:{fromCache:false},docs:(data||[]).map(x=>({id:x.id,data:()=>x.body}))}));return ()=>{}}})};
- const as={upload:async bl=>{const p=new Date().toISOString().slice(0,10)+'/'+cpId()+cpId()+'.pdf';const {error}=await cl.storage.from('soportes').upload(p,bl,{contentType:'application/pdf'});if(error)throw er(error);return {id:'sb:'+p}},
-  get:async id=>{const {data,error}=await cl.storage.from('soportes').download(id.slice(3));if(error)throw er(error);return data.arrayBuffer()}};
+/* Clave de acceso y guardado cifrado en un repositorio privado de GitHub (sirve igual en GitHub Pages y en Claude). */
+const PFLOCK=null;/*PFLOCK*/
+const PF={key:null,gh:null};
+const b64e=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function pfKey(pw){const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64d(PFLOCK.s),iterations:PFLOCK.n,hash:'SHA-256'},m,{name:'AES-GCM',length:256},true,['encrypt','decrypt'])}
+async function pfDec(key,o){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(o.i)},key,b64d(o.c)))}
+async function pfEnc(key,u){const iv=crypto.getRandomValues(new Uint8Array(12));return {i:b64e(iv),c:b64e(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,u))}}
+async function pfOpen(key){const cfg=JSON.parse(new TextDecoder().decode(await pfDec(key,PFLOCK)));PF.key=key;PF.gh=cfg;document.documentElement.classList.remove('locked');const l=$('pflock');if(l)l.remove()}
+function pfLock(){return new Promise(res=>{if(!PFLOCK){res(false);return}
+ (async()=>{try{const r=localStorage.getItem('emco.pfkey');if(r){const k=await crypto.subtle.importKey('raw',b64d(r),{name:'AES-GCM'},true,['encrypt','decrypt']);await pfOpen(k);res(true);return}}catch(e){try{localStorage.removeItem('emco.pfkey')}catch(_){}}
+  document.documentElement.classList.add('locked');const d=document.createElement('div');d.id='pflock';d.innerHTML=`<form class="pfl" id="pflf"><img src="${(document.querySelector('.brand img')||{}).src||''}" alt="" class="pfli"><h1>Plataforma financiera EMCOSALUD</h1><p>Ingresa la clave del equipo.</p><input type="password" id="pflp" autocomplete="current-password" aria-label="Clave" placeholder="Clave" required><label class="pflr"><input type="checkbox" id="pflk" checked> Recordar en este equipo</label><button type="submit" class="pri">Entrar</button><p class="pfle" id="pfle" role="alert"></p></form>`;document.body.appendChild(d);$('pflp').focus();
+  $('pflf').onsubmit=async e=>{e.preventDefault();$('pfle').textContent='Verificando…';const rem=$('pflk').checked;try{const k=await pfKey($('pflp').value);await pfOpen(k);if(rem)localStorage.setItem('emco.pfkey',b64e(await crypto.subtle.exportKey('raw',k)));res(true)}catch(x){$('pfle').textContent='Clave incorrecta.'}}})()})}
+function pfSalir(){try{localStorage.removeItem('emco.pfkey')}catch(e){}location.reload()}
+/* API de GitHub */
+async function ghReq(path,opt={}){const g=PF.gh;const r=await fetch(`https://api.github.com/repos/${g.repo}/${path}`,{...opt,headers:{Authorization:'Bearer '+g.tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.headers||{})}});return r}
+async function ghGet(p){const r=await ghReq('contents/'+p+'?ref=main');if(r.status===404)return null;if(!r.ok)throw {code:'unavailable',message:'GitHub '+r.status};const j=await r.json();let c=j.content;if(!c||j.encoding==='none'){const b=await ghReq('git/blobs/'+j.sha);if(!b.ok)throw {code:'unavailable',message:'GitHub '+b.status};c=(await b.json()).content}return {sha:j.sha,u:b64d(c.replace(/\s/g,''))}}
+async function ghPut(p,u,sha,msg){const r=await ghReq('contents/'+p,{method:'PUT',body:JSON.stringify({message:msg,content:b64e(u),branch:'main',...(sha?{sha}:{})})});if(r.status===409||r.status===422)return {conflict:true};if(!r.ok)throw {code:r.status===401||r.status===403?'invalid_argument':'unavailable',message:'GitHub '+r.status};return {sha:(await r.json()).content.sha}}
+const GHF='historial/control-pagos.enc.json';
+async function ghLoad(){const f=await ghGet(GHF);if(!f)return {sha:null,st:{}};const o=JSON.parse(new TextDecoder().decode(f.u));return {sha:f.sha,st:JSON.parse(new TextDecoder().decode(await pfDec(PF.key,o)))}}
+function ghInit(){if(!PF.gh)return null;const G={st:null,sha:null,ops:[],t:0,busy:null};
+ const flush=async()=>{if(G.busy)return G.busy;G.busy=(async()=>{for(let i=0;i<4&&G.ops.length;i++){const ops=G.ops.splice(0);const ap=st=>{for(const o of ops){const c=st[o.c]=st[o.c]||{};if(o.v===undefined)delete c[o.id];else c[o.id]=o.v}};ap(G.st);
+   const u=new TextEncoder().encode(JSON.stringify(await pfEnc(PF.key,new TextEncoder().encode(JSON.stringify(G.st)))));
+   let r;try{r=await ghPut(GHF,u,G.sha,'Historial control de pagos')}catch(e){G.ops.unshift(...ops);cpDbStat(e.code==='invalid_argument'?'GitHub rechazó el guardado: el token venció o no tiene permiso. Los cambios siguen en este navegador.':'No se pudo guardar en la nube ('+e.message+'). Se reintentará con el próximo cambio.','e');break}
+   if(r.conflict){const L=await ghLoad();G.st=L.st;G.sha=L.sha;ap(G.st);G.ops.unshift(...ops);continue}
+   G.sha=r.sha;cpDbStat('Guardado en la nube · '+new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}),'ok')}G.busy=null})();return G.busy};
+ const q=(c,id,v)=>{G.ops.push({c,id,v});clearTimeout(G.t);G.t=setTimeout(flush,1500)};
+ const db={collection:c=>({doc:id=>({set:async v=>q(c,id,v),delete:async()=>q(c,id,undefined)}),
+  onSnapshot:(n,e)=>{(async()=>{try{if(!G.st){const L=await ghLoad();G.st=L.st;G.sha=L.sha}n({metadata:{fromCache:false},docs:Object.entries(G.st[c]||{}).map(([id,v])=>({id,data:()=>v}))})}catch(x){e(x)}})();return ()=>{}}})};
+ const as={upload:async bl=>{const p='soportes/'+new Date().toISOString().slice(0,7)+'/'+cpId()+cpId()+'.enc';const enc=await pfEnc(PF.key,new Uint8Array(await bl.arrayBuffer()));const r=await ghPut(p,new TextEncoder().encode(JSON.stringify(enc)),null,'Soporte PDF');if(r.conflict)throw {code:'unavailable',message:'conflicto'};return {id:'gh:'+p}},
+  get:async id=>{const f=await ghGet(id.slice(3));if(!f)throw {code:'unavailable',message:'no existe'};return (await pfDec(PF.key,JSON.parse(new TextDecoder().decode(f.u)))).buffer}};
+ window.addEventListener('beforeunload',e=>{if(G.ops.length){flush();e.preventDefault();e.returnValue=''}});
  return {db,as}}
 /* PDF: se suben a la nube para verlos desde cualquier equipo */
 async function cpAssetUp(f,buf){if(!CPDB.as||f.a)return false;try{const r=await CPDB.as.upload(new Blob([buf],{type:'application/pdf'}));f.a=r.id;return true}catch(e){if(e&&e.code==='unsupported_type')cpDbStat(String(e.message||'Tipo de archivo no permitido'),'e');return false}}
 async function cpDbPdfUp(){if(!CPDB.as)return;let n=0;for(const o of [...CP.rows,...CP.pagos])for(const f of o.files||[]){if(f.a)continue;const v=await kvDB('get',f.k);if(v&&v.data&&await cpAssetUp(f,v.data))n++}if(n){cpSave()}}
 function cpFileByK(k){for(const o of [...CP.rows,...CP.pagos])for(const f of o.files||[])if(f.k===k)return f;return null}
-async function cpGetPdf(k){const v=await kvDB('get',k);if(v)return v;const f=cpFileByK(k);if(f&&f.a){try{const r=/^sb:/.test(f.a)?(CPDB.as&&CPDB.as.get?{ok:true,arrayBuffer:()=>CPDB.as.get(f.a)}:{ok:false}):await fetch('/_blob/'+encodeURIComponent(f.a));if(r.ok){const data=await r.arrayBuffer();kvDB('put',k,{name:f.name,data});return {name:f.name,data}}}catch(e){}}return null}
+async function cpGetPdf(k){const v=await kvDB('get',k);if(v)return v;const f=cpFileByK(k);if(f&&f.a){try{const r=/^(sb|gh):/.test(f.a)?(CPDB.as&&CPDB.as.get?{ok:true,arrayBuffer:()=>CPDB.as.get(f.a)}:{ok:false}):await fetch('/_blob/'+encodeURIComponent(f.a));if(r.ok){const data=await r.arrayBuffer();kvDB('put',k,{name:f.name,data});return {name:f.name,data}}}catch(e){}}return null}
 
 async function cpVer(k,name){const v=await cpGetPdf(k);if(!v){$('cp-msg').textContent=CPDB.ok?'Ese PDF no se encontró: se cargó antes de activar el guardado en la nube, en otro navegador. Cárgalo de nuevo con + PDF.':'Ese PDF no está guardado en este navegador. Abre la plataforma desde Claude para ver los soportes guardados en la nube.';return}
  const url=URL.createObjectURL(new Blob([v.data],{type:'application/pdf'}));let d=$('cp-dlg');if(!d){d=document.createElement('div');d.id='cp-dlg';d.className='dlg';document.body.appendChild(d)}
@@ -1619,7 +1638,7 @@ const abh=()=>document.documentElement.style.setProperty('--abh',$('appbar').off
 goMod((location.hash||'').slice(1)||LS.get('mod','estados'));
 if(S.cur.name)$('f1n').textContent='Cargado: '+S.cur.name;if(S.prv.name)$('f2n').textContent='Cargado: '+S.prv.name;
 all();cfgUI();
-cpDbInit();if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DLN=d||null}).catch(()=>{});
+pfLock().then(ok=>{if(ok){const b=$('pf-salir');b.hidden=false;b.onclick=pfSalir}cpDbInit()});if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DLN=d||null}).catch(()=>{});
 }
 </script>
 </body>
