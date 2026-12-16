@@ -925,18 +925,21 @@ function riParseAux(buf,y,mo){
  const nm=XLSX.read(buf,{type:'array',bookSheets:true}).SheetNames,ord=[...nm.filter(n=>riU(n)==='DATOS'),...nm.filter(n=>riU(n)!=='DATOS')];
  for(const sn of ord){const wb=XLSX.read(buf,{type:'array',cellDates:true,dense:true,sheets:[sn]});const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});
   const hi=A.findIndex(r=>r&&r.some(x=>riU(x)==='CENTRO COSTO')&&r.some(x=>riU(x)==='CUENTA'));if(hi<0)continue;
-  const h=A[hi].map(riU),g=k=>h.indexOf(k),iS=g('SALDO'),iD=g('DEBITOS'),iC=g('CREDITOS'),iF=g('FECHA');
-  const agg={};let n=0,skip=0;
+  const h=A[hi].map(riU),g=k=>h.indexOf(k),iS=g('SALDO'),iD=g('DEBITOS'),iC=g('CREDITOS'),iF=g('FECHA'),cl=k=>{const i=g(k);return r=>i<0||r[i]==null?'':String(r[i]).trim()},cSC=cl('SUB CENTRO COSTO'),cTe=cl('TERCERO'),cNC=cl('NOMBRE CUENTA'),cCp=cl('COMPROBANTE'),cDe=cl('DETALLE');
+  const agg={},det=[];let n=0,skip=0;
   for(const r of A.slice(hi+1)){if(!r)continue;const c=String(r[g('CUENTA')]??'').trim();if(!/^\d+$/.test(c))continue;
-   let f=iF>=0?r[iF]:null;if(typeof f==='number'){const q=XLSX.SSF.parse_date_code(f);f=q?{y:q.y,m:q.m}:null}else if(f&&typeof f.getFullYear==='function')f={y:f.getFullYear(),m:f.getMonth()+1};else if(typeof f==='string'){const q=f.match(/(\d{4})[\/-](\d{1,2})|(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);f=q?(q[1]?{y:+q[1],m:+q[2]}:{y:+q[5],m:+q[4]}):null}else f=null;
+   let f=iF>=0?r[iF]:null,fd='';if(typeof f==='number'){const q=XLSX.SSF.parse_date_code(f);f=q?{y:q.y,m:q.m,d:q.d}:null}else if(f&&typeof f.getFullYear==='function'){const z=new Date(f.getTime()+43200000);f={y:z.getFullYear(),m:z.getMonth()+1,d:z.getDate()}}else if(typeof f==='string'){const q=f.match(/(\d{4})[\/-](\d{1,2})[\/-]?(\d{1,2})?|(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);f=q?(q[1]?{y:+q[1],m:+q[2],d:+(q[3]||0)}:{y:+q[6],m:+q[5],d:+q[4]}):null}else f=null;
+   if(f)fd=f.d?`${String(f.d).padStart(2,'0')}/${String(f.m).padStart(2,'0')}/${f.y}`:`${String(f.m).padStart(2,'0')}/${f.y}`;
    if(f&&y&&mo&&(f.y!==y||f.m!==mo)){skip++;continue}
    const k=riConc(c);if(!k)continue;const cc=String(r[g('CENTRO COSTO')]??'').trim();
    const val=iS>=0&&r[iS]!=null?riN(r[iS]):riN(r[iD])+(riN(r[iC])>0?-riN(r[iC]):riN(r[iC]));
-   ((agg[k]=agg[k]||{})[cc]=(agg[k][cc]||0)+val);n++}
-  if(n||skip)return {agg,n,skip,sheet:sn}}
+   ((agg[k]=agg[k]||{})[cc]=(agg[k][cc]||0)+val);n++;
+   if(RIC.some(q=>q.k===k&&q.t!=='no'))det.push([k,cc,cSC(r),cTe(r),c,cNC(r),cCp(r),fd,cDe(r),riN(r[iD]),riN(r[iC]),val])}
+  if(n||skip)return {agg,n,skip,sheet:sn,det}}
  throw new Error('no encontré las columnas CENTRO COSTO y CUENTA')}
 const riPerKey=()=>`${$('ri-y').value}-${String($('ri-m').value).padStart(2,'0')}`;
 const riFu=()=>LS.get('ri.fu.'+riPerKey(),{});
+function riDB(mode,val){return new Promise(res=>{try{const o=indexedDB.open('emco',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onerror=()=>res(null);o.onsuccess=()=>{try{const t=o.result.transaction('kv',mode==='get'?'readonly':'readwrite').objectStore('kv'),q=mode==='get'?t.get('ri.det'):t.put(val,'ri.det');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}}}catch(e){res(null)}})}
 const riIsN=cc=>{const nm=riU(String(cc).replace(/^[\d\s.,]*-\s*/,''));const w=nm.split(/[^A-Z0-9]+/);return String(RI.cfg.pal||'').split(/[,;]+/).map(riU).filter(Boolean).some(p=>w.includes(p)||(p.includes(' ')&&nm.includes(p)))};
 function riCalc(){
  const R={conc:[],ret:[],chk:[],ok:!!(RI.bal&&RI.bal.m)};if(!R.ok)return R;
@@ -1028,7 +1031,7 @@ async function riLoad(inp,kind,lab){const f=inp.files[0];if(!f)return;$('ri-msg'
  try{if(f.size>15e6)$('ri-msg').textContent=`Leyendo ${f.name} (${Math.round(f.size/1e6)} MB), puede tardar un minuto…`;await new Promise(r=>setTimeout(r,30));const buf=new Uint8Array(await f.arrayBuffer());
   if(kind==='bal'){const r=riParseBal(buf);RI.bal={m:r.m,per:r.per,name:f.name};LS.set('ri.bal',RI.bal);riSetPer(r.per);$(lab).textContent=`Cargado: ${f.name}${r.per?` · ${r.per.txt}`:''}`}
   else if(kind==='ret'){const r=riParseRet(buf);RI.ret={L:r.L,per:r.per,name:f.name};LS.set('ri.ret',RI.ret);if(!RI.bal)riSetPer(r.per);$(lab).textContent=`Cargado: ${f.name} · ${r.L.length} movimientos`}
-  else{const r=riParseAux(buf,+$('ri-y').value,+$('ri-m').value);RI.aux={agg:r.agg,n:r.n,skip:r.skip,name:f.name};LS.set('ri.aux',RI.aux);$(lab).textContent=`Cargado: ${f.name} · hoja ${r.sheet} · ${nf.format(r.n)} movimientos de ${RIMES[$('ri-m').value-1].toLowerCase()}`}
+  else{const r=riParseAux(buf,+$('ri-y').value,+$('ri-m').value);RI.aux={agg:r.agg,n:r.n,skip:r.skip,name:f.name,per:riPerKey()};LS.set('ri.aux',RI.aux);RI.det=r.det;riDB('put',{per:RI.aux.per,name:f.name,rows:r.det});$(lab).textContent=`Cargado: ${f.name} · hoja ${r.sheet} · ${nf.format(r.n)} movimientos de ${RIMES[$('ri-m').value-1].toLowerCase()}`}
   $('ri-msg').textContent='';riView()}catch(e){$('ri-msg').textContent='No se pudo leer el archivo: '+(e.message||e)}inp.value=''}
 function riXlsx(){const R=riCalc();if(!R.ok)throw new Error('carga primero el balance del mes');const wb=XLSX.utils.book_new(),mes=RIMES[$('ri-m').value-1],y=$('ri-y').value,cf=RI.cfg,h=riHead();
  const T=t=>[[ENT],[NIT],[t],[`Periodo: ${mes} de ${y} · Cifras en pesos colombianos`],[]];
@@ -1065,7 +1068,26 @@ function riXlsx(){const R=riCalc();if(!R.ok)throw new Error('carga primero el ba
   const s4=[...T('INGRESOS DEL MES POR CENTRO DE COSTO'),['CONCEPTO','CENTRO DE COSTO','MUNICIPIO','VALOR'],...rows];const d=XLSX.utils.aoa_to_sheet(s4);xs(d,{title:4,head:[5],nc:4,filter:5});
   rows.forEach((r,i)=>{const x=d[XLSX.utils.encode_cell({r:6+i,c:2})];if(x)x.s={...x.s,font:{name:'Arial',sz:9,bold:true,color:{rgb:r[2]==='NEIVA'?XC.nv:'2F6E0E'}},fill:{fgColor:{rgb:r[2]==='NEIVA'?XC.lb:XC.lg}},alignment:{horizontal:'center'}}});
   d['!cols']=[{wch:36},{wch:46},{wch:11},{wch:18}];XLSX.utils.book_append_sheet(wb,d,'INGRESOS POR CC')}
- const s5=[...T('VALIDACIONES DEL CÁLCULO'),['ESTADO','VALIDACIÓN'],...R.chk.map(x=>[x[0]==='e'?'Error':x[0]==='w'?'Revisar':'Correcto',x[1]])];const e=XLSX.utils.aoa_to_sheet(s5);xs(e,{title:4,head:[5],nc:2});e['!cols']=[{wch:12},{wch:120}];XLSX.utils.book_append_sheet(wb,e,'VALIDACIONES');
+ // DETALLE POR CONCEPTO (una hoja por concepto, como el papel de trabajo)
+ const AB={'VENTAS':'VEN','ESCUELA DE SALUD':'ESC','PARTICULARES':'PART','APROVECHAMIENTOS':'APR','DESCUENTOS COMERCIALES':'DESC','REINTEGRO DE OTROS COSTOS Y GASTOS':'REIN','RENDIMIENTOS FINANCIEROS':'REN','RECUPERACION CARTERA':'REC','RECOBROS':'RECOB','DONACIONES':'DON'};
+ const DT=RI.det||[],chkX=[];
+ if(RI.aux&&!DT.length)chkX.push(['w','El Excel no trae las hojas de detalle por concepto: vuelve a cargar el auxiliar de ingresos en este navegador.']);
+ for(const x of inc){const rows=DT.filter(d=>d[0]===x.k);if(!rows.length)continue;
+  const mun=d=>x.sp==='cc'?(riIsN(d[1])?'NEIVA':'FUERA'):x.sp==='man'?'REPARTO MANUAL':'NEIVA';
+  const sT=rows.reduce((a,d)=>a+d[11],0);
+  const s=[...T(`DETALLE ${x.k} · ${x.d}`),['RESUMEN','','Total del mes',r2(x.T),'Neiva',r2(x.N),'Fuera de Neiva',r2(x.F),'Autorretención',r2(x.ar)],[],
+   ['CENTRO COSTO','SUB CENTRO COSTO','TERCERO','CONCEPTO','CUENTA','NOMBRE CUENTA','COMPROBANTE','FECHA','DETALLE','DEBITOS','CREDITOS','SALDO','MUN'],
+   ...rows.map(d=>[d[1],d[2],d[3],d[0],+d[4]||d[4],d[5],d[6],d[7],d[8],r2(d[9]),r2(d[10]),r2(d[11]),mun(d)]),
+   ['TOTAL','','','','','','','',`${rows.length} movimientos`,r2(rows.reduce((a,d)=>a+d[9],0)),r2(rows.reduce((a,d)=>a+d[10],0)),r2(sT),'']];
+  const w=XLSX.utils.aoa_to_sheet(s),H=7,K={};K[5]='g';K[s.length-1]='t';
+  xs(w,{title:4,head:[H],kinds:K,nc:13,filter:H,fend:s.length-2});
+  for(const ci of [2,4,6,8]){const a=w[XLSX.utils.encode_cell({r:5,c:ci})];if(a)a.s={...a.s,font:{name:'Arial',sz:9,bold:true,color:{rgb:XC.nv}}}}
+  rows.forEach((d,i)=>{const a=w[XLSX.utils.encode_cell({r:H+1+i,c:12})];if(!a)return;const m=a.v,nv=m==='NEIVA',fu=m==='FUERA';a.s={...a.s,font:{name:'Arial',sz:9,bold:true,color:{rgb:nv?XC.nv:fu?'2F6E0E':XC.am}},fill:{fgColor:{rgb:nv?XC.lb:fu?XC.lg:XC.al}},alignment:{horizontal:'center'}}});
+  w['!cols']=[{wch:34},{wch:26},{wch:36},{wch:22},{wch:15},{wch:34},{wch:22},{wch:11},{wch:50},{wch:14},{wch:14},{wch:15},{wch:11}];
+  w['!freeze']={xSplit:0,ySplit:H+1};
+  XLSX.utils.book_append_sheet(wb,w,AB[x.k]||x.k.slice(0,28));
+  if(Math.abs(sT+x.T)>=1)chkX.push(['w',`Hoja ${AB[x.k]||x.k}: el detalle suma $${nf.format(Math.round(-sT))} y el balance $${nf.format(Math.round(x.T))}.`])}
+ const s5=[...T('VALIDACIONES DEL CÁLCULO'),['ESTADO','VALIDACIÓN'],...[...R.chk,...chkX].map(x=>[x[0]==='e'?'Error':x[0]==='w'?'Revisar':'Correcto',x[1]])];const e=XLSX.utils.aoa_to_sheet(s5);xs(e,{title:4,head:[5],nc:2});e['!cols']=[{wch:12},{wch:120}];XLSX.utils.book_append_sheet(wb,e,'VALIDACIONES');
  return new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array'}))}
 function riPdf(){const R=riCalc();if(!R.ok)throw new Error('carga primero el balance del mes');
  const doc=new window.jspdf.jsPDF({unit:'pt',format:'letter'}),W=doc.internal.pageSize.getWidth(),cf=RI.cfg,h=riHead(),n=x=>x==null?'':nf.format(Math.round(x)),X0=30,X1=W-30,FW=X1-X0;
@@ -1128,6 +1150,7 @@ $('ri-cfgf').addEventListener('change',e=>{const k=e.target.id.slice(4);const nu
 async function riSave(kind){try{$('ri-msg').textContent='Generando archivo…';const p=`${$('ri-y').value}-${String($('ri-m').value).padStart(2,'0')}`;await saveFile(kind==='x'?`PT_ReteICA_Neiva_${p}.xlsx`:`Borrador_ReteICA_Neiva_${p}.pdf`,kind==='x'?riXlsx():riPdf());$('ri-msg').textContent='Archivo descargado.'}catch(e){$('ri-msg').textContent=e&&e.code==='declined'?'Descarga cancelada.':'No se pudo generar: '+(e.message||e.code||e)}}
 $('ri-bx').addEventListener('click',()=>riSave('x'));$('ri-bp').addEventListener('click',()=>riSave('p'));
 riCfgUI();riView();
+if(RI.aux)riDB('get').then(v=>{if(v&&v.rows&&RI.aux&&v.name===RI.aux.name)RI.det=v.rows});
 
 const MODS=['estados','impuestos','supersalud','exogena'];
 function goMod(m,push){if(!MODS.includes(m))m='estados';for(const x of MODS){$('m-'+x).hidden=x!==m}for(const b of $('mods').querySelectorAll('button'))b.setAttribute('aria-selected',b.dataset.m===m);LS.set('mod',m);if(push&&location.hash!=='#'+m)try{history.replaceState(null,'','#'+m)}catch(e){}if(m==='estados')requestAnimationFrame(drawWF);if(push)window.scrollTo(0,0)}
