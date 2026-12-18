@@ -97,7 +97,7 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;fill:var(--ink);fo
 .checks li.w::before{background:var(--warn)}
 .checks li.e::before{background:var(--bad)}
 .tabs{display:flex;gap:4px;border-bottom:3px solid var(--nv);overflow-x:auto;position:sticky;top:var(--abh,72px);background:var(--bg);z-index:3}
-.tabs button{border:0;border-radius:6px 6px 0 0;background:none;white-space:nowrap;font-weight:600;color:var(--mut)}
+.tabs button{flex:none;border:0;border-radius:6px 6px 0 0;background:none;white-space:nowrap;font-weight:600;color:var(--mut)}
 .tabs button[aria-selected=true]{background:var(--nv);color:#fff}
 .doc{max-width:1000px;margin:26px auto 0}
 .hd{text-align:center;margin-bottom:16px}
@@ -215,6 +215,33 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
 .edbar{display:flex;gap:12px;align-items:center;margin:0 0 10px;flex-wrap:wrap}.evx{width:100%;min-width:120px;text-align:right;font:inherit;font-variant-numeric:tabular-nums;padding:2px 6px;border:1px solid var(--ln);border-radius:4px;background:var(--bg);color:var(--ink)}.evx.adj,td.adj{background:color-mix(in srgb,var(--grs) 18%,transparent);font-weight:700}
 .aaw{display:flex;gap:4px;align-items:center;justify-content:flex-end}.aaw .evx{min-width:96px;width:110px}.aaw .aeq{min-height:28px;padding:0 8px;font-size:12px;border-color:var(--grs);color:var(--gr);white-space:nowrap}
 .plpt select{min-width:160px;font:inherit;padding:2px 4px}.plpt .evx{min-width:110px}.plpt button{padding:3px 10px;font-size:12px}.plpadd input,.plpadd select{font:inherit;padding:6px 8px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--ink)}
+
+/* módulo de estados: los estados primero, cargue minimizable */
+#m-estados .hero.band{padding-top:16px;padding-bottom:16px}#m-estados .hero p.sub{margin:4px 0 0;font-size:14px}#m-estados .hero h1{font-size:clamp(24px,2.6vw,32px);margin:0}#m-estados .hero .kick{margin-bottom:2px}
+.eh.band{padding-top:18px;padding-bottom:4px}
+.ebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+.ebar .hl{margin:0;font-size:clamp(20px,2.2vw,28px);flex:1 1 26em}
+.ebar .edl{margin:0;flex:0 1 auto}
+.ld{margin-top:14px;border:1px solid var(--ln);border-left:5px solid var(--grs);border-radius:10px;background:var(--pan)}
+.ld>summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 14px;cursor:pointer;user-select:none}
+.ld>summary::-webkit-details-marker{display:none}
+.ldt{font-weight:700;color:var(--nv);font-size:14px;letter-spacing:.02em;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--ln);background:var(--bg);color:var(--mut);white-space:nowrap;max-width:22em;overflow:hidden;text-overflow:ellipsis}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:#c3cad6;flex:none}
+.chip.ok{color:var(--ink);border-color:color-mix(in srgb,var(--grs) 45%,transparent);background:color-mix(in srgb,var(--grs) 10%,transparent)}
+.chip.ok::before{background:var(--grs)}
+.chip.cut{color:#fff;background:var(--nv);border-color:var(--nv);font-weight:600}.chip.cut::before{display:none}
+.ldb{margin-left:auto;font-size:13px;font-weight:600;color:var(--nv);border:1px solid var(--nv);border-radius:8px;padding:5px 12px;white-space:nowrap}
+.ldb::after{content:" ▾"}.ld[open] .ldb::after{content:" ▴"}
+.ld .ldb .c,.ld[open] .ldb .o{display:none}.ld[open] .ldb .c{display:inline}
+.ld:not([open])>summary:hover .ldb{background:var(--nv);color:#fff}
+.ldf{border:0;border-top:1px solid var(--ln);border-radius:0 0 10px 10px;background:transparent;padding:14px}
+.ldg{display:grid;grid-template-columns:repeat(auto-fit,minmax(15.5em,1fr));gap:12px}
+.ldg label{background:var(--bg);border:1px dashed var(--ln);border-radius:8px;padding:10px 12px;align-content:start}
+.ldr{display:flex;flex-wrap:wrap;align-items:end;gap:12px}.ldr .row2{flex:1 1 26em}
+.eh .kpis{margin-top:16px}
+.visp{margin-top:22px}.visp .vis{margin-top:12px}
 </style>
 </head>
 <body>
@@ -255,37 +282,36 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
 </div></div>
 <div class="mod" id="m-estados">
 <div class="hero band"><div class="wrap"><p class="kick">Módulo 1</p><h1>Estados financieros</h1><p class="sub">Empresa Cooperativa de Servicios de Salud Emcosalud · NIT 800.006.150-6 · Vigilado Supersalud · NIIF para Pymes</p></div></div>
-<header class="band"><div class="wrap">
- <div class="top">
-  <div>
-   <h2 id="ttl" class="hl">Estados financieros EMCO</h2>
-   <div class="kpis" id="kpis"></div>
-  </div>
-  <form class="load" id="loadf">
-   <label>Balance de prueba acumulado de enero a la fecha de corte (SIIMED)<small id="f1n">Sin cargar · desde el 1 de enero hasta el corte</small><input type="file" id="f1" accept=".xlsx,.xls,.csv"></label>
+<header class="band eh"><div class="wrap">
+  <div class="ebar"><h2 id="ttl" class="hl">Estados financieros EMCO</h2><div class="dl edl"><button type="button" class="pri" id="bx">Estados en Excel</button><button type="button" id="bw">Notas en Word</button><button type="button" id="bp">Todo en PDF</button><button type="button" id="bplp">Pasivo LP en Excel</button></div></div>
+  <details class="ld" id="ld"><summary><span class="ldt">Archivos</span><span class="chips" id="ldc"></span><span class="ldb"><span class="o">Cargar o cambiar archivos</span><span class="c">Minimizar</span></span></summary>
+   <form class="load ldf" id="loadf">
+    <div class="ldg"><label>Balance de prueba acumulado de enero a la fecha de corte (SIIMED)<small id="f1n">Sin cargar · desde el 1 de enero hasta el corte</small><input type="file" id="f1" accept=".xlsx,.xls,.csv"></label>
    <label>Balance comparativo del año anterior, de enero a la misma fecha de corte<small id="f2n">Sin cargar · desde el 1 de enero hasta el mismo corte</small><input type="file" id="f2" accept=".xlsx,.xls,.csv"></label>
    <label>O tómalo del historial<select id="f2h"><option value="">Elige un corte guardado…</option></select></label>
    <label>Balance de prueba por tercero de enero a la fecha de corte (SIIMED) · para el pasivo a largo plazo<small id="f3n">Sin cargar</small><input type="file" id="f3" accept=".xlsx,.xls"></label>
-   <label>Papel de trabajo de la revisoría fiscal (opcional) · para la auditoría<small id="f4n">Sin cargar</small><input type="file" id="f4" accept=".xlsx,.xls"></label>
-   <div class="row2">
+   <label>Papel de trabajo de la revisoría fiscal (opcional) · para la auditoría<small id="f4n">Sin cargar</small><input type="file" id="f4" accept=".xlsx,.xls"></label></div>
+    <div class="ldr"><div class="row2">
     <label>Corte actual<input type="date" id="d1" value="2026-10-31"></label>
     <label>Corte comparativo<input type="date" id="d2" value="2025-10-31"></label>
-   </div>
-   <div class="dl"><button type="button" class="pri" id="bx">Estados en Excel</button><button type="button" id="bw">Notas en Word</button><button type="button" id="bp">Todo en PDF</button><button type="button" id="bplp">Pasivo LP en Excel</button><button type="button" id="eclr" title="Quita los balances cargados de este navegador; el historial de la nube no se borra">Limpiar archivos</button></div>
-   <div class="msg" id="msg" role="status"></div>
-  </form>
- </div>
- <div class="vis">
-  <div><h3 id="wft">Del ingreso al excedente</h3><div class="fig" id="wf"><svg class="wf" id="wfs" role="img" aria-label="Cascada del resultado del periodo"></svg></div><p class="cap" id="wfc"></p></div>
-  <div class="comp"><h3>Estructura del balance</h3><div id="comp"></div><h3 style="margin-top:8px">Validaciones</h3><ul class="checks" id="chk"></ul></div>
- </div>
+   </div><button type="button" id="eclr" title="Quita los balances cargados de este navegador; el historial de la nube no se borra">Limpiar archivos</button></div>
+   </form>
+  </details>
+  <div class="msg" id="msg" role="status"></div>
+  <div class="kpis" id="kpis"></div>
 </div></header>
 
 <main class="band" style="padding-top:0"><div class="wrap">
  <div class="tabs" role="tablist" id="tabs"></div>
  <section id="view"></section>
+ <details class="cfg visp" id="visp" open><summary>Resumen gráfico y validaciones</summary>
+ <div class="vis">
+  <div><h3 id="wft">Del ingreso al excedente</h3><div class="fig" id="wf"><svg class="wf" id="wfs" role="img" aria-label="Cascada del resultado del periodo"></svg></div><p class="cap" id="wfc"></p></div>
+  <div class="comp"><h3>Estructura del balance</h3><div id="comp"></div><h3 style="margin-top:8px">Validaciones</h3><ul class="checks" id="chk"></ul></div>
+ </div>
+ </details>
  <details class="cfg aud" id="plp" open><summary>Pasivo a largo plazo: porción no corriente de 2106, 2134 y 2501</summary>
-  <p class="cap">Se genera solo cada mes, como tu archivo PASIVO LP: la lista de terceros de largo plazo (guardada en la plataforma) con su nuevo saldo en el balance de prueba por tercero del corte, frente al pasivo LP del mismo corte del año anterior (historial). 2302 (beneficios a largo plazo) y 2401 (litigios) van completos. La 1302 sale de la subcuenta 1302260690. A Naizir (900103964) no se le suma la 210602066604. <span class="bdg">Versión 18-dic-2026 · 11:05</span></p>
+  <p class="cap">Se genera solo cada mes, como tu archivo PASIVO LP: la lista de terceros de largo plazo (guardada en la plataforma) con su nuevo saldo en el balance de prueba por tercero del corte, frente al pasivo LP del mismo corte del año anterior (historial). 2302 (beneficios a largo plazo) y 2401 (litigios) van completos. La 1302 sale de la subcuenta 1302260690. A Naizir (900103964) no se le suma la 210602066604. <span class="bdg">Versión 18-dic-2026 · 11:20</span></p>
   <div class="dl"><label class="fbtn pri">Balance de prueba por tercero (SIIMED)<input type="file" id="plp-fb" accept=".xlsx,.xls"></label><label class="fbtn">Cambiar la lista con un archivo PASIVO LP (opcional)<input type="file" id="plp-fl" accept=".xlsx,.xls"></label><button type="button" id="plp-x">Pasivo LP en Excel</button><span class="msg" id="plp-msg" role="status"></span></div>
   <div id="plp-out"></div>
  </details>
@@ -1132,6 +1158,14 @@ $('cfgf').addEventListener('change',e=>{
  all();
 });
 $('loadf').addEventListener('submit',e=>e.preventDefault());
+// barra del cargue: un chip por archivo y el corte; el panel se abre solo si no hay balance
+let LDT=0;function ldChips(){const c=$('ldc');if(!c)return;if(!LDT&&$('ld'))$('ld').open=!S.cur.rows.length;const sf=f=>{try{return f()}catch(e){return false}};const t=id=>($(id)||{}).textContent||'',ok=id=>t(id)&&!/^Sin cargar/i.test(t(id));
+ const d1=$('d1').value,ch=[[1,d1?'Corte '+fecha('d1'):'Sin corte','cut'],[ok('f1n'),'Balance '+(d1?d1.slice(0,4):'actual'),t('f1n')],[ok('f2n'),'Comparativo '+($('d2').value||'').slice(0,4),t('f2n')],[ok('f3n')||sf(()=>!!PLP.bal),'Balance por tercero',t('f3n')],[ok('f4n')||sf(()=>!!AUD),'Revisoría fiscal',t('f4n')]];
+ c.innerHTML=ch.map(([o,l,ti])=>`<span class="chip ${ti==='cut'?'cut':o?'ok':''}" title="${esc(ti==='cut'?'':ti)}">${esc(l)}${ti!=='cut'?(o?' ✓':' · falta'):''}</span>`).join('')}
+{const mo=new MutationObserver(()=>ldChips());for(const id of ['f1n','f2n','f3n','f4n','kpis'])if($(id))mo.observe($(id),{childList:true,characterData:true,subtree:true});for(const id of ['d1','d2'])$(id).addEventListener('change',ldChips);
+ const ld=$('ld');if(ld){ld.open=!S.cur.rows.length;ld.querySelector('summary').addEventListener('click',()=>{LDT=1})}ldChips()}
+$('visp').addEventListener('toggle',e=>{if(e.target.open&&S.cur.rows.length)all()});
+
 // ---------- parámetros: exportar / importar ----------
 const PCODES=['1302','2106','2134','2501'];
 const SIGN={g:'Gerente',c:'Contador',ct:'Tarjeta profesional contador',r:'Revisor fiscal',rt:'Tarjeta profesional revisor',rd:'Firma de revisoría'};
