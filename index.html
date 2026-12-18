@@ -800,7 +800,8 @@ function view(){
   return;
  }
  const r=REPS.find(r=>r.id===S.tab)||REPS[0];
- const pend=r.id==='esf'&&!+S.nc.cur['1302']&&!C.m['1302260690']?'<p class="pend">La cartera 1302 está toda en el activo corriente porque falta el informe de edades de cartera. Indica la porción mayor a 360 días en Ajustes, abajo.</p>':'';
+ const old10=r.id==='esf'&&C.m['1302']&&!C.m['1302260690']?`<p class="pend">Este balance se cargó antes de que la plataforma leyera la subcuenta 1302260690, por eso la porción no corriente de 1302 sale de Ajustes. Vuelve a cargar el balance de prueba${P.m['1302']&&!P.m['1302260690']?' y el comparativo':''} (o ábrelo del historial) para tomar el nuevo saldo de 1302260690.</p>`:'';
+ const pend=old10||r.id==='esf'&&!+S.nc.cur['1302']&&!C.m['1302260690']?old10||'<p class="pend">La cartera 1302 está toda en el activo corriente porque falta el informe de edades de cartera. Indica la porción mayor a 360 días en Ajustes, abajo.</p>':'';
  const edb=(r.id==='esf'||r.id==='eri')?`<div class="edbar"><button type="button" class="${EDITF?'pri':''}" data-edt="1">${EDITF?'✓ Terminar corrección':'✎ Corregir cifras'}</button><span class="cap">${EDITF?(S.unit===1?'Escribe el valor correcto de la línea (acepta operaciones como =valor+1). La diferencia se guarda como ajuste del corte, sube al grupo y a los totales, y se ve en las descargas y en Auditoría, donde puedes quitarla.':'Para corregir cifras cambia las unidades a pesos en Ajustes.'):'Las cifras marcadas en verde tienen un ajuste manual o de auditoría.'}</span></div>`:'';
  $('view').innerHTML=`<div class="doc">${edb}${pend}${head(r.title,r.per)}${table(r)}${r.id==='ind'?'':'<p class="cap">Las notas a los estados financieros son parte integral de la información.</p>'}${sigs()}</div>`;
 }
@@ -825,7 +826,7 @@ function summary(){
  ck.push(Math.abs(de[0])<1&&Math.abs(de[1])<1?['','Activo = pasivo + patrimonio en ambos años']:['e',`Situación financiera no cuadra por $${fm(de[0],1)} (${yr('d1')}) y $${fm(de[1],1)} (${yr('d2')}): corrígelo con ✎ Corregir cifras o en Auditoría`]);
 {const na=typeof audAdjList==='function'?audAdjList().length:0;if(na)ck.push(['',`${na} ajuste${na>1?'s':''} manual${na>1?'es':''} o de auditoría aplicado${na>1?'s':''} (ver Auditoría)`])}
  ck.push(Math.abs(F.k.diff[0])<1&&Math.abs(F.k.diff[1])<1?['','El flujo de efectivo concilia con la cuenta 11']:['e','El flujo no concilia con el efectivo']);
- if(!+S.nc.cur['1302']&&!C.m['1302260690'])ck.push(['w','Pendiente: cartera mayor a 360 días (edades de cartera)']);
+ if(C.m['1302']&&!C.m['1302260690'])ck.push(['w','Vuelve a cargar el balance: falta la subcuenta 1302260690 para la porción no corriente']);else if(!+S.nc.cur['1302']&&!C.m['1302260690'])ck.push(['w','Pendiente: cartera mayor a 360 días (edades de cartera)']);
  const eqc=-v(C,'31');ck.push(E.tot.eq[0]>eqc*.5?['',`Patrimonio equivale a ${(E.tot.eq[0]/eqc).toFixed(1).replace('.',',')} veces el capital social (mínimo 0,5)`]:['e','Patrimonio por debajo del 50% del capital social']);
  $('chk').innerHTML=ck.map(c=>`<li class="${c[0]}">${esc(c[1])}</li>`).join('');
  // waterfall data
