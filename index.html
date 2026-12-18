@@ -322,7 +322,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
  </div>
  </details>
  <details class="cfg aud" id="plp" open><summary>Pasivo a largo plazo: porción no corriente de 2106, 2134 y 2501</summary>
-  <p class="cap">Se genera solo cada mes, como tu archivo PASIVO LP: la lista de terceros de largo plazo (guardada en la plataforma) con su nuevo saldo en el balance de prueba por tercero del corte, frente al pasivo LP del mismo corte del año anterior (historial). 2302 (beneficios a largo plazo) y 2401 (litigios) van completos. La 1302 sale de la subcuenta 1302260690. A Naizir (900103964) no se le suma la 210602066604. <span class="bdg">Versión 18-dic-2026 · 18:30</span></p>
+  <p class="cap">Se genera solo cada mes, como tu archivo PASIVO LP: la lista de terceros de largo plazo (guardada en la plataforma) con su nuevo saldo en el balance de prueba por tercero del corte, frente al pasivo LP del mismo corte del año anterior (historial). 2302 (beneficios a largo plazo) y 2401 (litigios) van completos. La 1302 sale de la subcuenta 1302260690. A Naizir (900103964) no se le suma la 210602066604. <span class="bdg">Versión 18-dic-2026 · 18:40</span></p>
   <div class="dl"><label class="fbtn pri">Balance de prueba por tercero (SIIMED)<input type="file" id="plp-fb" accept=".xlsx,.xls"></label><label class="fbtn">Cambiar la lista con un archivo PASIVO LP (opcional)<input type="file" id="plp-fl" accept=".xlsx,.xls"></label><button type="button" id="plp-x">Pasivo LP en Excel</button><span class="msg" id="plp-msg" role="status"></span></div>
   <div id="plp-out"></div>
  </details>
@@ -426,7 +426,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const LS={get(k,d){try{const v=localStorage.getItem('emco.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('emco.'+k,JSON.stringify(v))}catch(e){}try{if(typeof HIST!=='undefined'&&!HIST.mute&&HIST.ready&&S.cur&&S.cur.rows&&S.cur.rows.length&&(LSEE.includes(k)||k.startsWith('n2.')))histAuto('eeff')}catch(e){}}};
-const LSEE=['prv','aud','nc2','rnd','ori','sig','unit','ipc','plp'];
+const LSEE=['prv','audrf','aud','nc2','rnd','ori','sig','unit','ipc','plp'];
 
 const DZ0={tema:'auto',nv:'#05317e',gr:'#5aae22',fs:16,dens:'normal',ff:'inst',ancho:'normal',rnv:'#05317e',rgr:'#5aae22',rfont:'Arial',rport:'si',rlogo:'si'};
 let DZ={...DZ0,...(LS.get('design',{})||{})};
@@ -2555,7 +2555,7 @@ function histT(x){if(x&&x.t==='eeff'&&/^\d{4}-\d{2}$/.test(x.per||'')){const y=+
 function histSnap(t){
  if(t==='eeff'){if(!S.cur.rows.length)return null;const notes={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('emco.n2.'))notes[k.slice(5)]=LS.get(k.slice(5),null)}
   const d1=$('d1').value;return {per:d1.slice(0,7),tit:histT({t:'eeff',per:d1.slice(0,7)}),res:`Balance: ${S.cur.name||'cargado'}${S.prv.name?` · comparativo: ${S.prv.name}`:''}`,
-   data:{cur:S.cur,prv:S.prv,d1,d2:$('d2').value,nc:S.nc,sig:S.sig,unit:S.unit,ipc:S.ipc,notes,rnd:S.rnd,ori:S.ori,orip:Math.round(oriV(C)),plp:{list:PLP.list,exc:PLP.exc},plpp:plpPC()||undefined,plpc:PLP.bal&&PLP.list.length?plpCalc().rows.filter(r=>!r.old).map(r=>({acc:r.acc,nit:r.nit,name:r.name,c:r.val,p:r.prv})):undefined,aud:{[d1]:S.aud[d1]||{},[$('d2').value]:S.aud[$('d2').value]||{}}}}}
+   data:{cur:S.cur,prv:S.prv,d1,d2:$('d2').value,nc:S.nc,sig:S.sig,unit:S.unit,ipc:S.ipc,notes,rnd:S.rnd,ori:S.ori,orip:Math.round(oriV(C)),plp:{list:PLP.list,exc:PLP.exc},plpb:PLP.bal||undefined,audrf:AUD||undefined,plpp:plpPC()||undefined,plpc:PLP.bal&&PLP.list.length?plpCalc().rows.filter(r=>!r.old).map(r=>({acc:r.acc,nit:r.nit,name:r.name,c:r.val,p:r.prv})):undefined,aud:{[d1]:S.aud[d1]||{},[$('d2').value]:S.aud[$('d2').value]||{}}}}}
  if(t==='reteica'){if(!RI.bal)return null;const R=riCalc(),per=riPerKey(),mes=RIMES[(+$('ri-m').value||1)-1];
   return {per,tit:`ReteICA Neiva · ${mes} de ${$('ri-y').value}`,res:`Total a pagar $${nf.format(R.F[22])} · base Neiva $${nf.format(R.F[13][0]+R.F[14][0])}`,
    data:{bal:RI.bal,ret:RI.ret,aux:RI.aux,det:RI.det||[],cfg:RI.cfg,fu:riFu(),y:$('ri-y').value,m:$('ri-m').value}}}
@@ -2609,7 +2609,7 @@ function hsyncSet(t,f){const o=LS.get('hsync',{});o[t]=f;LS.set('hsync',o)}
 async function histOpen0(it,q){const t=it.t;histMsg(t,'Abriendo '+histT(it)+'…');
  try{const d=HIST.src==='gh'?await (async()=>{const f=await ghGet(`historial/archivo/${it.file}.enc.json`);if(!f)throw new Error('no se encontró el archivo');return histDec(f.u)})():await kvDB('get','hist:'+it.file);
   if(!d)throw new Error('no se encontró el archivo');
-  if(t==='eeff'){S.cur=d.cur;S.prv=d.prv||{rows:[],name:''};LS.set('cur',S.cur);LS.set('prv',S.prv);if(d.nc){S.nc=d.nc;LS.set('nc2',d.nc)}if(d.sig){S.sig=d.sig;LS.set('sig',d.sig)}if(d.unit){S.unit=d.unit;LS.set('unit',d.unit)}if(d.ipc!=null){S.ipc=d.ipc;LS.set('ipc',d.ipc)}if(d.rnd){S.rnd=d.rnd;LS.set('rnd',d.rnd)}if(d.plp&&d.plp.list){PLP.list=d.plp.list;if(d.plp.exc)PLP.exc=d.plp.exc;plpExcFix();LS.set('plp',PLP)}if(d.prv&&d.plpp){S.prv.plpc=d.plpp;LS.set('prv',S.prv)}if(d.ori){S.ori=d.ori;LS.set('ori',d.ori)}if(d.aud){for(const [k,o] of Object.entries(d.aud))if(o&&Object.keys(o).length)S.aud[k]=o;LS.set('aud',S.aud)}
+  if(t==='eeff'){S.cur=d.cur;S.prv=d.prv||{rows:[],name:''};LS.set('cur',S.cur);LS.set('prv',S.prv);if(d.nc){S.nc=d.nc;LS.set('nc2',d.nc)}if(d.sig){S.sig=d.sig;LS.set('sig',d.sig)}if(d.unit){S.unit=d.unit;LS.set('unit',d.unit)}if(d.ipc!=null){S.ipc=d.ipc;LS.set('ipc',d.ipc)}if(d.rnd){S.rnd=d.rnd;LS.set('rnd',d.rnd)}if(d.plp&&d.plp.list){PLP.list=d.plp.list;if(d.plp.exc)PLP.exc=d.plp.exc;plpExcFix();LS.set('plp',PLP)}if(d.plpb){PLP.bal=d.plpb;LS.set('plp',PLP)}if(d.audrf){AUD=d.audrf;LS.set('audrf',AUD)}try{loadNames()}catch(_){}if(d.prv&&d.plpp){S.prv.plpc=d.plpp;LS.set('prv',S.prv)}if(d.ori){S.ori=d.ori;LS.set('ori',d.ori)}if(d.aud){for(const [k,o] of Object.entries(d.aud))if(o&&Object.keys(o).length)S.aud[k]=o;LS.set('aud',S.aud)}
    for(const [k,v] of Object.entries(d.notes||{}))LS.set(k,v);$('d1').value=d.d1;$('d2').value=d.d2;LS.set('d1',d.d1);LS.set('d2',d.d2);
    $('f1n').textContent='Cargado del historial: '+(S.cur.name||histT(it));$('f2n').textContent=S.prv.name?'Cargado del historial: '+S.prv.name:'Sin cargar';if(S.prv.rows&&S.prv.rows.length)S.prv.per=S.prv.per||d.d2.slice(0,7);all();cfgUI();if(!(S.prv.rows&&S.prv.rows.length))await histPrvAuto();if(!q)window.scrollTo({top:0,behavior:'smooth'})}
   else if(t==='ft001'){FT1={bal:d.bal,rf:d.rf||null};LS.set('ft1',FT1);if(d.d1){FT1AJ[d.d1]=d.aj||{};if(!Object.keys(FT1AJ[d.d1]).length)delete FT1AJ[d.d1];LS.set('ft1aj',FT1AJ)}
@@ -2628,6 +2628,7 @@ async function histRestore(force){if(HIST.syncing)return;HIST.syncing=1;HIST.mut
  const hs=LS.get('hsync',{});
  for(const t of ['eeff','ft001','reteica','retefuente']){if(HIST.t[t])continue;const per=sf(cur[t]),E=L(t);if(!E.length)continue;
   if(!per){await histOpen(E[0][0],1);n++;histMsg(t,'Este navegador no tenía datos: se abrió lo último guardado en el historial, '+histT(E[0][1])+'.');continue}
+  if(!force&&E[0][1].per>per&&E[0][1].file!==hs[t]){await histOpen(E[0][0],1);n++;histMsg(t,'Se abrió el periodo más reciente guardado en la nube: '+histT(E[0][1])+'.');continue}
   const k=t+'-'+per,it=(HIST.idx||{})[k];if(it&&it.file!==hs[t]){await histOpen(k,1);n++;histMsg(t,'Actualizado con lo último guardado en la nube ('+new Date(it.f).toLocaleString('es-CO',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+'): '+histT(it)+'.')}}
  if(n||force)for(const t of ['eeff','reteica','retefuente','ft001'])histView(t)}catch(e){}finally{HIST.mute--;HIST.ready=1;HIST.syncing=0;hStampAll()}return n}
 // al volver a esta pestaña o ventana, trae lo que otra sesión haya guardado
