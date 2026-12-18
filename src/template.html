@@ -285,7 +285,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
  <div class="tabs" role="tablist" id="tabs"></div>
  <section id="view"></section>
  <details class="cfg aud" id="plp" open><summary>Pasivo a largo plazo: porción no corriente de 2106, 2134 y 2501</summary>
-  <p class="cap">Se genera solo cada mes, como tu archivo PASIVO LP: la lista de terceros de largo plazo (guardada en la plataforma) con su nuevo saldo en el balance de prueba por tercero del corte, frente al pasivo LP del mismo corte del año anterior (historial). 2302 (beneficios a largo plazo) y 2401 (litigios) van completos. La 1302 sale de la subcuenta 1302260690. A Naizir (900103964) no se le suma la 210602066604. <span class="bdg">Versión 18-dic-2026 · 10:55</span></p>
+  <p class="cap">Se genera solo cada mes, como tu archivo PASIVO LP: la lista de terceros de largo plazo (guardada en la plataforma) con su nuevo saldo en el balance de prueba por tercero del corte, frente al pasivo LP del mismo corte del año anterior (historial). 2302 (beneficios a largo plazo) y 2401 (litigios) van completos. La 1302 sale de la subcuenta 1302260690. A Naizir (900103964) no se le suma la 210602066604. <span class="bdg">Versión 18-dic-2026 · 11:05</span></p>
   <div class="dl"><label class="fbtn pri">Balance de prueba por tercero (SIIMED)<input type="file" id="plp-fb" accept=".xlsx,.xls"></label><label class="fbtn">Cambiar la lista con un archivo PASIVO LP (opcional)<input type="file" id="plp-fl" accept=".xlsx,.xls"></label><button type="button" id="plp-x">Pasivo LP en Excel</button><span class="msg" id="plp-msg" role="status"></span></div>
   <div id="plp-out"></div>
  </details>
@@ -1930,9 +1930,15 @@ function ft1Parse(buf){const wb=XLSX.read(buf,{type:'array',cellDates:true,dense
 // papel de trabajo FT001 de la revisoría: en cada fila, código (1 a 8 dígitos), clase (1, 2 o 3) y valor, buscando desde la columna K
 function ft1ParseRF(buf){const wb=XLSX.read(buf,{type:'array',dense:true});let best=null;
  for(const sn of wb.SheetNames){const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});const rows=[];
-  for(const r of A){if(!r)continue;for(let j=10;j<r.length-2;j++){const c=r[j],k=r[j+1],x=r[j+2];if(typeof c==='number'&&Number.isInteger(c)&&c>0&&[1,2,4,6,8].includes(String(c).length)&&[1,2,3].includes(k)&&typeof x==='number'){rows.push([String(c),k,Math.round(x)]);break}}}
+  for(const r of A){if(!r)continue;for(let j=10;j<r.length-2;j++){const c=r[j],k=r[j+1],x=r[j+2];if(typeof c==='number'&&Number.isInteger(c)&&c>0&&[1,2,4,6,8].includes(String(c).length)&&[1,2,3].includes(k)&&typeof x==='number'){rows.push([String(c),k,Math.round(x),typeof r[3]==='string'?r[3].trim():'']);break}}}
   if(rows.length&&(!best||rows.length>best.rows.length))best={sheet:sn,rows}}
  if(!best)throw new Error('no encontré las columnas código, clase y valor del FT001');return best}
+// orden del modelo de la revisoría: hasta 4 dígitos, cada cuenta con sus clases seguidas; en 6 dígitos, por cada clase la subcuenta y enseguida sus auxiliares de 8 de esa clase
+function ft1Ord(rows){const by={},kids={},seen=new Set();for(const r of rows){(by[r.c]=by[r.c]||[]).push(r)}for(const a of Object.values(by))a.sort((x,y)=>x.cl-y.cl);
+ const par=c=>({2:c.slice(0,1),4:c.slice(0,2),6:c.slice(0,4),8:c.slice(0,6)})[c.length];const codes=Object.keys(by).sort();for(const c of codes){const q=par(c);if(q)(kids[q]=kids[q]||[]).push(c)}
+ const out=[],put=r=>{if(!seen.has(r.k)){seen.add(r.k);out.push(r)}};
+ const emit=c=>{if(c.length<=4){(by[c]||[]).forEach(put);(kids[c]||[]).forEach(emit)}else{for(const r of (by[c]||[])){put(r);for(const ch of (kids[c]||[]))for(const x of (by[ch]||[]))if(x.cl===r.cl)put(x)}for(const ch of (kids[c]||[]))(by[ch]||[]).forEach(put)}};
+ const roots=new Set(codes.filter(c=>!par(c)||!by[par(c)]));for(const c of codes)if(roots.has(c))emit(c);for(const r of rows)put(r);return out}
 function ft1Calc(){const B=FT1.bal;if(!B)return null;const d1=$('d1').value,haveE=!!(C&&C.m&&Object.keys(C.m).length&&S.cur.rows.length);
  const D={},raw={};for(const [c,n,ns] of B.rows){D[c]=n;if(c.length===8)raw[c]=ft1Sg(c)*ns}
  const rows={};const put=(c,cl,x)=>{rows[c+'|'+cl]=x};
@@ -1965,7 +1971,9 @@ function ft1Calc(){const B=FT1.bal;if(!B)return null;const d1=$('d1').value,have
  D['56']='CIERRE DE INGRESOS GASTOS Y COSTOS';D['5601']='CIERRE DE INGRESOS GASTOS Y COSTOS';D['560101']='UTILIDAD DEL EJERCICIO DE OPERACIONES CONTINUADAS';D['56010106']='PRESTADORES DE SERVICIOS DE SALUD';
  // niveles superiores por suma
  const T={};for(const [k,x] of Object.entries(R)){const [c,cl]=k.split('|');for(const p of [c[0],c.slice(0,2),c.slice(0,4),c.slice(0,6),c])T[p+'|'+cl]=(T[p+'|'+cl]||0)+x}
- const out=Object.entries(T).map(([k,x])=>{const [c,cl]=k.split('|');return {c,cl:+cl,x,d:D[c]||nm(c)||'',adj:AJ[k]||0,k}}).sort((a,b)=>a.c<b.c?-1:a.c>b.c?1:a.cl-b.cl);
+ // conceptos del modelo de la revisoría que el balance no trae (saldo cero): se incluyen en cero para conservar la estructura
+ const EST=FT1.rf?FT1.rf.rows.map(r=>[r[0],r[1],r[3]||'']):(FT1P.est||[]);for(const [c,cl,dn] of EST){const k=c+'|'+cl;if(!(k in T))T[k]=0;if(dn&&!D[c])D[c]=dn}
+ const out=ft1Ord(Object.entries(T).map(([k,x])=>{const [c,cl]=k.split('|');return {c,cl:+cl,x,d:D[c]||nm(c)||'',adj:AJ[k]||0,k}}));
  const g=k=>T[k]||0;const act=g('1|1')+g('1|2'),pas=g('2|1')+g('2|2'),pat=g('3|3');
  const chk=[];
  if(B.corte&&B.corte!==d1)chk.push(['e',`El balance auxiliar es del corte ${B.corte} y los estados financieros del ${d1}`]);
@@ -1998,7 +2006,7 @@ let FT1C=null;
 $('ft1-fb').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('ft1-msg').textContent=`Leyendo ${f.name}…`;await new Promise(r=>setTimeout(r,30));
  try{const b=ft1Parse(new Uint8Array(await f.arrayBuffer()));b.name=f.name;FT1.bal=b;LS.set('ft1',FT1);$('ft1-msg').textContent=`Leído: ${f.name} (${b.rows.filter(r=>r[0].length===8).length} conceptos a 8 dígitos${b.corte?', corte '+b.corte:''}).`;ft1View();histAuto('ft001')}catch(err){$('ft1-msg').textContent='No pude leer el balance auxiliar: '+err.message}e.target.value=''});
 $('ft1-fr').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('ft1-msg').textContent=`Leyendo ${f.name}…`;
- try{const b=ft1ParseRF(new Uint8Array(await f.arrayBuffer()));b.name=f.name;FT1.rf=b;LS.set('ft1',FT1);$('ft1-msg').textContent=`Leído el FT001 de la revisoría: ${f.name} (${b.rows.length} filas, hoja ${b.sheet}).`;ft1View();if(FT1.bal)histAuto('ft001')}catch(err){$('ft1-msg').textContent='No pude leer el FT001 de la revisoría: '+err.message}e.target.value=''});
+ try{const b=ft1ParseRF(new Uint8Array(await f.arrayBuffer()));b.name=f.name;FT1.rf=b;LS.set('ft1',FT1);FT1P.est=b.rows.map(r=>[r[0],r[1],r[3]||'']);FT1P.estn=f.name;LS.set('ft1p',FT1P);$('ft1-msg').textContent=`Leído el FT001 de la revisoría: ${f.name} (${b.rows.length} filas, hoja ${b.sheet}).`;ft1View();if(FT1.bal)histAuto('ft001')}catch(err){$('ft1-msg').textContent='No pude leer el FT001 de la revisoría: '+err.message}e.target.value=''});
 $('ft1-clr').addEventListener('click',()=>{FT1={bal:null,rf:null};LS.set('ft1',FT1);$('ft1-msg').textContent='Archivos del FT001 quitados de este navegador. Los ajustes se conservan.';ft1View()});
 const ft1Aj=(k,x)=>{const d1=$('d1').value,o=FT1AJ[d1]=FT1AJ[d1]||{};x=Math.round(x);if(x)o[k]=x;else delete o[k];if(!Object.keys(o).length)delete FT1AJ[d1];LS.set('ft1aj',FT1AJ);if(FT1.bal)histAuto('ft001')};
 $('ft1-out').addEventListener('change',e=>{const t=e.target;if(t.id==='ft1-l'){FT1L=+t.value;ft1View();return}if(t.id==='ft1-all'){FT1ALL=t.checked;ft1View();return}if(t.id==='ft1-q'){FT1Q=t.value;ft1View();return}
