@@ -210,6 +210,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.row2{grid-template-columns:minmax(0,1fr)}tr.a td:nth-child(2){padding-left:10px}}
 @media(prefers-reduced-motion:no-preference){.wf rect{transition:height .4s,y .4s}}
 .aud .kpis.audk{margin:12px 0}.audt{width:100%;border-collapse:collapse;font-size:12.5px}.audt th,.audt td{padding:5px 8px;border-bottom:1px solid var(--ln);text-align:left}.audt th{background:var(--nv);color:#fff;font-weight:600}.audt .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.audt tr.dif td{background:color-mix(in srgb,#e8a33a 12%,transparent)}.audt td.neg{color:#c0362c;font-weight:700}.audf{padding-left:20px}.audf li{margin:10px 0;padding:10px 12px;border-left:4px solid var(--grs);background:color-mix(in srgb,var(--grs) 7%,transparent);border-radius:6px}.audf li.w{border-left-color:#e8a33a}.audf p{margin:4px 0 8px}.audok{padding:12px 14px;border-radius:8px;background:color-mix(in srgb,var(--grs) 14%,transparent);color:var(--grs);font-weight:700}
+.edbar{display:flex;gap:12px;align-items:center;margin:0 0 10px;flex-wrap:wrap}.evx{width:100%;min-width:120px;text-align:right;font:inherit;font-variant-numeric:tabular-nums;padding:2px 6px;border:1px solid var(--ln);border-radius:4px;background:var(--bg);color:var(--ink)}.evx.adj,td.adj{background:color-mix(in srgb,var(--grs) 18%,transparent);font-weight:700}
 </style>
 </head>
 <body>
@@ -428,8 +429,9 @@ function idx(ds,dk){const m={};for(const r of ds.rows)m[r[0]]={n:r[1],sa:+r[2]||
   for(const c of ks)if(c.length===4){if(d6(c))sum(c,6);else own(c)}
   for(const c of ks)if(c.length===2)sum(c,4);
   for(const c of ks)if(c.length===1)sum(c,2);
+}
   // ajustes al peso aceptados en la auditoría (por corte), como los +1/-1 del papel de trabajo de la RF: suben a la cuenta mayor y a la clase
-  const A=(dk&&S.aud[dk])||{};for(const [c,o] of Object.entries(A)){const x=+(o&&o.v!=null?o.v:o)||0;if(!x)continue;for(const k of new Set([c,c.slice(0,4),c.slice(0,2),c[0]])){if(!m[k])m[k]={n:k,sa:0,db:0,cr:0,ns:0};m[k].ns+=x}}}
+  const A=(dk&&S.aud[dk])||{};for(const [c,o] of Object.entries(A)){const x=+(o&&o.v!=null?o.v:o)||0;if(!x)continue;for(const k of new Set([c,c.slice(0,4),c.slice(0,2),c[0]])){if(!m[k])m[k]={n:k,sa:0,db:0,cr:0,ns:0};m[k].ns+=x}}
  return {m,ds,dk,raw9}}
 const v=(d,c,f='ns')=>d.m[c]?d.m[c][f]:0;
 const L4=v,G4=v;
@@ -439,7 +441,9 @@ const ALW={'1102':'EFECTIVO Y EQUIVALENTES AL EFECTIVO DE USO RESTRINGIDO','1208
 const nm=c=>NAMEOV[c]||(C.m[c]||P.m[c]||{n:ALW[c]||c}).n;
 function kids(p,len,alw){const s=new Set();for(const d of [C,P])for(const c in d.m)if(c.length===len&&c.startsWith(p))s.add(c);if(alw)for(const c in ALW)if(c.length===len&&c.startsWith(p))s.add(c);return [...s].sort()}
 const R=(d,f='ns')=>-['4','5','6','7'].reduce((a,c)=>a+v(d,c,f),0);
-function ncv(d,c){const g=c.slice(0,2);const x=v(d,c);if(NCG.includes(g)||FULLNC.includes(c))return x;const amt=+(S.nc[d===C?'cur':'prv'][c]||0);if(!amt)return 0;return Math.sign(x)*Math.min(Math.abs(x),amt)}
+// 1302: la porción no corriente es el nuevo saldo de la subcuenta 1302260690 (deudas de difícil cobro), como lo pide Norma; si el balance no la trae, se usa el valor de Ajustes
+const NCSUB={'1302':'1302260690'};
+function ncv(d,c){const g=c.slice(0,2);const x=v(d,c);if(NCG.includes(g)||FULLNC.includes(c))return x;if(NCSUB[c]&&d.m[NCSUB[c]])return Math.sign(x)*Math.min(Math.abs(x),Math.abs(d.m[NCSUB[c]].ns));const amt=+(S.nc[d===C?'cur':'prv'][c]||0);if(!amt)return 0;return Math.sign(x)*Math.min(Math.abs(x),amt)}
 const yr=id=>+$(id).value.slice(0,4);
 function fecha(id){const [y,m,dd]=$(id).value.split('-').map(Number);return `${dd} de ${MES[m-1]} de ${y}`}
 function mesTxt(id){const [y,m]=$(id).value.split('-').map(Number);return MES[m-1]}
@@ -453,7 +457,7 @@ function block(groups,sign,part){ // part: 'cur' | 'nc' | 'all'
   const al=part!=='nc'||NCG.includes(g);const ls=kids(g,4,al).map(c=>{const f=d=>{const x=v(d,c);const n=ncv(d,c);return sign*(part==='cur'?x-n:part==='nc'?n:x)};return [c,Math.round(f(C)),Math.round(f(P))]}).filter(l=>l[1]||l[2]||(al&&ALW[l[0]])||(part==='nc'&&['2106','2134'].includes(l[0])&&g==='21'));
   if(!ls.length)continue;
   const gc=ls.reduce((a,l)=>a+l[1],0),gp=ls.reduce((a,l)=>a+l[2],0);tc+=gc;tp+=gp;
-  out.push(row('g',g,nm(g),NOTE[g],gc,gp));for(const l of ls)out.push(row('a',l[0],nm(l[0]),NOTE[l[0]]??'',l[1],l[2]));
+  out.push(row('g',g,nm(g),NOTE[g],gc,gp));for(const l of ls)out.push(Object.assign(row('a',l[0],nm(l[0]),NOTE[l[0]]??'',l[1],l[2]),{acc:l[0],part}));
  }
  return {rows:out,c:tc,p:tp};
 }
@@ -474,7 +478,7 @@ function esf(){
   const ls=kids(g,4,1).map(c=>{const f=d=>-v(d,c)+(c==='3501'?R(d):0);return [c,f(C),f(P)]}).filter(l=>Math.round(l[1])||Math.round(l[2])||ALW[l[0]]);
   if(!ls.length)continue;
   rows.push(row('g',g,nm(g),NOTE[g],ls.reduce((a,l)=>a+l[1],0),ls.reduce((a,l)=>a+l[2],0)));
-  for(const l of ls)rows.push(row('a',l[0],l[0]==='3501'?'RESULTADO DEL PERIODO':nm(l[0]),NOTE[l[0]]??'',l[1],l[2]));
+  for(const l of ls)rows.push(Object.assign(row('a',l[0],l[0]==='3501'?'RESULTADO DEL PERIODO':nm(l[0]),NOTE[l[0]]??'',l[1],l[2]),l[0]==='3501'?{}:{acc:l[0],part:'all'}));
  }
  rows.push(row('h','','TOTAL PASIVO Y PATRIMONIO','',-v(C,'2')+eq(C),-v(P,'2')+eq(P)));
  return {id:'esf',tab:'Situación financiera',title:'Estado de Situación Financiera Comparativo Separado',per:`Al ${fecha('d1')} y ${fecha('d2')}`,cols:['COD','PARTIDAS','NOTA',yr('d1'),yr('d2'),'VARIACIÓN ABS','VARIACIÓN %'],rows,tot:{ac,anc,pc,pnc,eq:[eq(C),eq(P)]}};
@@ -761,13 +765,26 @@ function cell(x,u){if(x==null||x==='')return '';if(typeof x==='object'){if('p' i
 const pct=x=>x==null?'':(x*100).toFixed(1).replace('.',',')+'%';
 function txt(rep,i,x,u){const h=rep.cols[i];if(/%/.test(h))return pct(x);return cell(x,u)}
 
+// ---------- corrección manual de cifras ----------
+let EDITF=false;
+// cuenta donde se registra el ajuste de una línea: la porción no corriente de 1302 va a la subcuenta 1302260690
+const manAcc=(r,w)=>{const d=w==='c'?C:P;if(r.part==='nc'&&NCSUB[r.acc]&&d.m[NCSUB[r.acc]])return NCSUB[r.acc];return r.acc};
+function manAdj(dk,r){const o=S.aud[dk]||{};const a=manAcc(r,dk===$('d1').value?'c':'p');const x=o[a];return x?Math.round(sgn(a)*(+(x.v!=null?x.v:x)||0)):0}
+function manSet(acc,part,w,val){const dk=w==='c'?$('d1').value:$('d2').value,d=w==='c'?C:P;
+ const r={acc,part};const x0=+document.querySelector(`.evx[data-acc="${acc}"][data-part="${part}"][data-w="${w}"]`).dataset.x;const dlt=Math.round(val-x0);if(!dlt)return;
+ // porción no corriente por parámetro (2106, 2134, 2501): se corrige el parámetro, no el saldo
+ if(part==='nc'&&PCODES.includes(acc)&&!(NCSUB[acc]&&d.m[NCSUB[acc]])){const k=w==='c'?'cur':'prv';S.nc[k][acc]=Math.max(0,(+S.nc[k][acc]||0)+dlt);LS.set('nc2',S.nc);return}
+ const a=manAcc(r,w),o=S.aud[dk]=S.aud[dk]||{},cur=o[a]||{v:0};const nv=(+cur.v||0)+sgn(a)*dlt;if(nv)o[a]={v:nv,m:'Ajuste manual en el estado',t:new Date().toISOString().slice(0,10)};else delete o[a];if(!Object.keys(o).length)delete S.aud[dk];LS.set('aud',S.aud)}
+
 // ---------- render ----------
 let REPS,NT;
 function build(){C=idx(S.cur,$('d1').value);P=idx(S.prv,$('d2').value);const E=esf(),I=eri();REPS=[E,I,ecp(),efe(),ind(E,I)];NT=notes();}
 function table(rep){
  const isN=i=>rep.rows.some(r=>typeof r.cells[i]==='number'||(r.cells[i]&&typeof r.cells[i]==='object'));
  const nn=rep.cols.map((_,i)=>isN(i));
- return `<div class="scroll"><table><thead><tr>${rep.cols.map((c,i)=>`<th class="${nn[i]?'n':''}">${esc(c)}</th>`).join('')}</tr></thead><tbody>${rep.rows.map(r=>`<tr class="${r.kind}">${r.cells.map((x,i)=>`<td class="${nn[i]?'n':''}${x==='Cumple'?' sok':x==='No cumple'?' sno':''}">${esc(txt(rep,i,x))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ return `<div class="scroll"><table><thead><tr>${rep.cols.map((c,i)=>`<th class="${nn[i]?'n':''}">${esc(c)}</th>`).join('')}</tr></thead><tbody>${rep.rows.map(r=>`<tr class="${r.kind}">${r.cells.map((x,i)=>{const ed=(rep.id==='esf'||rep.id==='eri')&&r.acc&&(i===3||i===4),dk=i===3?$('d1').value:$('d2').value,aj=ed?manAdj(dk,r):0;
+  if(ed&&EDITF)return `<td class="n"><input class="evx${aj?' adj':''}" data-acc="${esc(r.acc)}" data-part="${esc(r.part||'')}" data-w="${i===3?'c':'p'}" data-x="${Math.round(x)}" value="${esc(nf.format(Math.round(x)))}" aria-label="${esc(r.cells[1]+' '+rep.cols[i])}"${aj?` title="Ajuste manual ${aj>0?'+':''}${nf.format(aj)}"`:''}></td>`;
+  return `<td class="${nn[i]?'n':''}${x==='Cumple'?' sok':x==='No cumple'?' sno':''}${aj?' adj':''}"${aj?` title="Ajuste ${aj>0?'+':''}${nf.format(aj)} (ver Auditoría)"`:''}>${esc(txt(rep,i,x))}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 const head=(t,p)=>`<div class="hd"><p><b>${ENT}</b></p><p>${NIT}</p><p class="t">${esc(t)}</p><p>${esc(p)}</p><p>(Cifras expresadas en ${S.unit===1?'pesos colombianos':S.unit===1e3?'miles de pesos':'millones de pesos'}) · Vigilado Supersalud</p></div>`;
 const sigs=()=>`<div class="sig"><div>${esc(S.sig.g)}<br>Gerente</div><div>${esc(S.sig.c)}<br>${esc(S.sig.ct)}</div><div>${esc(S.sig.r)}<br>${esc(S.sig.rt)}<br><small>${esc(S.sig.rd)}</small></div></div>`;
@@ -783,8 +800,9 @@ function view(){
   return;
  }
  const r=REPS.find(r=>r.id===S.tab)||REPS[0];
- const pend=r.id==='esf'&&!+S.nc.cur['1302']?'<p class="pend">La cartera 1302 está toda en el activo corriente porque falta el informe de edades de cartera. Indica la porción mayor a 360 días en Ajustes, abajo.</p>':'';
- $('view').innerHTML=`<div class="doc">${pend}${head(r.title,r.per)}${table(r)}${r.id==='ind'?'':'<p class="cap">Las notas a los estados financieros son parte integral de la información.</p>'}${sigs()}</div>`;
+ const pend=r.id==='esf'&&!+S.nc.cur['1302']&&!C.m['1302260690']?'<p class="pend">La cartera 1302 está toda en el activo corriente porque falta el informe de edades de cartera. Indica la porción mayor a 360 días en Ajustes, abajo.</p>':'';
+ const edb=(r.id==='esf'||r.id==='eri')?`<div class="edbar"><button type="button" class="${EDITF?'pri':''}" data-edt="1">${EDITF?'✓ Terminar corrección':'✎ Corregir cifras'}</button><span class="cap">${EDITF?(S.unit===1?'Escribe el valor correcto de la línea (acepta operaciones como =valor+1). La diferencia se guarda como ajuste del corte, sube al grupo y a los totales, y se ve en las descargas y en Auditoría, donde puedes quitarla.':'Para corregir cifras cambia las unidades a pesos en Ajustes.'):'Las cifras marcadas en verde tienen un ajuste manual o de auditoría.'}</span></div>`:'';
+ $('view').innerHTML=`<div class="doc">${edb}${pend}${head(r.title,r.per)}${table(r)}${r.id==='ind'?'':'<p class="cap">Las notas a los estados financieros son parte integral de la información.</p>'}${sigs()}</div>`;
 }
 function summary(){
  const E=REPS[0],I=REPS[1],F=REPS[3];
@@ -804,10 +822,10 @@ function summary(){
  const ck=[];
  for(const [d,y] of [[C,yr('d1')],[P,yr('d2')]])ck.push(Math.abs(d.raw9)<1?['',`Balance de prueba ${y} cuadra (débitos = créditos)`]:['e',`Balance ${y} descuadrado en $${fm(d.raw9,1)}`]);
  const de=[v(C,'1')-(-v(C,'2')+E.tot.eq[0]),v(P,'1')-(-v(P,'2')+E.tot.eq[1])];
- ck.push(Math.abs(de[0])<1&&Math.abs(de[1])<1?['','Activo = pasivo + patrimonio en ambos años']:['e',`Situación financiera no cuadra por $${fm(de[0],1)} (${yr('d1')}) y $${fm(de[1],1)} (${yr('d2')}): aplica el ajuste al peso en Auditoría`]);
-{const na=typeof audAdjList==='function'?audAdjList().length:0;if(na)ck.push(['',`${na} ajuste${na>1?'s':''} al peso de auditoría aplicado${na>1?'s':''} (ver Auditoría)`])}
+ ck.push(Math.abs(de[0])<1&&Math.abs(de[1])<1?['','Activo = pasivo + patrimonio en ambos años']:['e',`Situación financiera no cuadra por $${fm(de[0],1)} (${yr('d1')}) y $${fm(de[1],1)} (${yr('d2')}): corrígelo con ✎ Corregir cifras o en Auditoría`]);
+{const na=typeof audAdjList==='function'?audAdjList().length:0;if(na)ck.push(['',`${na} ajuste${na>1?'s':''} manual${na>1?'es':''} o de auditoría aplicado${na>1?'s':''} (ver Auditoría)`])}
  ck.push(Math.abs(F.k.diff[0])<1&&Math.abs(F.k.diff[1])<1?['','El flujo de efectivo concilia con la cuenta 11']:['e','El flujo no concilia con el efectivo']);
- if(!+S.nc.cur['1302'])ck.push(['w','Pendiente: cartera mayor a 360 días (edades de cartera)']);
+ if(!+S.nc.cur['1302']&&!C.m['1302260690'])ck.push(['w','Pendiente: cartera mayor a 360 días (edades de cartera)']);
  const eqc=-v(C,'31');ck.push(E.tot.eq[0]>eqc*.5?['',`Patrimonio equivale a ${(E.tot.eq[0]/eqc).toFixed(1).replace('.',',')} veces el capital social (mínimo 0,5)`]:['e','Patrimonio por debajo del 50% del capital social']);
  $('chk').innerHTML=ck.map(c=>`<li class="${c[0]}">${esc(c[1])}</li>`).join('');
  // waterfall data
@@ -838,8 +856,7 @@ const roWF=new ResizeObserver(drawWF);roWF.observe(wsv);
 function cfgUI(){
  const f=(id,l,val)=>`<label>${l}<input type="text" inputmode="decimal" id="${id}" value="${esc(val)}"></label>`;
  $('cfgf').innerHTML=
-  ['1302','2106','2134','2501'].map(c=>f('nc-cur-'+c,`${yr('d1')} · porción no corriente ${c}`,nf.format(S.nc.cur[c]||0))).join('')+
-  ['1302','2106','2134','2501'].map(c=>f('nc-prv-'+c,`${yr('d2')} · porción no corriente ${c}`,nf.format(S.nc.prv[c]||0))).join('')+
+  ['cur','prv'].map(w=>['1302','2106','2134','2501'].map(c=>{const d=w==='cur'?C:P,sub=NCSUB[c]&&d&&d.m&&d.m[NCSUB[c]];return sub?`<label>${yr(w==='cur'?'d1':'d2')} · porción no corriente ${c}<input type="text" value="${nf.format(Math.round(Math.abs(sub.ns)))}" disabled><small class="cap">Nuevo saldo de la subcuenta ${NCSUB[c]} del balance</small></label>`:f(`nc-${w}-`+c,`${yr(w==='cur'?'d1':'d2')} · porción no corriente ${c}`,nf.format(S.nc[w][c]||0))}).join('')).join('')+
   f('ipc-v','IPC del año anterior (para el ROE), %',String((S.ipc*100).toFixed(2)).replace('.',','))+`<label>Unidades en pantalla<select id="unit"><option value="1">Pesos</option><option value="1000">Miles de pesos</option><option value="1000000">Millones de pesos</option></select></label>`+`<label>Redondeo de los estados<select id="rnd"><option value="rf">Como la revisoría: cada línea al peso y totales por suma</option><option value="ex">Exacto: redondear solo al presentar</option></select></label><label>Otro resultado integral en el ERI<select id="oriv"><option value="mov">Movimiento del año de la cuenta 3504</option><option value="cero">En cero, como la revisoría</option></select></label>`+
   f('sg-g','Gerente',S.sig.g)+f('sg-c','Contador',S.sig.c)+f('sg-ct','Tarjeta profesional contador',S.sig.ct)+f('sg-r','Revisor fiscal',S.sig.r)+f('sg-rt','Tarjeta profesional revisor',S.sig.rt)+f('sg-rd','Firma de revisoría',S.sig.rd)+
   '<p class="cap" style="grid-column:1/-1">Siempre se clasifican como no corrientes: inversiones, propiedades, deterioro de cartera (1320), beneficios a largo plazo (2302) y litigios (2401). Las descargas salen en pesos.</p>';
@@ -852,7 +869,7 @@ function all(){
   $('view').innerHTML='<div class="doc"><h2>Empieza cargando los balances</h2><p>1. Exporta de SIIMED el balance de prueba por subcategoría del periodo (enero a la fecha de corte) en Excel y cárgalo arriba en "Balance de prueba del periodo".</p><p>2. Carga el balance del mismo corte del año anterior en "Balance comparativo".</p><p>3. Revisa en Ajustes la porción no corriente de cartera (1302) y cuentas por pagar (2106, 2134, 2501) según edades de cartera y el pasivo a largo plazo.</p><p class="cap">Los archivos se procesan solo en tu navegador: no se envían a ningún servidor y nadie más los ve. El último balance cargado queda guardado en este navegador.</p></div>';
   return;
  }
- build();summary();view();if(typeof audView==='function')audView()}
+ build();summary();view();if(typeof audView==='function')audView();cfgUI()}
 
 // ---------- parsing ----------
 function parseWB(buf,want){
@@ -867,7 +884,7 @@ function parseWB(buf,want){
   const ci=cand.sort((a,b)=>body.filter(r=>typeof r[b]==='number').length-body.filter(r=>typeof r[a]==='number').length)[0];
   const ix=k=>U.indexOf(k);const [iD,iS,iDb,iCr,iN]=['DESCRIPCION','SALDOANTERIOR','DEBITO','CREDITO','NUEVOSALDO'].map(ix);
   const rows=[];
-  for(const r of body){const c=r[ci];if(typeof c!=='number'||c>1e15)continue;const s=String(Math.trunc(c));if(s.length>6&&!(s.length===10&&/^(120[47]|3504|3103)/.test(s)))continue;rows.push([s,String(r[iD]??'').trim(),+r[iS]||0,+r[iDb]||0,+r[iCr]||0,+r[iN]||0])}
+  for(const r of body){const c=r[ci];if(typeof c!=='number'||c>1e15)continue;const s=String(Math.trunc(c));if(s.length>6&&!(s.length===10&&/^(120[47]|3504|3103|1302260690)/.test(s)))continue;rows.push([s,String(r[iD]??'').trim(),+r[iS]||0,+r[iDb]||0,+r[iCr]||0,+r[iN]||0])}
   if(!rows.length)continue;
   let corte=null;const top=A.slice(0,hi).flat().filter(x=>x!=null);
   for(const x of top){const t=String(x).toLowerCase();let m=t.match(/(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\s+(\d{1,2})\s+del?\s+(\d{4})/);if(m){corte=[+m[3],MES.indexOf(m[1])+1,+m[2]];break}m=t.match(/al\s+(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\s+de\s+(\d{4})/);if(m){corte=[+m[3],MES.indexOf(m[2])+1,+m[1]];break}}
@@ -1078,8 +1095,8 @@ $('f2').addEventListener('change',e=>load(e.target,'prv','d2','f2n'));
 for(const id of ['d1','d2'])$(id).addEventListener('change',()=>{LS.set(id,$(id).value);all();cfgUI();if(id==='d1')histPrvAuto()});
 $('bx').addEventListener('click',()=>save('x'));$('bw').addEventListener('click',()=>save('w'));$('bp').addEventListener('click',()=>save('p'));
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.id.slice(2);LS.set('tab',S.tab);view()});
-$('view').addEventListener('change',e=>{const t=e.target;if(!t.dataset.id)return;const k='n2.'+t.dataset.id;const cur=LS.get(k,{})||{};cur[t.dataset.f]=t.value;LS.set(k,cur);const open=t.dataset.id;build();view();const w=$('edw-'+open);if(w)w.classList.add('on')});
-$('view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ed){$('edw-'+b.dataset.ed).classList.toggle('on')}if(b.dataset.rs){try{localStorage.removeItem('emco.n2.'+b.dataset.rs)}catch(x){}build();view()}});
+$('view').addEventListener('change',e=>{const t=e.target;if(t.classList.contains('evx')){if(S.unit!==1){view();return}const r=cpEval(String(t.value).replace(/^\$/,'').replace(/\s/g,''));if(r.v==null||!isFinite(r.v)){view();return}manSet(t.dataset.acc,t.dataset.part,t.dataset.w,r.v);const k=[t.dataset.acc,t.dataset.part,t.dataset.w];all();const n=document.querySelector(`.evx[data-acc="${k[0]}"][data-part="${k[1]}"][data-w="${k[2]}"]`);if(n)n.focus();return}if(!t.dataset.id)return;const k='n2.'+t.dataset.id;const cur=LS.get(k,{})||{};cur[t.dataset.f]=t.value;LS.set(k,cur);const open=t.dataset.id;build();view();const w=$('edw-'+open);if(w)w.classList.add('on')});
+$('view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.edt){EDITF=!EDITF;view();return}if(b.dataset.ed){$('edw-'+b.dataset.ed).classList.toggle('on')}if(b.dataset.rs){try{localStorage.removeItem('emco.n2.'+b.dataset.rs)}catch(x){}build();view()}});
 $('cfgf').addEventListener('change',e=>{
  const t=e.target;
  if(t.id==='unit'){S.unit=+t.value;LS.set('unit',S.unit)}
@@ -1686,7 +1703,7 @@ function audRun(){if(!AUD||!REPS)return null;const E=REPS[0],I=REPS[1],X=REPS[4]
  // hallazgos
  const D=res.rows.filter(o=>o.dc||o.dp),F=res.F;
  if(S.rnd!=='rf'&&D.length)F.push({id:'rnd',t:'Método de redondeo distinto',d:'La revisoría presenta cada línea con el saldo de la cuenta redondeado al peso y obtiene los totales sumando esas líneas. La plataforma está redondeando solo al final, por eso aparecen diferencias de 1 o 2 pesos en totales.',fix:'Redondear como la revisoría'});
- const nc=D.filter(o=>o.kind==='esf'&&o.f&&o.p&&PCODES.includes(o.code)&&/NO CORRIENTE/.test(o.sec));
+ const nc=D.filter(o=>o.kind==='esf'&&o.f&&o.p&&PCODES.includes(o.code)&&/NO CORRIENTE/.test(o.sec)&&!(NCSUB[o.code]&&((o.dc&&C.m[NCSUB[o.code]])||(o.dp&&P.m[NCSUB[o.code]]))));
  const ncFix={cur:{},prv:{}};for(const o of nc){if(o.dc)ncFix.cur[o.code]=Math.abs(o.f.c);if(o.dp)ncFix.prv[o.code]=Math.abs(o.f.p)}
  if(nc.length){const L=[];for(const w of ['cur','prv'])for(const [c,x] of Object.entries(ncFix[w]))L.push(`${c} ${w==='cur'?yr('d1'):yr('d2')}: revisoría $${nf.format(x)}, plataforma $${nf.format(+(S.nc[w][c]||0))}`);
   F.push({id:'nc',t:'Porción no corriente distinta',d:`La revisoría clasifica como no corriente (más de un año) valores distintos a los de Ajustes. ${L.join('; ')}. La parte corriente cambia en el mismo valor y el total no cambia.`,fix:'Tomar la porción no corriente de la revisoría',data:ncFix})}
@@ -1717,7 +1734,7 @@ function audFix(h){
 function audAdjList(){const L=[];for(const dk of [$('d1').value,$('d2').value])for(const [acc,o] of Object.entries(S.aud[dk]||{}))if(+(o&&o.v)){L.push({dk,acc,v:+o.v,m:o.m||''})}return L}
 function audView(){const box=$('aud-out');if(!box)return;$('aud-x').hidden=$('aud-clr').hidden=!AUD;
  const adj=audAdjList();
- const adjH=adj.length?`<h3>Ajustes de auditoría aplicados a estos cortes</h3><table class="audt"><thead><tr><th>Corte</th><th>Cuenta</th><th>Nombre</th><th class="n">Ajuste</th><th>Motivo</th><th></th></tr></thead><tbody>${adj.map(a=>`<tr><td>${esc(a.dk)}</td><td>${esc(a.acc)}</td><td>${esc(nm(a.acc))}</td><td class="n">${a.v>0?'+':''}${nf.format(a.v)}</td><td>${esc(a.m)}</td><td><button type="button" data-audrm="${esc(a.dk+'|'+a.acc)}">Quitar</button></td></tr>`).join('')}</tbody></table><p class="cap">El ajuste se suma al saldo de la cuenta en ese corte (con su signo contable), sube a la cuenta mayor y a la clase, y se ve igual en los estados, las notas, los indicadores y las descargas.</p>`:'';
+ const adjH=adj.length?`<h3>Ajustes aplicados a estos cortes (auditoría y correcciones manuales)</h3><table class="audt"><thead><tr><th>Corte</th><th>Cuenta</th><th>Nombre</th><th class="n">Ajuste</th><th>Motivo</th><th></th></tr></thead><tbody>${adj.map(a=>`<tr><td>${esc(a.dk)}</td><td>${esc(a.acc)}</td><td>${esc(nm(a.acc))}</td><td class="n">${a.v>0?'+':''}${nf.format(a.v)}</td><td>${esc(a.m)}</td><td><button type="button" data-audrm="${esc(a.dk+'|'+a.acc)}">Quitar</button></td></tr>`).join('')}</tbody></table><p class="cap">El ajuste se suma al saldo de la cuenta en ese corte (con su signo contable), sube a la cuenta mayor y a la clase, y se ve igual en los estados, las notas, los indicadores y las descargas.</p>`:'';
  if(!AUD){box.innerHTML=adjH;return}
  if(!S.cur.rows.length){box.innerHTML=`<p class="pend">Papel de trabajo cargado (${esc(AUD.name)}). Carga los balances del mismo corte para comparar.</p>`+adjH;return}
  const R=audRun();AUDR=R;const D=R.rows.filter(o=>o.dc||o.dp);
