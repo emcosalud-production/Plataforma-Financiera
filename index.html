@@ -251,6 +251,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
 .hask::backdrop{background:rgba(5,30,80,.35)}
 .hask h3{margin:2px 0 10px;color:var(--nv);font-size:20px}.hask .kick{margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gr)}
 .hask .dl{margin-top:16px;justify-content:flex-end}
+.nvbar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;padding:10px 16px;background:#fff4d6;border-bottom:3px solid #e0a100;color:#5a3b00;font-size:14px}.nvbar button{padding:6px 14px}
 </style>
 </head>
 <body>
@@ -322,7 +323,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
  </div>
  </details>
  <details class="cfg aud" id="plp" open><summary>Pasivo a largo plazo: porción no corriente de 2106, 2134 y 2501</summary>
-  <p class="cap">Se genera solo cada mes, como tu archivo PASIVO LP: la lista de terceros de largo plazo (guardada en la plataforma) con su nuevo saldo en el balance de prueba por tercero del corte, frente al pasivo LP del mismo corte del año anterior (historial). 2302 (beneficios a largo plazo) y 2401 (litigios) van completos. La 1302 sale de la subcuenta 1302260690. A Naizir (900103964) no se le suma la 210602066604. <span class="bdg">Versión 18-dic-2026 · 18:40</span></p>
+  <p class="cap">Se genera solo cada mes, como tu archivo PASIVO LP: la lista de terceros de largo plazo (guardada en la plataforma) con su nuevo saldo en el balance de prueba por tercero del corte, frente al pasivo LP del mismo corte del año anterior (historial). 2302 (beneficios a largo plazo) y 2401 (litigios) van completos. La 1302 sale de la subcuenta 1302260690. A Naizir (900103964) no se le suma la 210602066604. <span class="bdg">Versión 18-dic-2026 · 18:50</span></p>
   <div class="dl"><label class="fbtn pri">Balance de prueba por tercero (SIIMED)<input type="file" id="plp-fb" accept=".xlsx,.xls"></label><label class="fbtn">Cambiar la lista con un archivo PASIVO LP (opcional)<input type="file" id="plp-fl" accept=".xlsx,.xls"></label><button type="button" id="plp-x">Pasivo LP en Excel</button><span class="msg" id="plp-msg" role="status"></span></div>
   <div id="plp-out"></div>
  </details>
@@ -1169,6 +1170,8 @@ $('cfgf').addEventListener('change',e=>{
  all();
 });
 $('loadf').addEventListener('submit',e=>e.preventDefault());
+const BUILD='18-dic-2026 · 18:50';
+{let lastV=0;const chk=async()=>{if(!/github\.io$/.test(location.hostname)||Date.now()-lastV<120000)return;lastV=Date.now();try{const t=await (await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!$('nvbar')){const d=document.createElement('div');d.id='nvbar';d.className='nvbar';d.innerHTML='<b>Hay una versión nueva de la plataforma.</b> <span>Actualiza para que todo se guarde y se vea igual en todos los equipos.</span> <button type="button" class="pri">Actualizar ahora</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?v='+Date.now()+location.hash)};document.body.prepend(d)}}catch(e){}};chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setInterval(chk,600000)}
 // barra del cargue: un chip por archivo y el corte; el panel se abre solo si no hay balance
 let LDT=0;function ldChips(){const c=$('ldc');if(!c)return;if(!LDT&&$('ld'))$('ld').open=!S.cur.rows.length;const sf=f=>{try{return f()}catch(e){return false}};const t=id=>($(id)||{}).textContent||'',ok=id=>t(id)&&!/^Sin cargar/i.test(t(id));
  const d1=$('d1').value,ch=[[1,d1?'Corte '+fecha('d1'):'Sin corte','cut'],[ok('f1n'),'Balance '+(d1?d1.slice(0,4):'actual'),t('f1n')],[ok('f2n'),'Comparativo '+($('d2').value||'').slice(0,4),t('f2n')],[ok('f3n')||sf(()=>!!PLP.bal),'Balance por tercero',t('f3n')],[ok('f4n')||sf(()=>!!AUD),'Revisoría fiscal',t('f4n')]];
@@ -2570,7 +2573,7 @@ async function histSave(t,auto){
  const run=async()=>{await histLoadIdx();const f=new Date().toISOString(),file=`${key}-${Date.now().toString(36)}`;
   if(HIST.src==='gh'){const r=await ghPut(`historial/archivo/${file}.enc.json`,await histEnc(s.data),null,'Historial: '+s.tit);if(r.conflict)throw new Error('conflicto')}
   else await kvDB('put','hist:'+file,s.data);
-  await histPutIdx(ix=>{ix[key]={t,per:s.per,tit:s.tit,res:s.res,f,file}});hsyncSet(t,file);
+  await histPutIdx(ix=>{ix[key]={t,per:s.per,tit:s.tit,res:s.res,f,file,...(t==='eeff'?{pb:s.data.plpb?1:0,ar:s.data.audrf?1:0}:{})}});hsyncSet(t,file);
   histMsg(t,`${auto?'Guardado automáticamente':'Guardado'} en el historial${HIST.src==='gh'?' de la nube':' de este navegador'}: ${s.tit} · ${new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'})}.`);histView(t);HIST.saving[t]=0;hStamp(t)};
  HIST.busy=(HIST.busy||Promise.resolve()).then(run).catch(e=>{HIST.saving[t]=0;HIST.hold[t]=1;hStamp(t);histMsg(t,'No se pudo guardar en el historial: '+(e.message||e.code||e)+'. Los datos siguen en este navegador.')});return HIST.busy}
 function histAuto(t){clearTimeout(HIST.t[t]);
@@ -2630,6 +2633,7 @@ async function histRestore(force){if(HIST.syncing)return;HIST.syncing=1;HIST.mut
   if(!per){await histOpen(E[0][0],1);n++;histMsg(t,'Este navegador no tenía datos: se abrió lo último guardado en el historial, '+histT(E[0][1])+'.');continue}
   if(!force&&E[0][1].per>per&&E[0][1].file!==hs[t]){await histOpen(E[0][0],1);n++;histMsg(t,'Se abrió el periodo más reciente guardado en la nube: '+histT(E[0][1])+'.');continue}
   const k=t+'-'+per,it=(HIST.idx||{})[k];if(it&&it.file!==hs[t]){await histOpen(k,1);n++;histMsg(t,'Actualizado con lo último guardado en la nube ('+new Date(it.f).toLocaleString('es-CO',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+'): '+histT(it)+'.')}}
+ try{const per=histCurPer('eeff'),it=per&&HIST.idx['eeff-'+per];if(it&&((PLP.bal&&!it.pb)||(AUD&&!it.ar))&&!HIST.hold.eeff)setTimeout(()=>histSave('eeff',1),500)}catch(_){}
  if(n||force)for(const t of ['eeff','reteica','retefuente','ft001'])histView(t)}catch(e){}finally{HIST.mute--;HIST.ready=1;HIST.syncing=0;hStampAll()}return n}
 // al volver a esta pestaña o ventana, trae lo que otra sesión haya guardado
 {let lastS=Date.now();const sync=()=>{if(document.visibilityState!=='visible'||!HIST.ready||Date.now()-lastS<15000)return;lastS=Date.now();histRestore(1);if(CPDB&&CPDB.ok)cpDbInit().catch(()=>{})};document.addEventListener('visibilitychange',sync);window.addEventListener('focus',sync)}
