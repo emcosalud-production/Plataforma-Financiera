@@ -252,6 +252,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
 .hask h3{margin:2px 0 10px;color:var(--nv);font-size:20px}.hask .kick{margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gr)}
 .hask .dl{margin-top:16px;justify-content:flex-end}
 .nvbar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;padding:10px 16px;background:#fff4d6;border-bottom:3px solid #e0a100;color:#5a3b00;font-size:14px}.nvbar button{padding:6px 14px}
+.hstamp .live{color:var(--gr);font-size:12px}
 </style>
 </head>
 <body>
@@ -323,7 +324,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
  </div>
  </details>
  <details class="cfg aud" id="plp" open><summary>Pasivo a largo plazo: porción no corriente de 2106, 2134 y 2501</summary>
-  <p class="cap">Se genera solo cada mes, como tu archivo PASIVO LP: la lista de terceros de largo plazo (guardada en la plataforma) con su nuevo saldo en el balance de prueba por tercero del corte, frente al pasivo LP del mismo corte del año anterior (historial). 2302 (beneficios a largo plazo) y 2401 (litigios) van completos. La 1302 sale de la subcuenta 1302260690. A Naizir (900103964) no se le suma la 210602066604. <span class="bdg">Versión 18-dic-2026 · 18:50</span></p>
+  <p class="cap">Se genera solo cada mes, como tu archivo PASIVO LP: la lista de terceros de largo plazo (guardada en la plataforma) con su nuevo saldo en el balance de prueba por tercero del corte, frente al pasivo LP del mismo corte del año anterior (historial). 2302 (beneficios a largo plazo) y 2401 (litigios) van completos. La 1302 sale de la subcuenta 1302260690. A Naizir (900103964) no se le suma la 210602066604. <span class="bdg">Versión 18-dic-2026 · 18:55</span></p>
   <div class="dl"><label class="fbtn pri">Balance de prueba por tercero (SIIMED)<input type="file" id="plp-fb" accept=".xlsx,.xls"></label><label class="fbtn">Cambiar la lista con un archivo PASIVO LP (opcional)<input type="file" id="plp-fl" accept=".xlsx,.xls"></label><button type="button" id="plp-x">Pasivo LP en Excel</button><span class="msg" id="plp-msg" role="status"></span></div>
   <div id="plp-out"></div>
  </details>
@@ -1170,7 +1171,7 @@ $('cfgf').addEventListener('change',e=>{
  all();
 });
 $('loadf').addEventListener('submit',e=>e.preventDefault());
-const BUILD='18-dic-2026 · 18:50';
+const BUILD='18-dic-2026 · 18:55';
 {let lastV=0;const chk=async()=>{if(!/github\.io$/.test(location.hostname)||Date.now()-lastV<120000)return;lastV=Date.now();try{const t=await (await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!$('nvbar')){const d=document.createElement('div');d.id='nvbar';d.className='nvbar';d.innerHTML='<b>Hay una versión nueva de la plataforma.</b> <span>Actualiza para que todo se guarde y se vea igual en todos los equipos.</span> <button type="button" class="pri">Actualizar ahora</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?v='+Date.now()+location.hash)};document.body.prepend(d)}}catch(e){}};chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setInterval(chk,600000)}
 // barra del cargue: un chip por archivo y el corte; el panel se abre solo si no hay balance
 let LDT=0;function ldChips(){const c=$('ldc');if(!c)return;if(!LDT&&$('ld'))$('ld').open=!S.cur.rows.length;const sf=f=>{try{return f()}catch(e){return false}};const t=id=>($(id)||{}).textContent||'',ok=id=>t(id)&&!/^Sin cargar/i.test(t(id));
@@ -2230,7 +2231,7 @@ const CPDB={db:null,as:null,ok:false,last:{},q:Promise.resolve(),t:0};
 function cpDbStat(t,k){const e=$('cp-dbst');if(e){e.textContent=t;e.className='dbst '+(k||'')}}
 const cpDbBody=o=>JSON.parse(JSON.stringify(o));
 function cpDbWant(){const w={};CP.rows.forEach((r,i)=>{w['r/'+r.id]=['cprows',r.id,{...r,o:i}]});CP.pagos.forEach((p,i)=>{w['p/'+p.id]=['cppagos',p.id,{...p,o:i}]});w['c/main']=['cpcfg','main',{fc:CP.fc,cfg:CPC}];return w}
-function cpDbPush(){if(!CPDB.ok)return;clearTimeout(CPDB.t);CPDB.t=setTimeout(()=>{const w=cpDbWant(),ops=[];
+function cpDbPush(){if(!CPDB.ok)return;clearTimeout(CPDB.t);CPDB.t=setTimeout(()=>{CPDB.t=0;const w=cpDbWant(),ops=[];
  for(const [k,[c,id,v]] of Object.entries(w)){const s=JSON.stringify(v);if(CPDB.last[k]!==s)ops.push({set:1,c,id,v,k,s})}
  for(const k of Object.keys(CPDB.last))if(!w[k]){const [t,id]=k.split('/');ops.push({c:t==='r'?'cprows':'cppagos',id,k})}
  if(!ops.length)return;cpDbStat('Guardando en la nube…','w');
@@ -2265,7 +2266,7 @@ function pfLock(){return new Promise(res=>{if(!PFLOCK){res(false);return}
   $('pflf').onsubmit=async e=>{e.preventDefault();$('pfle').textContent='Verificando…';try{const k=await pfKey($('pflp').value);await pfOpen(k);res(true)}catch(x){$('pfle').textContent='Clave incorrecta.'}}})()})}
 function pfSalir(){try{localStorage.removeItem('emco.pfkey')}catch(e){}location.reload()}
 /* API de GitHub */
-async function ghReq(path,opt={}){const g=PF.gh;const r=await fetch(`https://api.github.com/repos/${g.repo}/${path}`,{...opt,headers:{Authorization:'Bearer '+g.tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{}),...(opt.headers||{})}});return r}
+async function ghReq(path,opt={}){const g=PF.gh;const r=await fetch(`https://api.github.com/repos/${g.repo}/${path}`,{cache:'no-store',...opt,headers:{Authorization:'Bearer '+g.tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{}),...(opt.headers||{})}});return r}
 async function ghGet(p){const r=await ghReq('contents/'+p+'?ref='+(PF.gh.branch||'main'));if(r.status===404)return null;if(!r.ok)throw {code:'unavailable',message:'GitHub '+r.status};const j=await r.json();let c=j.content;if(!c||j.encoding==='none'){const b=await ghReq('git/blobs/'+j.sha);if(!b.ok)throw {code:'unavailable',message:'GitHub '+b.status};c=(await b.json()).content}return {sha:j.sha,u:b64d(c.replace(/\s/g,''))}}
 async function ghPut(p,u,sha,msg){const r=await ghReq('contents/'+p,{method:'PUT',body:JSON.stringify({message:msg,content:b64e(u),branch:PF.gh.branch||'main',...(sha?{sha}:{})})});if(r.status===409||r.status===422)return {conflict:true};if(!r.ok){let d='';try{d=(await r.json()).message||''}catch(_){}throw {code:r.status===401||r.status===403||r.status===404?'invalid_argument':'unavailable',message:'GitHub '+r.status+(d?': '+d:'')}};return {sha:(await r.json()).content.sha}}
 const GHF='historial/control-pagos.enc.json';
@@ -2547,7 +2548,7 @@ async function histDec(u){const o=JSON.parse(new TextDecoder().decode(u));let d=
 const histGh=()=>!!(PF.gh&&PF.key);
 async function histLoadIdx(force){
  if(HIST.idx&&!force)return HIST.idx;
- if(histGh()){try{const f=await ghGet(HISTF);HIST.sha=f?f.sha:null;HIST.idx=f?await histDec(f.u):{};HIST.src='gh'}catch(e){HIST.idx=HIST.idx||{};HIST.src='err';HIST.err=e.message||String(e)}}
+ if(histGh()){try{const f=await ghGet(HISTF);if(f&&HIST.idx&&HIST.src==='gh'&&f.sha===HIST.sha)return HIST.idx;HIST.sha=f?f.sha:null;HIST.idx=f?await histDec(f.u):{};HIST.src='gh'}catch(e){HIST.idx=HIST.idx||{};HIST.src='err';HIST.err=e.message||String(e)}}
  else{HIST.idx=(await kvDB('get','hist:idx'))||{};HIST.src='local'}
  return HIST.idx}
 async function histPutIdx(ap){
@@ -2589,7 +2590,7 @@ function histCurPer(t){try{return t==='eeff'?(S.cur.rows.length?($('d1').value||
 function hStamp(t){const e=$('hs-'+t);if(!e)return;const per=histCurPer(t),it=per&&HIST.idx?HIST.idx[t+'-'+per]:null;let h='';
  if(HIST.saving[t])h='<span class="w">☁ Guardando en la nube…</span>';
  else if(HIST.hold[t])h=`<span class="w">⚠ Hay cambios sin guardar en la nube</span><button type="button" class="pri" data-hsv="${t}">Guardar ahora</button>${it?`<span>Última versión en la nube: ${esc(hFmt(it.f))}</span>`:''}`;
- else if(it)h=`<span class="ok">☁ Guardado en la nube</span><b>${esc(hFmt(it.f))}</b><span>· ${esc(histT(it))}</span>`;
+ else if(it)h=`<span class="ok">☁ Guardado en la nube</span><b>${esc(hFmt(it.f))}</b><span>· ${esc(histT(it))}</span>${HIST.live?`<span class="live">● En vivo: se actualiza solo con los cambios de otras sesiones</span>`:''}`;
  else if(per&&HIST.idx)h=`<span class="w">Este periodo aún no está guardado en la nube.</span><button type="button" class="pri" data-hsv="${t}">Guardar ahora</button>`;
  if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}}
 function hStampAll(){for(const t in HMOD)hStamp(t)}
@@ -2606,6 +2607,8 @@ document.addEventListener('change',e=>{const i=e.target;if(!(i instanceof HTMLIn
  HIST.ask[t]=Date.now();HIST.askf[t]=i.files.length>1?i.files.length+' archivos':'“'+i.files[0].name+'”';clearTimeout(HIST.ak[t]);HIST.ak[t]=setTimeout(()=>{if(HIST.ask[t]&&!HIST.t[t])histAsk(t)},6000)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hsv]');if(b)histSave(b.dataset.hsv)});
 setInterval(hStampAll,4000);
+HIST.live=0;setInterval(async()=>{if(!HIST.ready||HIST.syncing||HIST.busyLive||$('hask').open||Object.values(HIST.t).some(Boolean)||Object.values(HIST.saving).some(Boolean))return;HIST.busyLive=1;try{await histRestore(1);HIST.live=Date.now()}finally{HIST.busyLive=0}},10000);
+setInterval(()=>{try{if(CPDB&&CPDB.ok&&!CPDB.t)cpDbInit().catch(()=>{})}catch(e){}},30000);
 async function histOpen(key,q){
  const it=(HIST.idx||{})[key];if(!it)return;HIST.mute=(HIST.mute||0)+1;try{await histOpen0(it,q);hsyncSet(it.t,it.file);delete HIST.hold[it.t]}finally{HIST.mute--;hStamp(it.t)}}
 function hsyncSet(t,f){const o=LS.get('hsync',{});o[t]=f;LS.set('hsync',o)}
