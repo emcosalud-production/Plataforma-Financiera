@@ -253,6 +253,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
 .hask .dl{margin-top:16px;justify-content:flex-end}
 .nvbar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;padding:10px 16px;background:#fff4d6;border-bottom:3px solid #e0a100;color:#5a3b00;font-size:14px}.nvbar button{padding:6px 14px}
 .hstamp .live{color:var(--gr);font-size:12px}
+.hstamp .hbtn{display:inline-flex;gap:6px;margin-left:auto}
 </style>
 </head>
 <body>
@@ -324,7 +325,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
  </div>
  </details>
  <details class="cfg aud" id="plp" open><summary>Pasivo a largo plazo: porción no corriente de 2106, 2134 y 2501</summary>
-  <p class="cap">Se genera solo cada mes, como tu archivo PASIVO LP: la lista de terceros de largo plazo (guardada en la plataforma) con su nuevo saldo en el balance de prueba por tercero del corte, frente al pasivo LP del mismo corte del año anterior (historial). 2302 (beneficios a largo plazo) y 2401 (litigios) van completos. La 1302 sale de la subcuenta 1302260690. A Naizir (900103964) no se le suma la 210602066604. <span class="bdg">Versión 18-dic-2026 · 19:05</span></p>
+  <p class="cap">Se genera solo cada mes, como tu archivo PASIVO LP: la lista de terceros de largo plazo (guardada en la plataforma) con su nuevo saldo en el balance de prueba por tercero del corte, frente al pasivo LP del mismo corte del año anterior (historial). 2302 (beneficios a largo plazo) y 2401 (litigios) van completos. La 1302 sale de la subcuenta 1302260690. A Naizir (900103964) no se le suma la 210602066604. <span class="bdg">Versión 18-dic-2026 · 19:10</span></p>
   <div class="dl"><label class="fbtn pri">Balance de prueba por tercero (SIIMED)<input type="file" id="plp-fb" accept=".xlsx,.xls"></label><label class="fbtn">Cambiar la lista con un archivo PASIVO LP (opcional)<input type="file" id="plp-fl" accept=".xlsx,.xls"></label><button type="button" id="plp-x">Pasivo LP en Excel</button><span class="msg" id="plp-msg" role="status"></span></div>
   <div id="plp-out"></div>
  </details>
@@ -399,7 +400,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
     <label>Importar cuadro en Excel<small>Tu cuadro de control o uno exportado desde aquí. Reemplaza lo que hay; puedes deshacer.</small><input type="file" id="cp-imp" accept=".xlsx,.xls"></label>
     <label>Importar declaraciones o pagos en PDF<small>Formulario 350, 300, ReteICA, recibo 490 o soporte del banco. Puedes elegir varios a la vez; antes de agregarlos te muestro lo que leí.</small><input type="file" id="cp-pdf" accept=".pdf" multiple></label>
     <div class="dl"><button type="button" class="gr" id="cp-exp">Exportar a Excel</button><button type="button" id="cp-undo" hidden>Deshacer</button><button type="button" id="cp-clr" title="Quita los PDF y el Excel que están pendientes de revisión; no borra declaraciones ni pagos">Limpiar archivos</button></div>
-    <div class="msg" id="cp-msg" role="status"></div><div class="dbst" id="cp-dbst" role="status">Los datos se guardan en este navegador.</div>
+    <div class="msg" id="cp-msg" role="status"></div><div class="hstamp"><span class="hbtn" style="margin-left:0"><button type="button" class="pri" id="cp-up">☁ Guardar en la nube</button><button type="button" id="cp-get">⟳ Traer de la nube</button></span></div><div class="dbst" id="cp-dbst" role="status">Los datos se guardan en este navegador.</div>
    </form>
   </div>
   <div id="cp-rev"></div>
@@ -1171,7 +1172,7 @@ $('cfgf').addEventListener('change',e=>{
  all();
 });
 $('loadf').addEventListener('submit',e=>e.preventDefault());
-const BUILD='18-dic-2026 · 19:05';
+const BUILD='18-dic-2026 · 19:10';
 {let lastV=0;const chk=async()=>{if(!/github\.io$/.test(location.hostname)||Date.now()-lastV<120000)return;lastV=Date.now();try{const t=await (await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!$('nvbar')){const d=document.createElement('div');d.id='nvbar';d.className='nvbar';d.innerHTML='<b>Hay una versión nueva de la plataforma.</b> <span>Actualiza para que todo se guarde y se vea igual en todos los equipos.</span> <button type="button" class="pri">Actualizar ahora</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?v='+Date.now()+location.hash)};document.body.prepend(d)}}catch(e){}};chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setInterval(chk,600000)}
 // barra del cargue: un chip por archivo y el corte; el panel se abre solo si no hay balance
 let LDT=0;function ldChips(){const c=$('ldc');if(!c)return;if(!LDT&&$('ld'))$('ld').open=!S.cur.rows.length;const sf=f=>{try{return f()}catch(e){return false}};const t=id=>($(id)||{}).textContent||'',ok=id=>t(id)&&!/^Sin cargar/i.test(t(id));
@@ -2590,9 +2591,10 @@ function histCurPer(t){try{return t==='eeff'?(S.cur.rows.length?($('d1').value||
 function hStamp(t){const e=$('hs-'+t);if(!e)return;const per=histCurPer(t),it=per&&HIST.idx?HIST.idx[t+'-'+per]:null;let h='';
  if(HIST.idx&&HIST.src!=='gh')h=`<span class="w">⚠ Sin conexión a la nube compartida: lo que hagas aquí queda solo en este navegador y no lo ven los demás equipos.</span><span>${HIST.src==='err'?'No se pudo leer la nube ('+esc(HIST.err||'')+'). ':''}Abre la plataforma desde <a href="https://emcosalud-production.github.io/Plataforma-Financiera/" target="_blank" rel="noopener">emcosalud-production.github.io/Plataforma-Financiera</a> e ingresa con la clave.</span>`;
  else if(HIST.saving[t])h='<span class="w">☁ Guardando en la nube…</span>';
- else if(HIST.hold[t])h=`<span class="w">⚠ Hay cambios sin guardar en la nube</span><button type="button" class="pri" data-hsv="${t}">Guardar ahora</button>${it?`<span>Última versión en la nube: ${esc(hFmt(it.f))}</span>`:''}`;
+ else if(HIST.hold[t])h=`<span class="w">⚠ Hay cambios sin guardar en la nube</span>${it?`<span>Última versión en la nube: ${esc(hFmt(it.f))}</span>`:''}`;
  else if(it)h=`<span class="ok">☁ Guardado en la nube</span><b>${esc(hFmt(it.f))}</b><span>· ${esc(histT(it))}</span>${HIST.live?`<span class="live">● En vivo: se actualiza solo con los cambios de otras sesiones</span>`:''}`;
- else if(per&&HIST.idx)h=`<span class="w">Este periodo aún no está guardado en la nube.</span><button type="button" class="pri" data-hsv="${t}">Guardar ahora</button>`;
+ else if(per&&HIST.idx)h=`<span class="w">Este periodo aún no está guardado en la nube.</span>`;
+ if(HIST.idx&&HIST.src==='gh'&&!HIST.saving[t])h+=`<span class="hbtn">${per?`<button type="button" class="pri" data-hsv="${t}" title="Sube a la nube lo que tiene este módulo ahora">☁ Guardar en la nube</button>`:''}<button type="button" data-hget="${t}" title="Trae de la nube la última versión de este módulo">⟳ Traer de la nube</button></span>`;
  if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}}
 function hStampAll(){for(const t in HMOD)hStamp(t)}
 function hTypeOf(i){const id=i.id||'';if(/^ft1-/.test(id))return 'ft001';if(/^ri-/.test(id))return 'reteica';if(/^rf-/.test(id))return 'retefuente';if(i.closest('#m-estados'))return 'eeff';return null}
@@ -2606,10 +2608,15 @@ $('hask').addEventListener('close',()=>{const d=$('hask'),t=d.dataset.t;delete H
  const n=HIST.q.shift();if(n)setTimeout(()=>histAsk(n),300)});
 document.addEventListener('change',e=>{const i=e.target;if(!(i instanceof HTMLInputElement)||i.type!=='file'||!i.files||!i.files.length)return;const t=hTypeOf(i);if(!t)return;
  HIST.ask[t]=Date.now();HIST.askf[t]=i.files.length>1?i.files.length+' archivos':'“'+i.files[0].name+'”';clearTimeout(HIST.ak[t]);HIST.ak[t]=setTimeout(()=>{if(HIST.ask[t]&&!HIST.t[t])histAsk(t)},6000)},true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-hsv]');if(b)histSave(b.dataset.hsv)});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-hsv]');if(b)histSave(b.dataset.hsv);
+ const g=e.target.closest('[data-hget]');if(g){const t=g.dataset.hget;g.disabled=true;g.textContent='Trayendo…';const o=LS.get('hsync',{});delete o[t];LS.set('hsync',o);delete HIST.hold[t];
+  try{await histLoadIdx(true);const per=histCurPer(t),E=Object.entries(HIST.idx||{}).filter(([,x])=>x.t===t).sort((a,b)=>b[1].per.localeCompare(a[1].per)||String(b[1].f).localeCompare(String(a[1].f)));const k=per&&HIST.idx[t+'-'+per]?t+'-'+per:(E[0]||[])[0];
+   if(k){await histOpen(k,1);histMsg(t,'Traído de la nube: '+histT(HIST.idx[k])+' (guardado el '+hFmt(HIST.idx[k].f)+').')}else histMsg(t,'No hay nada guardado en la nube para este módulo.')}catch(err){histMsg(t,'No se pudo traer de la nube: '+(err.message||err))}hStamp(t);e.target.dataset&&0}});
 setInterval(hStampAll,4000);
 HIST.live=0;setInterval(async()=>{if(!HIST.ready||HIST.syncing||HIST.busyLive||$('hask').open||Object.values(HIST.t).some(Boolean)||Object.values(HIST.saving).some(Boolean))return;HIST.busyLive=1;try{await histRestore(1);HIST.live=Date.now()}finally{HIST.busyLive=0}},10000);
 setInterval(()=>{try{if(CPDB&&CPDB.ok&&!CPDB.t)cpDbInit().catch(()=>{})}catch(e){}},30000);
+$('cp-up').addEventListener('click',()=>{if(!CPDB.ok){cpDbStat('Sin conexión a la nube: abre la plataforma desde el enlace de GitHub e ingresa con la clave.','e');return}CPDB.last={};cpDbPush()});
+$('cp-get').addEventListener('click',()=>{cpDbInit().catch(e=>cpDbStat('No se pudo traer de la nube: '+(e.message||e),'e'))});
 async function histOpen(key,q){
  const it=(HIST.idx||{})[key];if(!it)return;HIST.mute=(HIST.mute||0)+1;try{await histOpen0(it,q);hsyncSet(it.t,it.file);delete HIST.hold[it.t]}finally{HIST.mute--;hStamp(it.t)}}
 function hsyncSet(t,f){const o=LS.get('hsync',{});o[t]=f;LS.set('hsync',o)}
