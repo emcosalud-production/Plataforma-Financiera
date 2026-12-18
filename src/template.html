@@ -262,6 +262,8 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
    <label>Balance de prueba acumulado de enero a la fecha de corte (SIIMED)<small id="f1n">Sin cargar · desde el 1 de enero hasta el corte</small><input type="file" id="f1" accept=".xlsx,.xls,.csv"></label>
    <label>Balance comparativo del año anterior, de enero a la misma fecha de corte<small id="f2n">Sin cargar · desde el 1 de enero hasta el mismo corte</small><input type="file" id="f2" accept=".xlsx,.xls,.csv"></label>
    <label>O tómalo del historial<select id="f2h"><option value="">Elige un corte guardado…</option></select></label>
+   <label>Balance de prueba por tercero de enero a la fecha de corte (SIIMED) · para el pasivo a largo plazo<small id="f3n">Sin cargar</small><input type="file" id="f3" accept=".xlsx,.xls"></label>
+   <label>Papel de trabajo de la revisoría fiscal (opcional) · para la auditoría<small id="f4n">Sin cargar</small><input type="file" id="f4" accept=".xlsx,.xls"></label>
    <div class="row2">
     <label>Corte actual<input type="date" id="d1" value="2026-10-31"></label>
     <label>Corte comparativo<input type="date" id="d2" value="2025-10-31"></label>
@@ -877,7 +879,7 @@ function all(){
   try{plpView()}catch(_){}
   return;
  }
- try{plpApply()}catch(_){}
+ try{plpApply()}catch(_){}try{loadNames()}catch(_){}
  build();summary();view();if(typeof audView==='function')audView();if(typeof plpView==='function')plpView();cfgUI()}
 
 // ---------- parsing ----------
@@ -1865,6 +1867,10 @@ $('plp-x').addEventListener('click',async()=>{try{const R=plpCalc(),yy=[yr('d2')
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'PASIVO LP');
  await saveFile(`Pasivo_LP_${$('d1').value}.xlsx`,await xlsxFix(XLSX.write(wb,{type:'array',bookType:'xlsx'}),1));$('plp-msg').textContent='Excel descargado.'}catch(err){$('plp-msg').textContent='No se pudo generar: '+err.message}});
 
+// todos los cargues en el formulario de arriba: el balance por tercero y el papel de trabajo de la RF pasan a sus paneles
+for(const [a,b,lab] of [['f3','plp-fb','f3n'],['f4','aud-f','f4n']])$(a).addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const dt=new DataTransfer();dt.items.add(f);$(b).files=dt.files;$(b).dispatchEvent(new Event('change'));$(lab).textContent='Cargado: '+f.name;e.target.value=''});
+function loadNames(){try{if(PLP.bal)$('f3n').textContent=`Cargado: ${PLP.bal.name||'balance por tercero'}${PLP.bal.corte?' · corte '+PLP.bal.corte:''}`;if(AUD)$('f4n').textContent='Cargado: '+AUD.name}catch(_){}}
+
 // ===== CONTROL DE PAGO DE IMPUESTOS =====
 const CPI=['RETEFUENTE','IVA','RETEICA','ICA','RENTA'],CPE=['PENDIENTE','PAGADO','INEFICAZ','PAGO PARCIAL'];
 const CP={sel:new Set(),selF:'',rows:LS.get('cp.rows',[]),pagos:LS.get('cp.pagos',[]),fc:LS.get('cp.fc',''),undo:null};
@@ -2403,7 +2409,7 @@ for(const t of ['eeff','reteica','retefuente']){const p=$('h-'+t);if(!p)continue
 
 function clrBtn(id,fn){const b=$(id);if(!b)return;const t0=b.textContent;b.addEventListener('click',()=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='¿Limpiar? Confirmar';setTimeout(()=>{delete b.dataset.ok;b.textContent=t0},4000);return}delete b.dataset.ok;b.textContent=t0;fn()})}
 $('f2h').addEventListener('change',e=>{if(e.target.value)histPrvLoad(e.target.value)});
-clrBtn('eclr',()=>{S.cur={rows:[],name:''};S.prv={rows:[],name:''};try{localStorage.removeItem('emco.cur');localStorage.removeItem('emco.prv')}catch(x){}for(const id of ['f1','f2'])$(id).value='';$('f1n').textContent='Sin cargar · desde el 1 de enero hasta el corte';$('f2n').textContent='Sin cargar · desde el 1 de enero hasta el mismo corte';all();cfgUI();$('msg').textContent='Archivos quitados. Lo guardado en el historial sigue disponible abajo.'});
+clrBtn('eclr',()=>{S.cur={rows:[],name:''};S.prv={rows:[],name:''};try{PLP.bal=null;LS.set('plp',PLP);AUD=null;localStorage.removeItem('emco.audrf');$('f3n').textContent=$('f4n').textContent='Sin cargar'}catch(_){}try{localStorage.removeItem('emco.cur');localStorage.removeItem('emco.prv')}catch(x){}for(const id of ['f1','f2'])$(id).value='';$('f1n').textContent='Sin cargar · desde el 1 de enero hasta el corte';$('f2n').textContent='Sin cargar · desde el 1 de enero hasta el mismo corte';all();cfgUI();$('msg').textContent='Archivos quitados. Lo guardado en el historial sigue disponible abajo.'});
 clrBtn('cp-clr',()=>{CP.rev=[];$('cp-rev').innerHTML='';for(const id of ['cp-imp','cp-pdf','cp-pimp'])if($(id))$(id).value='';$('cp-msg').textContent='Carga limpia. Tus declaraciones y pagos siguen guardados.'});
 
 const MODS=['estados','impuestos','supersalud','exogena'];
