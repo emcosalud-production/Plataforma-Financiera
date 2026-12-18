@@ -311,7 +311,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
  </div>
  </details>
  <details class="cfg aud" id="plp" open><summary>Pasivo a largo plazo: porción no corriente de 2106, 2134 y 2501</summary>
-  <p class="cap">Se genera solo cada mes, como tu archivo PASIVO LP: la lista de terceros de largo plazo (guardada en la plataforma) con su nuevo saldo en el balance de prueba por tercero del corte, frente al pasivo LP del mismo corte del año anterior (historial). 2302 (beneficios a largo plazo) y 2401 (litigios) van completos. La 1302 sale de la subcuenta 1302260690. A Naizir (900103964) no se le suma la 210602066604. <span class="bdg">Versión 18-dic-2026 · 11:20</span></p>
+  <p class="cap">Se genera solo cada mes, como tu archivo PASIVO LP: la lista de terceros de largo plazo (guardada en la plataforma) con su nuevo saldo en el balance de prueba por tercero del corte, frente al pasivo LP del mismo corte del año anterior (historial). 2302 (beneficios a largo plazo) y 2401 (litigios) van completos. La 1302 sale de la subcuenta 1302260690. A Naizir (900103964) no se le suma la 210602066604. <span class="bdg">Versión 18-dic-2026 · 17:45</span></p>
   <div class="dl"><label class="fbtn pri">Balance de prueba por tercero (SIIMED)<input type="file" id="plp-fb" accept=".xlsx,.xls"></label><label class="fbtn">Cambiar la lista con un archivo PASIVO LP (opcional)<input type="file" id="plp-fl" accept=".xlsx,.xls"></label><button type="button" id="plp-x">Pasivo LP en Excel</button><span class="msg" id="plp-msg" role="status"></span></div>
   <div id="plp-out"></div>
  </details>
@@ -2559,12 +2559,13 @@ async function histSave(t,auto){
  const run=async()=>{await histLoadIdx();const f=new Date().toISOString(),file=`${key}-${Date.now().toString(36)}`;
   if(HIST.src==='gh'){const r=await ghPut(`historial/archivo/${file}.enc.json`,await histEnc(s.data),null,'Historial: '+s.tit);if(r.conflict)throw new Error('conflicto')}
   else await kvDB('put','hist:'+file,s.data);
-  await histPutIdx(ix=>{ix[key]={t,per:s.per,tit:s.tit,res:s.res,f,file}});
+  await histPutIdx(ix=>{ix[key]={t,per:s.per,tit:s.tit,res:s.res,f,file}});hsyncSet(t,file);
   histMsg(t,`${auto?'Guardado automáticamente':'Guardado'} en el historial${HIST.src==='gh'?' de la nube':' de este navegador'}: ${s.tit} · ${new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'})}.`);histView(t)};
  HIST.busy=(HIST.busy||Promise.resolve()).then(run).catch(e=>histMsg(t,'No se pudo guardar en el historial: '+(e.message||e.code||e)+'. Los datos siguen en este navegador.'));return HIST.busy}
-function histAuto(t){clearTimeout(HIST.t[t]);HIST.t[t]=setTimeout(()=>histSave(t,1),2500)}
+function histAuto(t){clearTimeout(HIST.t[t]);HIST.t[t]=setTimeout(()=>{HIST.t[t]=0;histSave(t,1)},2500)}
 async function histOpen(key,q){
- const it=(HIST.idx||{})[key];if(!it)return;HIST.mute=(HIST.mute||0)+1;try{await histOpen0(it,q)}finally{HIST.mute--}}
+ const it=(HIST.idx||{})[key];if(!it)return;HIST.mute=(HIST.mute||0)+1;try{await histOpen0(it,q);hsyncSet(it.t,it.file)}finally{HIST.mute--}}
+function hsyncSet(t,f){const o=LS.get('hsync',{});o[t]=f;LS.set('hsync',o)}
 async function histOpen0(it,q){const t=it.t;histMsg(t,'Abriendo '+histT(it)+'…');
  try{const d=HIST.src==='gh'?await (async()=>{const f=await ghGet(`historial/archivo/${it.file}.enc.json`);if(!f)throw new Error('no se encontró el archivo');return histDec(f.u)})():await kvDB('get','hist:'+it.file);
   if(!d)throw new Error('no se encontró el archivo');
@@ -2580,10 +2581,17 @@ async function histOpen0(it,q){const t=it.t;histMsg(t,'Abriendo '+histT(it)+'…
    $('ri-y').value=d.y;$('ri-m').value=d.m;LS.set('ri.per',{y:+d.y,m:+d.m});LS.set('ri.fu.'+riPerKey(),d.fu||{});if(RI.aux)riDB('put',{per:RI.aux.per,name:RI.aux.name,rows:RI.det});
    for(const [id,x] of [['ri-f1n',RI.bal],['ri-f2n',RI.ret],['ri-f3n',RI.aux]])$(id).textContent=x?'Cargado del historial: '+x.name:'Sin cargar';riCfgUI();riView();if(!q)$('sub-ri').scrollIntoView({behavior:'smooth'})}
   histMsg(t,'Abierto del historial: '+histT(it)+'.')}catch(e){histMsg(t,'No se pudo abrir: '+(e.message||e.code||e))}}
-async function histRestore(){HIST.mute=(HIST.mute||0)+1;try{await histLoadIdx();if(HIST.src==='err')return;
- const last=t=>{const L=Object.entries(HIST.idx||{}).filter(([,x])=>x.t===t).sort((a,b)=>b[1].per.localeCompare(a[1].per)||String(b[1].f).localeCompare(String(a[1].f)));return L.length?L[0][0]:null};
- const empty={eeff:()=>!S.cur.rows.length,ft001:()=>!FT1.bal,reteica:()=>!RI.bal,retefuente:()=>!RF.ret};
- for(const t of ['eeff','ft001','reteica','retefuente']){if(!empty[t]())continue;const k=last(t);if(!k)continue;await histOpen(k,1);histMsg(t,'Este navegador no tenía datos: se abrió lo último guardado en el historial, '+histT(HIST.idx[k])+'.')}}catch(e){}finally{HIST.mute--;HIST.ready=1}}
+async function histRestore(force){if(HIST.syncing)return;HIST.syncing=1;HIST.mute=(HIST.mute||0)+1;let n=0;try{await histLoadIdx(!!force);if(HIST.src==='err')return;
+ const L=t=>Object.entries(HIST.idx||{}).filter(([,x])=>x.t===t).sort((a,b)=>b[1].per.localeCompare(a[1].per)||String(b[1].f).localeCompare(String(a[1].f)));
+ const sf=f=>{try{return f()}catch(e){return ''}};
+ const cur={eeff:()=>S.cur.rows.length?($('d1').value||'').slice(0,7):'',ft001:()=>FT1.bal?((FT1.bal.corte||$('d1').value||'').slice(0,7)):'',reteica:()=>RI.bal?riPerKey():'',retefuente:()=>RF.ret?rfPerKey():''};
+ const hs=LS.get('hsync',{});
+ for(const t of ['eeff','ft001','reteica','retefuente']){if(HIST.t[t])continue;const per=sf(cur[t]),E=L(t);if(!E.length)continue;
+  if(!per){await histOpen(E[0][0],1);n++;histMsg(t,'Este navegador no tenía datos: se abrió lo último guardado en el historial, '+histT(E[0][1])+'.');continue}
+  const k=t+'-'+per,it=(HIST.idx||{})[k];if(it&&it.file!==hs[t]){await histOpen(k,1);n++;histMsg(t,'Actualizado con lo último guardado en la nube ('+new Date(it.f).toLocaleString('es-CO',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+'): '+histT(it)+'.')}}
+ if(n||force)for(const t of ['eeff','reteica','retefuente','ft001'])histView(t)}catch(e){}finally{HIST.mute--;HIST.ready=1;HIST.syncing=0}return n}
+// al volver a esta pestaña o ventana, trae lo que otra sesión haya guardado
+{let lastS=Date.now();const sync=()=>{if(document.visibilityState!=='visible'||!HIST.ready||Date.now()-lastS<15000)return;lastS=Date.now();histRestore(1);if(CPDB&&CPDB.ok)cpDbInit().catch(()=>{})};document.addEventListener('visibilitychange',sync);window.addEventListener('focus',sync)}
 async function histDel(key){const it=(HIST.idx||{})[key];if(!it)return;try{await histPutIdx(ix=>{delete ix[key]});histMsg(it.t,'Quitado del historial: '+histT(it)+'.');histView(it.t)}catch(e){histMsg(it.t,'No se pudo quitar: '+(e.message||e))}}
 async function histPrvAuto(){try{
  const d1=$('d1').value;if(!d1)return;const tp=(+d1.slice(0,4)-1)+d1.slice(4,7);await histLoadIdx();const it=(HIST.idx||{})['eeff-'+tp];if(!it)return;
