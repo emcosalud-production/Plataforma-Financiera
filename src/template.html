@@ -211,6 +211,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
 @media(prefers-reduced-motion:no-preference){.wf rect{transition:height .4s,y .4s}}
 .aud .kpis.audk{margin:12px 0}.audt{width:100%;border-collapse:collapse;font-size:12.5px}.audt th,.audt td{padding:5px 8px;border-bottom:1px solid var(--ln);text-align:left}.audt th{background:var(--nv);color:#fff;font-weight:600}.audt .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.audt tr.dif td{background:color-mix(in srgb,#e8a33a 12%,transparent)}.audt td.neg{color:#c0362c;font-weight:700}.audf{padding-left:20px}.audf li{margin:10px 0;padding:10px 12px;border-left:4px solid var(--grs);background:color-mix(in srgb,var(--grs) 7%,transparent);border-radius:6px}.audf li.w{border-left-color:#e8a33a}.audf p{margin:4px 0 8px}.audok{padding:12px 14px;border-radius:8px;background:color-mix(in srgb,var(--grs) 14%,transparent);color:var(--grs);font-weight:700}
 .edbar{display:flex;gap:12px;align-items:center;margin:0 0 10px;flex-wrap:wrap}.evx{width:100%;min-width:120px;text-align:right;font:inherit;font-variant-numeric:tabular-nums;padding:2px 6px;border:1px solid var(--ln);border-radius:4px;background:var(--bg);color:var(--ink)}.evx.adj,td.adj{background:color-mix(in srgb,var(--grs) 18%,transparent);font-weight:700}
+.plpt select{min-width:160px;font:inherit;padding:2px 4px}.plpt .evx{min-width:110px}.plpt button{padding:3px 10px;font-size:12px}.plpadd input,.plpadd select{font:inherit;padding:6px 8px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -278,6 +279,11 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
 <main class="band" style="padding-top:0"><div class="wrap">
  <div class="tabs" role="tablist" id="tabs"></div>
  <section id="view"></section>
+ <details class="cfg aud" id="plp" open><summary>Pasivo a largo plazo: porción no corriente de 2106, 2134 y 2501</summary>
+  <p class="cap">Como tu archivo PASIVO LP: la lista de terceros de largo plazo por cuenta y su nuevo saldo en el balance de prueba por tercero del corte. 2302 (beneficios a largo plazo) y 2401 (litigios) van completos. La 1302 sale de la subcuenta 1302260690.</p>
+  <div class="dl"><label class="fbtn pri">Balance de prueba por tercero (SIIMED)<input type="file" id="plp-fb" accept=".xlsx,.xls"></label><label class="fbtn">Lista de terceros: archivo PASIVO LP<input type="file" id="plp-fl" accept=".xlsx,.xls"></label><button type="button" id="plp-x" hidden>Pasivo LP en Excel</button><span class="msg" id="plp-msg" role="status"></span></div>
+  <div id="plp-out"></div>
+ </details>
  <details class="cfg aud" id="aud" open><summary>Auditoría frente a la revisoría fiscal</summary>
   <p class="cap">Carga el papel de trabajo de la revisoría fiscal del mismo corte (Excel con las hojas "COMPARATIVO SIT FRA", "COMPARATIVO RI" e "INDICADORES"). La página compara peso a peso cada línea del estado de situación financiera, del estado de resultados y de los indicadores, explica cada diferencia y te deja subsanarla. El archivo se lee solo en este navegador.</p>
   <div class="dl"><label class="fbtn pri">Cargar papel de trabajo de la revisoría<input type="file" id="aud-f" accept=".xlsx,.xls"></label><button type="button" id="aud-x" hidden>Informe de auditoría en Excel</button><button type="button" id="aud-clr" hidden>Quitar papel de trabajo</button><span class="msg" id="aud-msg" role="status"></span></div>
@@ -868,9 +874,10 @@ function all(){
   $('ttl').textContent='Estados financieros EMCO';$('kpis').innerHTML='';$('comp').innerHTML='<p class="cap">Aparece al cargar los balances.</p>';WF=[];wsv.innerHTML='';$('wfc').textContent='';$('tabs').innerHTML='';
   $('chk').innerHTML='<li class="w">Carga el balance de prueba del periodo (SIIMED, Excel)</li><li class="w">Carga el balance comparativo del año anterior</li>';
   $('view').innerHTML='<div class="doc"><h2>Empieza cargando los balances</h2><p>1. Exporta de SIIMED el balance de prueba por subcategoría del periodo (enero a la fecha de corte) en Excel y cárgalo arriba en "Balance de prueba del periodo".</p><p>2. Carga el balance del mismo corte del año anterior en "Balance comparativo".</p><p>3. Revisa en Ajustes la porción no corriente de cartera (1302) y cuentas por pagar (2106, 2134, 2501) según edades de cartera y el pasivo a largo plazo.</p><p class="cap">Los archivos se procesan solo en tu navegador: no se envían a ningún servidor y nadie más los ve. El último balance cargado queda guardado en este navegador.</p></div>';
+  try{plpView()}catch(_){}
   return;
  }
- build();summary();view();if(typeof audView==='function')audView();cfgUI()}
+ build();summary();view();if(typeof audView==='function')audView();if(typeof plpView==='function')plpView();cfgUI()}
 
 // ---------- parsing ----------
 function parseWB(buf,want){
@@ -1774,6 +1781,84 @@ $('aud-x').addEventListener('click',async()=>{try{$('aud-msg').textContent='Gene
  const d=XLSX.utils.aoa_to_sheet(s4);xs(d,{title:4,head:[5],nc:5});d['!cols']=[{wch:30},{wch:22},{wch:50},{wch:14},{wch:44}];XLSX.utils.book_append_sheet(wb,d,'AJUSTES');
  await saveFile(`Auditoria_RF_${$('d1').value}.xlsx`,await xlsxFix(XLSX.write(wb,{type:'array',bookType:'xlsx'}),wb.SheetNames.length));$('aud-msg').textContent='Informe descargado.'}catch(err){$('aud-msg').textContent='No se pudo generar: '+err.message}});
 
+// ===== PASIVO A LARGO PLAZO (porción no corriente de 2106, 2134 y 2501) =====
+// Como el archivo "PASIVO LP" de Norma: una lista de terceros por cuenta cuyo saldo es de largo plazo.
+// El valor del año actual sale del NUEVOSALDO del balance de prueba por tercero (SIIMED); el del año anterior es el del archivo.
+// Cada tercero puede tomar el saldo del balance o un valor fijo (p. ej. TOLIHUILA en 0).
+let PLP=LS.get('plp',{list:[],bal:null});
+const PLPACC={'2106':'Cuentas por pagar (2106)','2134':'Recursos SGSSS por pagar (2134)','2501':'Anticipos y avances recibidos (2501)'};
+const plpN=s=>audN(s).replace(/\b(S A S|SAS|S A|SA|LTDA|E U|IPS|E S P)\b/g,' ').replace(/\s+/g,' ').trim();
+function plpParseBal(buf){const wb=XLSX.read(buf,{type:'array',cellDates:true,dense:true});
+ for(const sn of wb.SheetNames){const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});
+  const h=A.findIndex(r=>r&&r.some(x=>audN(x)==='NUEVOSALDO')&&r.some(x=>audN(x)==='IDENTIFICACION'));if(h<0)continue;
+  const H=A[h].map(audN),iN=H.indexOf('NUEVOSALDO'),iI=H.indexOf('IDENTIFICACION'),iD=H.indexOf('DESCRIPCION'),iF=H.indexOf('FECHAMOVIMIENTO'),iC=H.lastIndexOf('CUENTA'),iDif=H.indexOf('DIF');
+  if(iC<0)throw new Error('el balance por tercero no trae la columna CUENTA');
+  const per=(A.slice(0,h).flat().find(x=>/Per[ií]odo/i.test(String(x??'')))||'');const m=String(per).match(/y\s+(\w+)\s+(\d+)\s+Del\s+(\d{4})/i);
+  const corte=m?(()=>{const mi=RIMES.findIndex(x=>audN(x)===audN(m[1]));return mi>=0?`${m[3]}-${String(mi+1).padStart(2,'0')}-${String(m[2]).padStart(2,'0')}`:''})():'';
+  const T={};let n=0;
+  for(const r of A.slice(h+1)){if(!r)continue;const id=r[iI];if(id==null||id==='')continue;if(iDif>=0&&audN(r[iDif])==='SI')continue;const c=String(r[iC]??'').trim();if(!/^(2106|2134|2501)/.test(c))continue;
+   const a6=c.slice(0,6),k=String(id).trim(),o=((T[a6]=T[a6]||{})[k]=T[a6][k]||{n:String(r[iD]??'').trim(),ns:0,f:''});o.ns+=+r[iN]||0;const f=r[iF] instanceof Date?r[iF].toISOString().slice(0,10):'';if(f>o.f)o.f=f;n++}
+  return {name:'',sheet:sn,corte,T,n}}
+ throw new Error('no encuentro un balance por tercero (columnas IDENTIFICACION y NUEVOSALDO)')}
+function plpParseList(buf){const wb=XLSX.read(buf,{type:'array',cellDates:true});const out=[];
+ for(const sn of wb.SheetNames){const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});let acc='',yc=[3,4];
+  // encabezado de años: "A NOVIEMBRE 2025" | "A NOVIEMBRE 2026"
+  for(const r of A){if(!r)continue;const ys=r.map((x,i)=>[i,String(x??'').match(/\b(20\d\d)\b/)]).filter(z=>z[1]&&/^A\s/i.test(String(r[z[0]])));if(ys.length>=2){yc=ys.sort((a,b)=>+a[1][1]-+b[1][1]).map(z=>z[0]).slice(-2);break}}
+  let since=0;const MAPT=x=>/^2134/.test(x)?'2134':/^25/.test(x)?'2501':/^2106/.test(x)?'2106':'';
+  for(const r of A){if(!r)continue;const lab=audN(r[1]);
+   const hdr=r.slice(2,6).find(x=>/^(210602|2106|2134|2501)$/.test(String(x??'').trim()));
+   if(hdr&&!lab&&(!r[0]||audN(r[0])==='NIT')){acc=MAPT(String(hdr).trim());since=out.length;continue}
+   const tg=lab.match(/^TOTAL GENERAL (\d{2,6})/);if(tg){const m=MAPT(tg[1]);if(m)for(let i=since;i<out.length;i++)out[i].acc=m;since=out.length;acc='?';continue}
+   if(!lab){if(r.some(x=>typeof x==='number')){since=out.length;acc='?'}continue}
+   if(/^(TOTAL|BENEFICIO|LITIGIOS|PASIVOS LARGO)/.test(lab))continue;
+   const nit=r[0]!=null&&/^\d{5,}$/.test(String(r[0]).trim())?String(r[0]).trim():'';const pv=typeof r[yc[0]]==='number'?r[yc[0]]:null,cv=typeof r[yc[1]]==='number'?r[yc[1]]:null;
+   if(!acc)continue;out.push({acc,nit,name:String(r[1]).trim(),prv:pv==null?0:Math.abs(pv),file:cv==null?null:Math.abs(cv)})}
+  const ok=out.filter(o=>o.acc!=='?');if(ok.length)return ok}
+ throw new Error('no encuentro la lista de terceros del pasivo a largo plazo')}
+// une la lista con el balance: si el valor del archivo coincide con el saldo del balance, el tercero toma el saldo; si no, queda con valor fijo
+function plpMerge(list){const B=PLP.bal&&PLP.bal.T||{};return list.map(o=>{const s=plpSaldo(o,B);const fx=o.file!=null&&s!=null&&Math.abs(Math.abs(s.ns)-o.file)>1;return {acc:o.acc,nit:o.nit||(s&&s.nit)||'',name:o.name,prv:o.prv,modo:fx||(s==null&&o.file!=null)?'fijo':'saldo',fijo:fx||(s==null&&o.file!=null)?o.file:null}})}
+function plpSaldo(o,B){B=B||(PLP.bal&&PLP.bal.T)||{};const pre=o.acc==='2106'?'210602':o.acc;const keys=Object.keys(B).filter(a=>a.startsWith(pre.slice(0,4))&&(pre.length===6?a===pre:true));
+ let ns=0,f='',hit=false,nit=o.nit;for(const a of keys){const T=B[a];let k=o.nit&&T[o.nit]?o.nit:null;if(!k&&o.name){const nn=plpN(o.name);k=Object.keys(T).find(x=>plpN(T[x].n)===nn)||null}if(k){hit=true;nit=k;ns+=T[k].ns;if(T[k].f>f)f=T[k].f}}
+ return hit?{ns,f,nit}:null}
+function plpCalc(){const R={acc:{},rows:[]};for(const a in PLPACC)R.acc[a]={c:0,p:0,n:0};
+ for(const [i,o] of PLP.list.entries()){const s=plpSaldo(o);const bal=s?Math.abs(s.ns):null;const val=o.modo==='fijo'?(+o.fijo||0):(bal||0);const a=R.acc[o.acc]||(R.acc[o.acc]={c:0,p:0,n:0});a.c+=val;a.p+=+o.prv||0;a.n++;R.rows.push({i,...o,bal,f:s&&s.f,val,nit:o.nit||(s&&s.nit)||''})}
+ const r2=x=>Math.round(x*100)/100;for(const a in R.acc){R.acc[a].c=r2(R.acc[a].c);R.acc[a].p=r2(R.acc[a].p)}return R}
+function plpApply(){if(!PLP.list.length||!PLP.bal)return;const R=plpCalc();let ch=0;for(const a of ['2106','2134','2501']){const x=Math.round(R.acc[a].c),y=Math.round(R.acc[a].p);if(+S.nc.cur[a]!==x){S.nc.cur[a]=x;ch=1}if(+S.nc.prv[a]!==y){S.nc.prv[a]=y;ch=1}}if(ch)LS.set('nc2',S.nc)}
+function plpView(){const box=$('plp-out');if(!box)return;const L=PLP.list;$('plp-x').hidden=!L.length;
+ const msgB=PLP.bal?`Balance por tercero: ${esc(PLP.bal.name||'cargado')}${PLP.bal.corte?` · corte ${esc(PLP.bal.corte)}`:''}${PLP.bal.corte&&PLP.bal.corte!==$('d1').value?` <b style="color:var(--bad)">· distinto del corte actual ${esc($('d1').value)}</b>`:''}`:'Falta cargar el balance de prueba por tercero del corte (SIIMED).';
+ if(!L.length){box.innerHTML=`<p class="cap">${msgB}</p><p class="pend">Carga tu archivo PASIVO LP para traer la lista de terceros de largo plazo (o agrégalos abajo uno a uno).</p>`+plpAddH();return}
+ const R=plpCalc(),n=x=>x==null?'—':nf.format(Math.round(x)),yy=[yr('d2'),yr('d1')];
+ let h=`<p class="cap">${msgB}</p><div class="kpis audk">${Object.entries(PLPACC).map(([a,t])=>`<div class="kpi"><b>${t}</b><span class="big">$${n(R.acc[a].c)}</span><i class="cap">${yy[0]}: $${n(R.acc[a].p)} · ${R.acc[a].n} tercero${R.acc[a].n===1?'':'s'}</i></div>`).join('')}<div class="kpi"><b>Beneficios LP (2302) y litigios (2401)</b><span class="big">$${C?n(Math.abs(v(C,'2302'))+Math.abs(v(C,'2401'))):'—'}</span><i class="cap">Saldo completo del balance</i></div></div>`;
+ h+=`<p class="cap">Estos valores pasan solos a la porción no corriente del estado de situación financiera (Ajustes). Un tercero toma el <b>nuevo saldo</b> del balance por tercero o un <b>valor fijo</b>; el valor fijo queda resaltado.</p>`;
+ for(const a of Object.keys(PLPACC)){const rs=R.rows.filter(r=>r.acc===a);if(!rs.length)continue;
+  h+=`<h3>${PLPACC[a]}</h3><div class="scroll"><table class="audt plpt"><thead><tr><th>NIT</th><th>Tercero</th><th class="n">A ${esc(mesTxt('d2'))} ${yy[0]}</th><th class="n">Saldo en el balance</th><th>Último movimiento</th><th>Toma</th><th class="n">A ${esc(mesTxt('d1'))} ${yy[1]}</th><th></th></tr></thead><tbody>${rs.map(r=>`<tr class="${r.modo==='fijo'?'dif':''}"><td>${esc(r.nit)}</td><td>${esc(r.name)}</td><td class="n"><input class="evx" data-plp="${r.i}" data-f="prv" value="${n(r.prv)}"></td><td class="n">${r.bal==null?'<span class="cap">no está</span>':n(r.bal)}</td><td>${esc(r.f||'')}</td><td><select data-plp="${r.i}" data-f="modo"><option value="saldo"${r.modo!=='fijo'?' selected':''}>Saldo del balance</option><option value="fijo"${r.modo==='fijo'?' selected':''}>Valor fijo</option></select></td><td class="n">${r.modo==='fijo'?`<input class="evx adj" data-plp="${r.i}" data-f="fijo" value="${n(r.fijo)}">`:n(r.val)}</td><td><button type="button" data-plprm="${r.i}" title="Quitar de la lista">Quitar</button></td></tr>`).join('')}<tr class="t"><td></td><td><b>TOTAL ${a}</b></td><td class="n"><b>${n(R.acc[a].p)}</b></td><td></td><td></td><td></td><td class="n"><b>${n(R.acc[a].c)}</b></td><td></td></tr></tbody></table></div>`}
+ box.innerHTML=h+plpAddH()}
+const plpAddH=()=>`<h3>Agregar tercero</h3><div class="dl plpadd"><select id="plp-acc">${Object.keys(PLPACC).map(a=>`<option value="${a}">${a}</option>`).join('')}</select><input id="plp-nit" placeholder="NIT o cédula" inputmode="numeric"><button type="button" id="plp-add">Agregar</button><span class="cap">El nombre y el saldo salen del balance por tercero.</span></div>`;
+$('plp-fb').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('plp-msg').textContent=`Leyendo ${f.name}…`;await new Promise(r=>setTimeout(r,30));
+ try{const b=plpParseBal(new Uint8Array(await f.arrayBuffer()));b.name=f.name;PLP.bal=b;LS.set('plp',PLP);plpApply();$('plp-msg').textContent=`Leído: ${f.name} (${b.n} movimientos de terceros en 2106, 2134 y 2501${b.corte?`, corte ${b.corte}`:''}).`;all()}catch(err){$('plp-msg').textContent='No pude leer el balance por tercero: '+err.message}e.target.value=''});
+$('plp-fl').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+ try{const L=plpParseList(new Uint8Array(await f.arrayBuffer()));PLP.list=plpMerge(L);LS.set('plp',PLP);plpApply();const fx=PLP.list.filter(o=>o.modo==='fijo');$('plp-msg').textContent=`Lista cargada: ${PLP.list.length} terceros.${fx.length?` ${fx.length} con valor fijo porque tu archivo trae un valor distinto al saldo del balance: ${fx.map(o=>o.name).join(', ')}.`:''}`;all()}catch(err){$('plp-msg').textContent='No pude leer la lista: '+err.message}e.target.value=''});
+$('plp-out').addEventListener('change',e=>{const t=e.target,i=t.dataset.plp;if(i==null)return;const o=PLP.list[+i];if(!o)return;
+ if(t.dataset.f==='modo'){o.modo=t.value;if(o.modo==='fijo'&&o.fijo==null){const s=plpSaldo(o);o.fijo=s?Math.abs(s.ns):0}}
+ else{const r=cpEval(String(t.value).replace(/^\$/,'').replace(/\s/g,''));if(r.v!=null&&isFinite(r.v))o[t.dataset.f]=Math.abs(r.v)}
+ LS.set('plp',PLP);plpApply();all()});
+$('plp-out').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.plprm!=null){PLP.list.splice(+b.dataset.plprm,1);LS.set('plp',PLP);plpApply();all();return}
+ if(b.id==='plp-add'){const nit=$('plp-nit').value.replace(/\D/g,''),acc=$('plp-acc').value;if(!nit)return;const s=plpSaldo({acc,nit,name:''});const B=PLP.bal&&PLP.bal.T||{};const k=Object.keys(B).find(a=>a.startsWith(acc==='2106'?'210602':acc)&&B[a][nit]);
+  PLP.list.push({acc,nit,name:k?B[k][nit].n:'(no está en el balance)',prv:0,modo:'saldo',fijo:null});LS.set('plp',PLP);plpApply();all()}});
+$('plp-x').addEventListener('click',async()=>{try{const R=plpCalc(),yy=[yr('d2'),yr('d1')],mes=mesTxt('d1').toUpperCase();
+ const s=[[ENT],[NIT],['PASIVOS DE LARGO PLAZO'],[`A ${mes} ${yy[1]} y ${yy[0]} · Cifras en pesos colombianos`],[]],K={},hd=[];
+ const H=['NIT','TERCERO','CUENTA',`A ${mes} ${yy[0]}`,`A ${mes} ${yy[1]}`,'TOMA','ÚLTIMO MOVIMIENTO'];
+ let tp=0,tc=0;for(const a of Object.keys(PLPACC)){const rs=R.rows.filter(r=>r.acc===a);if(!rs.length)continue;s.push([PLPACC[a].toUpperCase(),'','','','','','']);K[s.length-1]='g';hd.push(s.length);s.push(H);
+  for(const r of rs)s.push([r.nit,r.name,a==='2106'?'210602':a,-r.prv,-r.val,r.modo==='fijo'?'Valor fijo':'Saldo del balance',r.f||'']);
+  s.push([`TOTAL ${a}`,'','',-R.acc[a].p,-R.acc[a].c,'','']);K[s.length-1]='t';tp+=R.acc[a].p;tc+=R.acc[a].c;s.push([])}
+ const b23=d=>[v(d,'2302'),v(d,'2401')];const [c1,c2]=b23(C),[p1,p2]=b23(P);
+ s.push(['','BENEFICIOS A LOS EMPLEADOS LARGO PLAZO','2302',p1,c1,'Saldo completo','']);s.push(['','LITIGIOS Y DEMANDAS','2401',p2,c2,'Saldo completo','']);
+ s.push(['TOTAL PASIVO LP','','',-tp+p1+p2,-tc+c1+c2,'','']);K[s.length-1]='t';
+ const ws=XLSX.utils.aoa_to_sheet(s);xs(ws,{title:4,head:hd,kinds:K,nc:7});ws['!cols']=[{wch:13},{wch:62},{wch:9},{wch:18},{wch:18},{wch:17},{wch:16}];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'PASIVO LP');
+ await saveFile(`Pasivo_LP_${$('d1').value}.xlsx`,await xlsxFix(XLSX.write(wb,{type:'array',bookType:'xlsx'}),1));$('plp-msg').textContent='Excel descargado.'}catch(err){$('plp-msg').textContent='No se pudo generar: '+err.message}});
+
 // ===== CONTROL DE PAGO DE IMPUESTOS =====
 const CPI=['RETEFUENTE','IVA','RETEICA','ICA','RENTA'],CPE=['PENDIENTE','PAGADO','INEFICAZ','PAGO PARCIAL'];
 const CP={sel:new Set(),selF:'',rows:LS.get('cp.rows',[]),pagos:LS.get('cp.pagos',[]),fc:LS.get('cp.fc',''),undo:null};
@@ -2258,7 +2343,7 @@ function histT(x){if(x&&x.t==='eeff'&&/^\d{4}-\d{2}$/.test(x.per||'')){const y=+
 function histSnap(t){
  if(t==='eeff'){if(!S.cur.rows.length)return null;const notes={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('emco.n2.'))notes[k.slice(5)]=LS.get(k.slice(5),null)}
   const d1=$('d1').value;return {per:d1.slice(0,7),tit:histT({t:'eeff',per:d1.slice(0,7)}),res:`Balance: ${S.cur.name||'cargado'}${S.prv.name?` · comparativo: ${S.prv.name}`:''}`,
-   data:{cur:S.cur,prv:S.prv,d1,d2:$('d2').value,nc:S.nc,sig:S.sig,unit:S.unit,ipc:S.ipc,notes,rnd:S.rnd,ori:S.ori,aud:{[d1]:S.aud[d1]||{},[$('d2').value]:S.aud[$('d2').value]||{}}}}}
+   data:{cur:S.cur,prv:S.prv,d1,d2:$('d2').value,nc:S.nc,sig:S.sig,unit:S.unit,ipc:S.ipc,notes,rnd:S.rnd,ori:S.ori,plp:PLP,aud:{[d1]:S.aud[d1]||{},[$('d2').value]:S.aud[$('d2').value]||{}}}}}
  if(t==='reteica'){if(!RI.bal)return null;const R=riCalc(),per=riPerKey(),mes=RIMES[(+$('ri-m').value||1)-1];
   return {per,tit:`ReteICA Neiva · ${mes} de ${$('ri-y').value}`,res:`Total a pagar $${nf.format(R.F[22])} · base Neiva $${nf.format(R.F[13][0]+R.F[14][0])}`,
    data:{bal:RI.bal,ret:RI.ret,aux:RI.aux,det:RI.det||[],cfg:RI.cfg,fu:riFu(),y:$('ri-y').value,m:$('ri-m').value}}}
@@ -2279,7 +2364,7 @@ async function histOpen(key){
  const it=(HIST.idx||{})[key];if(!it)return;const t=it.t;histMsg(t,'Abriendo '+histT(it)+'…');
  try{const d=HIST.src==='gh'?await (async()=>{const f=await ghGet(`historial/archivo/${it.file}.enc.json`);if(!f)throw new Error('no se encontró el archivo');return histDec(f.u)})():await kvDB('get','hist:'+it.file);
   if(!d)throw new Error('no se encontró el archivo');
-  if(t==='eeff'){S.cur=d.cur;S.prv=d.prv||{rows:[],name:''};LS.set('cur',S.cur);LS.set('prv',S.prv);if(d.nc){S.nc=d.nc;LS.set('nc2',d.nc)}if(d.sig){S.sig=d.sig;LS.set('sig',d.sig)}if(d.unit){S.unit=d.unit;LS.set('unit',d.unit)}if(d.ipc!=null){S.ipc=d.ipc;LS.set('ipc',d.ipc)}if(d.rnd){S.rnd=d.rnd;LS.set('rnd',d.rnd)}if(d.ori){S.ori=d.ori;LS.set('ori',d.ori)}if(d.aud){for(const [k,o] of Object.entries(d.aud))if(o&&Object.keys(o).length)S.aud[k]=o;LS.set('aud',S.aud)}
+  if(t==='eeff'){S.cur=d.cur;S.prv=d.prv||{rows:[],name:''};LS.set('cur',S.cur);LS.set('prv',S.prv);if(d.nc){S.nc=d.nc;LS.set('nc2',d.nc)}if(d.sig){S.sig=d.sig;LS.set('sig',d.sig)}if(d.unit){S.unit=d.unit;LS.set('unit',d.unit)}if(d.ipc!=null){S.ipc=d.ipc;LS.set('ipc',d.ipc)}if(d.rnd){S.rnd=d.rnd;LS.set('rnd',d.rnd)}if(d.plp&&d.plp.list){PLP=d.plp;LS.set('plp',PLP)}if(d.ori){S.ori=d.ori;LS.set('ori',d.ori)}if(d.aud){for(const [k,o] of Object.entries(d.aud))if(o&&Object.keys(o).length)S.aud[k]=o;LS.set('aud',S.aud)}
    for(const [k,v] of Object.entries(d.notes||{}))LS.set(k,v);$('d1').value=d.d1;$('d2').value=d.d2;LS.set('d1',d.d1);LS.set('d2',d.d2);
    $('f1n').textContent='Cargado del historial: '+(S.cur.name||histT(it));$('f2n').textContent=S.prv.name?'Cargado del historial: '+S.prv.name:'Sin cargar';if(S.prv.rows&&S.prv.rows.length)S.prv.per=S.prv.per||d.d2.slice(0,7);all();cfgUI();if(!(S.prv.rows&&S.prv.rows.length))histPrvAuto();window.scrollTo({top:0,behavior:'smooth'})}
   else if(t==='retefuente'){RF.bal=d.bal||null;RF.ret=d.ret;RF.cfg=Object.assign(RF.cfg,d.cfg||{});LS.set('rf.bal',RF.bal);LS.set('rf.ret',RF.ret);LS.set('rf.cfg',RF.cfg);$('rf-y').value=d.y;$('rf-m').value=d.m;LS.set('rf.per',{y:+d.y,m:+d.m});if(d.aj)LS.set('rf.aj.'+rfPerKey(),d.aj);
