@@ -324,7 +324,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
  </div>
  </details>
  <details class="cfg aud" id="plp" open><summary>Pasivo a largo plazo: porción no corriente de 2106, 2134 y 2501</summary>
-  <p class="cap">Se genera solo cada mes, como tu archivo PASIVO LP: la lista de terceros de largo plazo (guardada en la plataforma) con su nuevo saldo en el balance de prueba por tercero del corte, frente al pasivo LP del mismo corte del año anterior (historial). 2302 (beneficios a largo plazo) y 2401 (litigios) van completos. La 1302 sale de la subcuenta 1302260690. A Naizir (900103964) no se le suma la 210602066604. <span class="bdg">Versión 18-dic-2026 · 19:00</span></p>
+  <p class="cap">Se genera solo cada mes, como tu archivo PASIVO LP: la lista de terceros de largo plazo (guardada en la plataforma) con su nuevo saldo en el balance de prueba por tercero del corte, frente al pasivo LP del mismo corte del año anterior (historial). 2302 (beneficios a largo plazo) y 2401 (litigios) van completos. La 1302 sale de la subcuenta 1302260690. A Naizir (900103964) no se le suma la 210602066604. <span class="bdg">Versión 18-dic-2026 · 19:05</span></p>
   <div class="dl"><label class="fbtn pri">Balance de prueba por tercero (SIIMED)<input type="file" id="plp-fb" accept=".xlsx,.xls"></label><label class="fbtn">Cambiar la lista con un archivo PASIVO LP (opcional)<input type="file" id="plp-fl" accept=".xlsx,.xls"></label><button type="button" id="plp-x">Pasivo LP en Excel</button><span class="msg" id="plp-msg" role="status"></span></div>
   <div id="plp-out"></div>
  </details>
@@ -1171,7 +1171,7 @@ $('cfgf').addEventListener('change',e=>{
  all();
 });
 $('loadf').addEventListener('submit',e=>e.preventDefault());
-const BUILD='18-dic-2026 · 19:00';
+const BUILD='18-dic-2026 · 19:05';
 {let lastV=0;const chk=async()=>{if(!/github\.io$/.test(location.hostname)||Date.now()-lastV<120000)return;lastV=Date.now();try{const t=await (await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!$('nvbar')){const d=document.createElement('div');d.id='nvbar';d.className='nvbar';d.innerHTML='<b>Hay una versión nueva de la plataforma.</b> <span>Actualiza para que todo se guarde y se vea igual en todos los equipos.</span> <button type="button" class="pri">Actualizar ahora</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?v='+Date.now()+location.hash)};document.body.prepend(d)}}catch(e){}};chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setInterval(chk,600000)}
 // barra del cargue: un chip por archivo y el corte; el panel se abre solo si no hay balance
 let LDT=0;function ldChips(){const c=$('ldc');if(!c)return;if(!LDT&&$('ld'))$('ld').open=!S.cur.rows.length;const sf=f=>{try{return f()}catch(e){return false}};const t=id=>($(id)||{}).textContent||'',ok=id=>t(id)&&!/^Sin cargar/i.test(t(id));
@@ -2588,7 +2588,8 @@ const HMSG={eeff:'msg',ft001:'ft1-msg',reteica:'ri-msg',retefuente:'rf-msg'};
 function hFmt(f){const d=new Date(f);return d.toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}
 function histCurPer(t){try{return t==='eeff'?(S.cur.rows.length?($('d1').value||'').slice(0,7):''):t==='ft001'?(FT1.bal?((FT1.bal.corte||$('d1').value||'').slice(0,7)):''):t==='reteica'?(RI.bal?riPerKey():''):t==='retefuente'?(RF.ret?rfPerKey():''):''}catch(e){return ''}}
 function hStamp(t){const e=$('hs-'+t);if(!e)return;const per=histCurPer(t),it=per&&HIST.idx?HIST.idx[t+'-'+per]:null;let h='';
- if(HIST.saving[t])h='<span class="w">☁ Guardando en la nube…</span>';
+ if(HIST.idx&&HIST.src!=='gh')h=`<span class="w">⚠ Sin conexión a la nube compartida: lo que hagas aquí queda solo en este navegador y no lo ven los demás equipos.</span><span>${HIST.src==='err'?'No se pudo leer la nube ('+esc(HIST.err||'')+'). ':''}Abre la plataforma desde <a href="https://emcosalud-production.github.io/Plataforma-Financiera/" target="_blank" rel="noopener">emcosalud-production.github.io/Plataforma-Financiera</a> e ingresa con la clave.</span>`;
+ else if(HIST.saving[t])h='<span class="w">☁ Guardando en la nube…</span>';
  else if(HIST.hold[t])h=`<span class="w">⚠ Hay cambios sin guardar en la nube</span><button type="button" class="pri" data-hsv="${t}">Guardar ahora</button>${it?`<span>Última versión en la nube: ${esc(hFmt(it.f))}</span>`:''}`;
  else if(it)h=`<span class="ok">☁ Guardado en la nube</span><b>${esc(hFmt(it.f))}</b><span>· ${esc(histT(it))}</span>${HIST.live?`<span class="live">● En vivo: se actualiza solo con los cambios de otras sesiones</span>`:''}`;
  else if(per&&HIST.idx)h=`<span class="w">Este periodo aún no está guardado en la nube.</span><button type="button" class="pri" data-hsv="${t}">Guardar ahora</button>`;
