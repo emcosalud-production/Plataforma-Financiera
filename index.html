@@ -921,7 +921,7 @@ async function load(inp,key,dateId,lab){
   $(lab).textContent=`Cargado: ${f.name} (hoja ${p.sheet}, ${p.rows.length} cuentas)`;
   $('msg').textContent=`Listo. ${p.rows.length} cuentas leídas${p.corte?', corte detectado':''}. Revisa la fecha de corte.`;
   if(key==='prv'){S.prv.per=$('d2').value.slice(0,7);LS.set('prv',S.prv)}
-  all();cfgUI();if(key==='cur'){histAuto('eeff');histPrvAuto()}
+  all();cfgUI();if(key==='cur'){histAuto('eeff');histPrvAuto()}else histPrvAuto()
  }catch(e){$('msg').textContent='No pude leer el archivo: '+e.message}
 }
 
@@ -2415,12 +2415,12 @@ async function histOpen(key){
 async function histDel(key){const it=(HIST.idx||{})[key];if(!it)return;try{await histPutIdx(ix=>{delete ix[key]});histMsg(it.t,'Quitado del historial: '+histT(it)+'.');histView(it.t)}catch(e){histMsg(it.t,'No se pudo quitar: '+(e.message||e))}}
 async function histPrvAuto(){try{
  const d1=$('d1').value;if(!d1)return;const tp=(+d1.slice(0,4)-1)+d1.slice(4,7);await histLoadIdx();const it=(HIST.idx||{})['eeff-'+tp];if(!it)return;
- const cur=S.prv&&S.prv.rows&&S.prv.rows.length?(S.prv.per||($('d2').value||'').slice(0,7)):'';const onlyAud=cur===tp&&!S.prv.hist;if(onlyAud&&S.prv.audv===2)return;if(S.prv.hist===it.file&&S.prv.audv===2)return;
+ const cur=S.prv&&S.prv.rows&&S.prv.rows.length?(S.prv.per||($('d2').value||'').slice(0,7)):'';const onlyAud=false;if(S.prv.hist===it.file&&S.prv.audv===2)return;
  const d=HIST.src==='gh'?await (async()=>{const f=await ghGet(`historial/archivo/${it.file}.enc.json`);return f?histDec(f.u):null})():await kvDB('get','hist:'+it.file);if(!d||!d.cur)return;
  // el comparativo se cargó como archivo: solo se traen las cifras presentadas y validadas de ese corte
  if(onlyAud){S.prv.audv=2;LS.set('prv',S.prv);if(d.aud&&d.aud[d.d1]&&Object.keys(d.aud[d.d1]).length){S.aud[d.d1]=d.aud[d.d1];LS.set('aud',S.aud);all();cfgUI()}return}
  S.prv={rows:d.cur.rows,name:d.cur.name||histT(it),per:tp,hist:it.file};S.prv.audv=2;if(d.aud&&d.aud[d.d1]&&Object.keys(d.aud[d.d1]).length){S.aud[d.d1]=d.aud[d.d1];LS.set('aud',S.aud)}const pl=d.plpc||null;S.prv.plpc=pl;if(d.plp&&d.plp.list&&d.plp.list.length&&!PLP.list.length){PLP.list=d.plp.list;if(d.plp.exc)PLP.exc=d.plp.exc;plpExcFix();LS.set('plp',PLP)}LS.set('prv',S.prv);$('d2').value=d.d1;LS.set('d2',d.d1);
- $('f2n').textContent='Tomado del historial: '+histT(it);$('msg').textContent='Comparativo tomado del historial: '+histT(it)+'.';all();cfgUI()}catch(e){}}
+ $('f2n').textContent='Tomado del historial: '+histT(it);$('msg').textContent='Comparativo tomado del historial (cifras presentadas y validadas): '+histT(it)+'.';all();cfgUI()}catch(e){}}
 async function histPrvFill(){const sel=$('f2h');if(!sel)return;await histLoadIdx();const L=Object.entries(HIST.idx||{}).filter(([,x])=>x.t==='eeff').sort((a,b)=>b[1].per.localeCompare(a[1].per));
  const cur=S.prv&&S.prv.hist;sel.innerHTML='<option value="">'+(L.length?'Elige un corte guardado…':'No hay cortes en el historial')+'</option>'+L.map(([k,x])=>`<option value="${esc(k)}"${x.file===cur?' selected':''}>${esc(histT(x))}</option>`).join('')}
 async function histPrvLoad(key){const it=(HIST.idx||{})[key];if(!it)return;$('msg').textContent='Trayendo '+histT(it)+' del historial…';
