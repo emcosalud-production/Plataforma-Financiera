@@ -326,7 +326,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
  </div>
  </details>
  <details class="cfg aud" id="plp" open><summary>Pasivo a largo plazo: porción no corriente de 2106, 2134 y 2501</summary>
-  <p class="cap">Se genera solo cada mes, como tu archivo PASIVO LP: la lista de terceros de largo plazo (guardada en la plataforma) con su nuevo saldo en el balance de prueba por tercero del corte, frente al pasivo LP del mismo corte del año anterior (historial). 2302 (beneficios a largo plazo) y 2401 (litigios) van completos. La 1302 sale de la subcuenta 1302260690. A Naizir (900103964) no se le suma la 210602066604. <span class="bdg">Versión 19-dic-2026 · 12:30</span></p>
+  <p class="cap">Se genera solo cada mes, como tu archivo PASIVO LP: la lista de terceros de largo plazo (guardada en la plataforma) con su nuevo saldo en el balance de prueba por tercero del corte, frente al pasivo LP del mismo corte del año anterior (historial). 2302 (beneficios a largo plazo) y 2401 (litigios) van completos. La 1302 sale de la subcuenta 1302260690. A Naizir (900103964) no se le suma la 210602066604. <span class="bdg">Versión 22-dic-2026 · 08:45</span></p>
   <div class="dl"><label class="fbtn pri">Balance de prueba por tercero (SIIMED)<input type="file" id="plp-fb" accept=".xlsx,.xls"></label><label class="fbtn">Cambiar la lista con un archivo PASIVO LP (opcional)<input type="file" id="plp-fl" accept=".xlsx,.xls"></label><button type="button" id="plp-x">Pasivo LP en Excel</button><span class="msg" id="plp-msg" role="status"></span></div>
   <div id="plp-out"></div>
  </details>
@@ -1177,7 +1177,7 @@ $('cfgf').addEventListener('change',e=>{
  all();
 });
 $('loadf').addEventListener('submit',e=>e.preventDefault());
-const BUILD='19-dic-2026 · 12:30';
+const BUILD='22-dic-2026 · 08:45';
 {let lastV=0;const chk=async()=>{if(!/github\.io$/.test(location.hostname)||Date.now()-lastV<120000)return;lastV=Date.now();try{const t=await (await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!$('nvbar')){const d=document.createElement('div');d.id='nvbar';d.className='nvbar';d.innerHTML='<b>Hay una versión nueva de la plataforma.</b> <span>Actualiza para que todo se guarde y se vea igual en todos los equipos.</span> <button type="button" class="pri">Actualizar ahora</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?v='+Date.now()+location.hash)};document.body.prepend(d)}}catch(e){}};chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setInterval(chk,600000)}
 // barra del cargue: un chip por archivo y el corte; el panel se abre solo si no hay balance
 let LDT=0;function ldChips(){const c=$('ldc');if(!c)return;if(!LDT&&$('ld'))$('ld').open=!S.cur.rows.length;const sf=f=>{try{return f()}catch(e){return false}};const t=id=>($(id)||{}).textContent||'',ok=id=>t(id)&&!/^Sin cargar/i.test(t(id));
@@ -1643,7 +1643,7 @@ function rfXlsx(){const R=rfCalc();if(!R.ok)throw new Error('carga primero el in
  s1.push(['RETENCIONES MAL PRACTICADAS (ANULACIONES)',r2(R.u.filter(x=>x.k!=='IVA').reduce((s,x)=>s+x.b,0)),r2(R.u.filter(x=>x.k!=='IVA').reduce((s,x)=>s+x.v,0)),R.u.length,'',129]);
  s1.push(['RETENCIÓN DE IVA',r2(R.ivaB),r2(G('IVA','PJ').v+G('IVA','PN').v),G('IVA','PJ').n+G('IVA','PN').n,'',131]);
  s1.push(['TOTAL A PAGAR','',r2(R.tot.v+R.tot.uv),'','',980]);
- const a=XLSX.utils.aoa_to_sheet(s1),hd=[5,12],K={};K[s1.length-1]='t';xs(a,{title:4,head:hd,kinds:K,nc:6});
+ const a=XLSX.utils.aoa_to_sheet(s1),hd=[5,s1.findIndex(r=>r[0]==='CONCEPTO')],K={};K[s1.length-1]='t';xs(a,{title:4,head:hd,kinds:K,nc:6});
  for(let r=6;r<=9;r++){const c=a[XLSX.utils.encode_cell({r,c:1})];if(c){c.z='"$" #,##0';c.s={...c.s,font:{name:DZ.rfont||'Arial',sz:12,bold:true,color:{rgb:XC.nv}},fill:{fgColor:{rgb:r===6?XC.lg:XC.lb}}}}}
  a['!cols']=[{wch:52},{wch:20},{wch:18},{wch:13},{wch:14},{wch:18}];XLSX.utils.book_append_sheet(wb,a,'RESUMEN');
  // FORMULARIO
