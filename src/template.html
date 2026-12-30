@@ -252,6 +252,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
 .hask h3{margin:2px 0 10px;color:var(--nv);font-size:20px}.hask .kick{margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gr)}
 .hask .dl{margin-top:16px;justify-content:flex-end}
 .nvbar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;padding:10px 16px;background:#fff4d6;border-bottom:3px solid #e0a100;color:#5a3b00;font-size:14px}.nvbar button{padding:6px 14px}
+nav.mods button{flex:none}@media(max-width:999px){nav.mods{flex-wrap:wrap}}@media(min-width:1000px) and (max-width:1419px){.ab:has(#dz-mode){flex-wrap:wrap}.ab:has(#dz-mode) nav.mods{order:9;flex:1 0 100%}}
 .hstamp .live{color:var(--gr);font-size:12px}
 .hstamp .hbtn{display:inline-flex;gap:6px;margin-left:auto}
 .ft18t input.ft18aj{width:100%;min-width:9em;text-align:right;font:inherit;padding:4px 6px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--ink)}.ft18t input.ft18aj.on{background:color-mix(in srgb,var(--grs) 16%,transparent);border-color:var(--grs);font-weight:700}.kpi .big.neg{color:#c0392b}
@@ -265,6 +266,7 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
   <button type="button" role="tab" data-m="impuestos" aria-selected="false">Impuestos</button>
   <button type="button" role="tab" data-m="supersalud" aria-selected="false">Supersalud FT</button>
   <button type="button" role="tab" data-m="exogena" aria-selected="false">Exógena<span class="pr">pronto</span></button>
+  <button type="button" role="tab" data-m="cartera" aria-selected="false">Cartera</button>
  </nav>
  <button type="button" id="dz-mode" class="dzb" title="Cambiar entre automático, claro y oscuro">◐ Auto</button><button type="button" id="dz-open" class="dzb" title="Colores, letra y diseño de pantalla e informes">Diseño</button>
  <button type="button" id="pf-salir" class="pfsal" hidden title="Cierra la sesión en este equipo">Cerrar sesión</button>
@@ -423,10 +425,621 @@ label.fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px
 <div id="ft18-out" style="margin-top:18px"></div></section><div class="sect"><h2>Otros formatos</h2><p class="lead">Cada formato se va a llenar desde el balance y los informes de SIIMED, con validaciones antes de descargar el archivo listo para cargar. Para armarlos necesito la plantilla vigente de cada uno.</p><div class="cards"><div class="card"><span class="per">Formato Supersalud</span><h3>FT001</h3><p>Listo arriba: desde el balance auxiliar y los estados financieros, con auditoría frente a la revisoría.</p><ul><li>Balance de prueba auxiliar a 8 dígitos</li><li>Estados financieros del corte</li></ul><span class="st ok">Disponible</span></div><div class="card g"><span class="per">Formato Supersalud</span><h3>FT003</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Formato Supersalud</span><h3>FT004</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card g"><span class="per">Formato Supersalud</span><h3>FT006</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Formato Supersalud</span><h3>FT008</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card g"><span class="per">Formato Supersalud</span><h3>FT010</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Mensual</span><h3>FT018</h3><p>Datos para el cálculo del riesgo de liquidez: flujo de caja a 30, 60 y 90 días y activos líquidos. Ya está arriba, en esta pestaña.</p><ul><li>Ejecución presupuestal del corte</li><li>Estados financieros del mismo corte</li></ul><span class="st">Disponible</span></div><div class="card g"><span class="per">Formato Supersalud</span><h3>FT025</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Formato Supersalud</span><h3>GT010</h3><p>Se generará con la estructura de la plantilla que compartas.</p><ul><li>Plantilla vigente del formato</li><li>Balance por subcategoría o por terceros del periodo</li></ul><span class="st">En construcción</span></div></div></div></div></main></div>
 <div class="mod" id="m-exogena" hidden><div class="hero band"><div class="wrap"><p class="kick">Módulo 4</p><h1>Información exógena</h1><p class="sub">Empresa Cooperativa de Servicios de Salud Emcosalud · NIT 800.006.150-6 · Vigilado Supersalud · DIAN, distrital y municipal · Paso 4 del plan</p></div></div><main class="band"><div class="wrap"><p class="lead">A partir del balance por terceros del año, la página va a armar los formatos de reporte con validación de NIT y cuantías, y los descargará en el formato que pide cada entidad.</p><div class="sect"><h2>DIAN, anual</h2><div class="cards"><div class="card"><span class="per">Pagos y abonos</span><h3>1001</h3><p>Pagos o abonos en cuenta y retenciones practicadas.</p><ul><li>Balance por terceros de gastos y costos</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Retenciones que le practicaron</span><h3>1003</h3><p>Retenciones en la fuente que le practicaron a la entidad.</p><ul><li>Auxiliar de anticipos de impuestos por tercero</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">IVA</span><h3>1005 y 1006</h3><p>IVA descontable y generado por tercero.</p><ul><li>Auxiliares de IVA por tercero</li></ul><span class="st">En construcción</span></div><div class="card g"><span class="per">Ingresos recibidos</span><h3>1007</h3><p>Ingresos por tercero.</p><ul><li>Balance por terceros de ingresos</li></ul><span class="st">En construcción</span></div><div class="card g"><span class="per">Saldos</span><h3>1008 y 1009</h3><p>Cuentas por cobrar y por pagar al 31 de diciembre.</p><ul><li>Balance por terceros a diciembre</li></ul><span class="st">En construcción</span></div><div class="card"><span class="per">Según obligación</span><h3>Otros formatos</h3><p>Los demás formatos que te correspondan según la resolución vigente.</p><ul><li>Lista de formatos que presentan</li></ul><span class="st">En construcción</span></div></div></div><div class="sect"><h2>Distrital y municipal</h2><div class="cards"><div class="card g"><span class="per">Anual por municipio</span><h3>Exógena municipal</h3><p>Información que pide cada municipio donde opera la entidad.</p><ul><li>Formato y resolución de cada municipio</li><li>Balance por terceros del año</li></ul><span class="st">En construcción</span></div></div></div></div></main></div>
 
+<div class="mod" id="m-cartera" hidden><div class="hero band"><div class="wrap"><p class="kick">Módulo 5</p><h1>Cartera Fiduprevisora</h1><p class="sub">Empresa Cooperativa de Servicios de Salud Emcosalud · NIT 800.006.150-6 · Cruce del seguimiento con SIIMED y HORUS</p></div></div><main class="band"><div class="wrap" id="car"></div></main></div>
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<!-- MÓDULO CARTERA: estilos y marcado aislados del resto de la plataforma; la página no trae datos -->
+<template id="car-t"><style>:host{display:block;--line:var(--ln);--soft:var(--pan);--blue:var(--nv);--hd:var(--ac);--green:var(--grs);--gt:var(--gr);--err:var(--bad)}
+h2,h3,.eq b,.pl strong{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;letter-spacing:-.01em}
+.cab{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}.cab p{margin:0;flex:1 1 24em}
+.ini{border:2px solid var(--green);padding:18px 20px;margin:18px 0;border-radius:10px;background:var(--soft)}
+
+.up{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:16px 0 28px}.up article{border-top:4px solid var(--green);background:var(--soft);padding:14px 16px 18px;display:flex;flex-direction:column;gap:8px}.up h3{margin:0}.up p{margin:0}.up button{margin-top:auto}.up button+button{margin-top:0}
+#pr{border:2px solid var(--blue);padding:16px 18px;margin-bottom:28px}.mp{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:12px 0}.mp label{display:grid;gap:3px;font-size:14px}.act{display:flex;gap:10px;flex-wrap:wrap}
+*{box-sizing:border-box;min-width:0}
+h2{color:var(--hd);font-size:26px;font-weight:800;margin:0 0 10px}h3{color:var(--hd);font-size:20px;margin:24px 0 8px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:14px}.red{color:var(--hd);font-weight:700}.okc{color:var(--gt);font-weight:700}.er{color:var(--err)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--mut);border-radius:6px;min-height:44px;padding:8px 12px}
+button{cursor:pointer;font-weight:600}button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.eq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;border-top:6px solid var(--green);background:var(--blue);color:#fff;margin-top:20px;padding:16px 20px 18px}.eq .mut,.eq .red{color:#fff}.eq .mut{opacity:.88}
+.brg{display:flex;flex-wrap:wrap;gap:6px 26px;background:var(--soft);padding:12px 20px;margin-bottom:18px;font-size:15px;font-variant-numeric:tabular-nums}.brg b{white-space:nowrap}
+.todo{border:2px solid var(--green);padding:14px 18px;margin:18px 0}.todo h3{margin:0 0 6px}ol{margin:0;padding-left:22px}li{margin:6px 0}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 32px;border-top:2px solid var(--blue);padding:16px 0 22px}.pl strong{display:block;font-size:26px;font-variant-numeric:tabular-nums}.pl button{margin-top:10px}
+.eq b{display:block;font-size:clamp(20px,2.7vw,38px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--blue);margin-bottom:20px}nav a{padding:11px 16px;color:inherit;text-decoration:none;font-weight:600}nav a[aria-current]{background:var(--blue);color:#fff}
+.causes{display:grid;gap:2px;margin-bottom:24px}
+.causes button{display:grid;grid-template-columns:minmax(0,2.2fr) 5em minmax(0,2fr) 10.5em;gap:12px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);padding:6px 8px;font-weight:400;font-size:15px}
+.causes button[aria-pressed=true]{background:var(--soft);font-weight:700}.causes .n{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:14px;background:var(--green);display:block;min-width:2px}.bar.k{background:light-dark(var(--nv),#6f98ea)}
+.f{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}.f label{display:grid;font-size:14px;gap:3px;flex:1 1 150px;max-width:260px}.f label.q{flex:2 1 230px;max-width:none}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{color:var(--hd);border-bottom:2px solid var(--blue);vertical-align:bottom}
+.l{text-align:left}td.w{white-space:normal;min-width:150px}td.ob{min-width:300px}th button{border:0;padding:0;min-height:30px;font-size:14px;text-align:inherit;font-weight:700}
+.name{position:sticky;left:0;background:var(--bg);text-align:left}.name button{border:0;padding:4px 0;min-height:36px;font-size:14px;text-decoration:underline;text-underline-offset:3px;text-align:left}
+tbody tr:hover td{background:var(--soft)}tfoot td{font-weight:800;border-top:2px solid var(--ink)}
+.pg{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 48px}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:36px;margin-bottom:48px}
+.age{display:grid;grid-template-columns:9em minmax(0,1fr) 10.5em 4.5em;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.age span{text-align:right}.age span:first-child{text-align:left}
+dialog{border:0;padding:0;margin:0 0 0 auto;height:100dvh;max-height:none;width:min(680px,100vw);max-width:none;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}
+.d{padding:20px max(16px,3vw) 40px}.dh{display:flex;justify-content:space-between;gap:12px;align-items:start}
+dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0 20px;margin:0}dl div{border-bottom:1px solid var(--line);padding:7px 0}dt{font-size:13px;color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+form{background:var(--soft);padding:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}form label{display:grid;gap:3px;font-size:14px;align-content:start}form .full{grid-column:1/-1}textarea{min-height:84px;resize:vertical}
+.mv{border-bottom:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px}.mv button{align-self:start}.mv.x>div{text-decoration:line-through;color:var(--mut)}.mv p{white-space:pre-wrap;overflow-wrap:anywhere}
+#msg{position:fixed;left:16px;bottom:16px;max-width:min(480px,calc(100vw - 32px));background:var(--blue);color:#fff;padding:12px 16px;z-index:9}#msg:empty{display:none}
+.warn{border:2px solid var(--green);padding:10px 14px;margin:12px 0}[hidden]{display:none!important}
+@media(max-width:700px){.up{grid-template-columns:minmax(0,1fr)}.pl{grid-template-columns:minmax(0,1fr)}.eq{grid-template-columns:minmax(0,1fr);gap:10px}.eq b{font-size:26px}.causes button{grid-template-columns:minmax(0,1fr) auto}.causes .bw{display:none}.causes .n:last-child{grid-column:1/-1;text-align:left}form{grid-template-columns:minmax(0,1fr)}.age{grid-template-columns:6.5em minmax(0,1fr) auto}.age span:last-child{display:none}.name{max-width:36vw;white-space:normal;overflow-wrap:anywhere}}
+.causes button{border-radius:0}</style>
+<div class="cab"><p class="mut">Fideicomisos Patrimonios Autónomos Fiduciaria La Previsora S.A., NIT 830053105. <span id="cor"></span></p><button class="pri" id="xall" disabled>Descargar Excel</button></div><p class="mut" id="nube" role="status"></p>
+<div id="dbw" class="warn" hidden></div>
+<div class="ini" id="ini" hidden></div><div id="todoel" hidden>
+<section class="eq" aria-label="Cruce de saldos">
+<div>Seguimiento, pendiente de pago<b id="e1">…</b><span class="mut" id="a1"></span></div>
+<div>SIIMED, cuentas de cartera<b id="e2">…</b><span class="mut" id="a2"></span></div>
+<div>Diferencia por subsanar<b id="e3" class="red">…</b><span class="mut" id="a3">Cargando la cartera…</span></div></section>
+<div class="brg" id="brg"></div>
+<nav aria-label="Vistas"><a href="#cartera" data-v="facturas" id="n1">Facturas</a><a href="#cartera" data-v="plan" id="n3">Plan para igualar</a><a href="#cartera" data-v="resumen" id="n2">Resumen</a><a href="#cartera" data-v="cargas" id="n4">Cargar archivos</a></nav>
+<section id="v1">
+<h2>Dónde están las diferencias</h2><div class="causes" id="causes"></div>
+<div class="f">
+<label class="q">Buscar factura, documento u observación<input id="q" type="search" autocomplete="off"></label>
+<label>Concepto<select id="fc"></select></label><label>Año<select id="fa"></select></label><label>Mes<select id="fm"></select></label><label>Estado<select id="fe"></select></label>
+<label>Mostrar<select id="fs"><option value="">Todas</option><option value="dif">Con diferencia</option><option value="ok">Iguales</option><option value="hno">No están en el HORUS cargado</option><option value="hva">Valor distinto en HORUS</option><option value="hra">Radicado por corregir o completar</option><option value="hfa">En HORUS y SIIMED, faltan en el seguimiento</option><option value="aux">Auxiliar distinto de la cartera</option><option value="sal">Con saldo pendiente</option><option value="aj">Con ajustes</option><option value="ob">Con observaciones</option></select></label>
+<button id="clr">Limpiar</button><button id="xfil" disabled>Descargar esta lista</button></div>
+<div class="scroll"><table><thead><tr id="hd"></tr></thead><tbody id="tb"></tbody><tfoot><tr id="ft"></tr></tfoot></table></div>
+<div class="pg"><button id="pv">Anterior</button><span id="pi"></span><button id="nx">Siguiente</button></div></section>
+<section id="v4" hidden><h2>Cargar archivos y repetir el cruce</h2><p class="mut">Acepta Excel (.xlsx, .xls) y .csv. Antes de aplicar verás cuántas filas se leyeron. Lo cargado queda guardado para la próxima vez.</p>
+<div class="up" id="up"></div><input type="file" id="fi" accept=".xlsx,.xls,.xlsm,.csv,.txt,.json" hidden><div id="pr" hidden></div>
+<h2>Qué mostró el cruce</h2><div class="causes" id="cr"></div><div id="hx"></div><h2>Datos base</h2><p class="mut">Seguimiento v6, cartera y auxiliares con los que empezó el módulo. <button id="rb">Reemplazar los datos base</button></p><h2>Cargas anteriores</h2><div id="lg" style="margin-bottom:48px"></div></section>
+<section id="v3" hidden><h2>Qué hacer para que SIIMED quede igual al seguimiento</h2><p class="mut">Causas deducidas al cruzar el seguimiento, la cartera y el auxiliar de SIIMED. Confirma cada una con el soporte antes de registrar en SIIMED.</p><div id="plan"></div></section>
+<section id="v2" class="two" hidden>
+<div><h2>Cartera por concepto</h2><div class="scroll"><table><thead><tr><th class="name">Concepto</th><th>Ítems</th><th>Facturado</th><th>Pagado</th><th>Pendiente ajustado</th><th>Cartera SIIMED ajustada</th><th>Diferencia</th></tr></thead><tbody id="rc"></tbody></table></div></div>
+<div><h2>SIIMED por cuenta</h2><div class="scroll"><table><thead><tr><th class="name">Cuenta</th><th>Movimientos</th><th>Saldo</th><th class="l">Cómo entra en el cruce</th></tr></thead><tbody id="rs"></tbody></table></div></div>
+<div><h2>Saldo pendiente por antigüedad</h2><p class="mut">Días desde la fecha de emisión, igual que la columna «Mora de la cartera» del Excel. Solo facturas; no resta los pagos sin identificar.</p><div id="ra"></div></div></section>
+
+</div>
+<dialog id="dg" aria-labelledby="dt"><div class="d"><div class="dh"><div><h2 id="dt"></h2><p class="mut" id="ds"></p></div><button id="dx">Cerrar</button></div>
+<section class="eq" id="deq"></section>
+<div id="todo"></div>
+<h3>Registrar ajuste u observación</h3>
+<form id="fo"><label>Tipo<select id="o-t"><option value="ajuste">Ajuste de valor</option><option value="observacion">Solo observación</option></select></label>
+<label class="aj">Aplicar a<select id="o-l"><option value="sii">SIIMED</option><option value="det">Seguimiento</option></select></label>
+<label class="aj">Motivo<select id="o-m"></select></label>
+<label class="aj">Efecto en el saldo<select id="o-s"><option value="-1">Disminuye</option><option value="1">Aumenta</option></select></label>
+<label class="aj full">Valor en pesos<input id="o-v" inputmode="decimal" autocomplete="off" placeholder="0"><span class="mut" id="pv2"></span></label>
+<button type="button" class="aj full" id="eqb">Usar la diferencia completa</button>
+<label class="full">Quién registra<input id="o-q" maxlength="60" autocomplete="name" placeholder="Tu nombre"></label>
+<label class="full">Observación<textarea id="o-o" maxlength="4000"></textarea></label>
+<button class="pri full" id="sv">Guardar</button><p class="full er" id="er" role="alert" hidden></p></form>
+<h3>Historial</h3><div id="hi"></div>
+<div id="ax"></div>
+<h3>Datos del seguimiento</h3><dl id="dd"></dl>
+<h3>Movimientos en SIIMED</h3><div class="scroll" id="sl"></div></div></dialog>
+<div id="msg" role="status"></div></template>
+<script>
+// Lectura de archivos y reglas del cruce. Funciones puras: no tocan la página.
+const Cruce = (() => {
+  const NIT = '830053105';
+  const CTA = { 1302260630: 'CXC PJ', 1302250610: 'CXC IPS', 130226069007: 'CXC DIFICIL COBRO', 1319040601: 'EMBARGOS', 1320020601: 'DETERIORO' };
+  const CAMPO = { 1302260630: 'b_pj', 1302250610: 'b_ips', 130226069007: 'b_dif', 1319040601: 'b_emb_s', 1320020601: 'b_det' };
+  const PRE = { 'F-2': 'N41', 'F-22': 'T73', 'L-236': 'ESAL' };
+  const r2 = v => Math.round((v + Number.EPSILON) * 100) / 100;
+  const nf = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
+  const m = v => '$' + nf.format(Math.abs(r2(v)));
+  const f = s => s ? s.split('-').reverse().join('/') : '';
+  const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const txt = v => v == null ? '' : String(v).replace(/\s+/g, ' ').trim();
+
+  const num = v => {
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    let t = txt(v).replace(/[$\s]/g, '');
+    if (!t || !/\d/.test(t)) return null;
+    let neg = false;
+    if (/^\(.*\)$/.test(t)) { neg = true; t = t.slice(1, -1); }
+    if (/-$/.test(t)) { neg = true; t = t.slice(0, -1); }
+    if (/^[-−]/.test(t)) { neg = true; t = t.slice(1); }
+    if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) t = t.replace(/\./g, '').replace(',', '.');
+    else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) t = t.replace(/,/g, '');
+    else if (/^\d+,\d+$/.test(t)) t = t.replace(',', '.');
+    if (!/^\d+(\.\d+)?$/.test(t)) return null;
+    return neg ? -Number(t) : Number(t);
+  };
+  const pad = n => String(n).padStart(2, '0');
+  const date = v => {
+    if (typeof v === 'number' && v > 30000 && v < 80000) return new Date(Math.floor(v - 25569) * 864e5).toISOString().slice(0, 10);
+    const t = txt(v);
+    let x = t.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (x) return `${x[1]}-${pad(x[2])}-${pad(x[3])}`;
+    x = t.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+    if (x && x[2] <= 12) return `${x[3]}-${pad(x[2])}-${pad(x[1])}`;
+    if (/^\d{5}(\.\d+)?$/.test(t)) return date(Number(t));
+    return null;
+  };
+  // Número de factura a partir de F-2-1234-1, N411234, N41-1234, ESAL 7077, T733, N-191-787-2...
+  const fac = v => {
+    const t = txt(v).toUpperCase();
+    let x = t.match(/(?:^|[^A-Z0-9-])(F-22|F-2|L-236)-0*(\d+)(?!\d)/);
+    if (x) return PRE[x[1]] + x[2];
+    x = t.match(/(?:^|[^A-Z0-9])(N41|T73|ESAL)[\s-]*0*(\d+)(?![\d])/);
+    if (x) return x[1] + x[2];
+    x = t.match(/(?:^|[^A-Z0-9-])(N-\d+-\d+(?:-\d+)?)(?![\d])/);
+    return x ? x[1] : null;
+  };
+  const cuenta = v => { const x = txt(v).replace(/\.0$/, '').match(/^(\d{6,14})(?!\d)/); return x ? x[1] : null; };
+
+  /* Campos de cada archivo: clave, etiqueta, obligatorio, encabezados conocidos */
+  const TIPOS = {
+    cartera: { n: 'Cartera de SIIMED', c: [
+      ['doc', 'Documento', 1, ['documento']], ['cta', 'Cuenta', 1, ['cuenta', 'codigo cuenta', 'cod cuenta']], ['sal', 'Saldo', 1, ['saldo', 'saldo total', 'valor saldo']],
+      ['fd', 'Fecha del documento', 0, ['fecha documento', 'fecha doc', 'fecha']], ['fv', 'Fecha de vencimiento', 0, ['fecha vencimiento', 'vencimiento', 'vence']]] },
+    horus: { n: 'Radicado de HORUS', c: [
+      ['fac', 'Factura', 1, ['numero factura', 'prefijo factura', 'factura completa', 'fra nro', 'nro factura', 'no factura', 'num factura', 'factura']], ['pre', 'Prefijo, si va aparte', 0, ['prefijo']],
+      ['id', 'ID del radicado', 0, ['id radicado factura', 'id radicado', 'id radicacion horus', 'id radicacion', 'radicado', 'numero radicado', 'id']],
+      ['fr', 'Fecha de radicación', 0, ['fecha radicacion', 'fecha radicado', 'fecha radi', 'fecha de radicacion', 'fecha recepcion']],
+      ['vf', 'Valor de la factura', 0, ['valor factura', 'vlr factura', 'valor facturado', 'vlr total horus', 'valor efectivamente radicado']],
+      ['est', 'Estado', 0, ['estado actual', 'estado dyg horus', 'estado factura', 'estado de auditoria', 'estado']], ['gl', 'Valor glosa', 0, ['valor glosa', 'valor glosa inicial', 'glosa']],
+      ['av', 'Avalado para pago', 0, ['valores avalados para pago', 'valor avalado']], ['pg', 'Pagado', 0, ['total valores pagados', 'valor pagado', 'pagos']],
+      ['tr', 'Saldo en trámite', 0, ['saldo en tramite objecion', 'en tramite']], ['fe', 'Fecha del estado', 0, ['fecha del estado']]] },
+    auxiliar: { n: 'Auxiliar de SIIMED', c: [
+      ['fac', 'Factura o documento cruce', 1, ['inv cruc base cheque', 'documento cruce', 'doc cruce', 'cruce', 'documento referencia', 'referencia', 'factura', 'numero factura', 'documento']],
+      ['deb', 'Débito', 1, ['debito', 'debitos', 'valor debito', 'vlr debito', 'debe', 'mov debito', 'movimiento debito']], ['cre', 'Crédito', 1, ['credito', 'creditos', 'valor credito', 'vlr credito', 'haber', 'mov credito', 'movimiento credito']],
+      ['cta', 'Cuenta', 0, ['cuenta', 'codigo cuenta', 'cod cuenta', 'codigo']], ['fd', 'Fecha', 0, ['fecha', 'fecha documento', 'fecha movimiento', 'fecha comprobante']],
+      ['com', 'Comprobante', 0, ['comprobante', 'numero comprobante', 'tipo documento', 'consecutivo', 'documento', 'numero']], ['det', 'Detalle', 0, ['detalle', 'concepto', 'observacion', 'observaciones', 'descripcion', 'glosa']],
+      ['nit', 'NIT del tercero', 0, ['nit', 'identificacion', 'nit tercero', 'tercero', 'id tercero']]] }
+  };
+
+  // Libro -> [{n, rows}]
+  const read = (X, buf) => {
+    const u = new Uint8Array(buf), bin = (u[0] === 0x50 && u[1] === 0x4b) || (u[0] === 0xd0 && u[1] === 0xcf);
+    let wb;
+    if (bin) wb = X.read(u, { type: 'array', cellFormula: false, cellHTML: false, cellText: false, cellStyles: false });
+    else { let t; try { t = new TextDecoder('utf-8', { fatal: true }).decode(u); } catch { t = new TextDecoder('windows-1252').decode(u); } wb = X.read(t, { type: 'string', raw: true }); }
+    return wb.SheetNames.map(n => ({ n, rows: wb.Sheets[n] && wb.Sheets[n]['!ref'] ? X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null, blankrows: false }) : [] })).filter(s => s.rows.length > 1);
+  };
+  const mapRow = (tipo, row) => {
+    const h = Array.from(row, norm), map = {}, used = new Set(); let pts = 0;
+    for (const [k, , , syn] of TIPOS[tipo].c) {
+      let j = -1;
+      for (const s of syn) { j = h.findIndex((x, i) => x === s && !used.has(i)); if (j >= 0) break; }
+      if (j < 0) for (const s of syn) if (s.length > 6) { j = h.findIndex((x, i) => x.startsWith(s) && !used.has(i)); if (j >= 0) break; }
+      if (j >= 0) { map[k] = j; used.add(j); pts++; }
+    }
+    return { map, pts, ok: TIPOS[tipo].c.every(c => !c[2] || map[c[0]] != null) };
+  };
+  const detect = (tipo, sheets) => {
+    const all = sheets.map((s, i) => {
+      let best = { i, h: 0, map: {}, pts: 0, ok: false };
+      for (let r = 0; r < Math.min(40, s.rows.length); r++) { const x = mapRow(tipo, s.rows[r]); if (x.ok > best.ok || (x.ok === best.ok && x.pts > best.pts)) best = { i, h: r, ...x }; }
+      return { ...best, n: s.rows.length };
+    });
+    return { best: [...all].sort((a, b) => b.ok - a.ok || b.pts - a.pts || b.n - a.n)[0], all };
+  };
+
+  const extract = (tipo, rows, h, map) => {
+    const g = (r, k) => map[k] == null || map[k] === '' ? null : r[map[k]], out = [], err = [];
+    let omit = 0, otros = 0;
+    if (tipo === 'cartera') {
+      // El informe trae una fila con el tercero antes de sus documentos.
+      let ter = null, tot = null, hayTer = false;
+      const cab = r => { const x = r.findIndex(v => norm(v) === 'identificacion'); return x; };
+      let col = -1, colS = -1;
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i], c = cab(r);
+        if (c >= 0) { col = c; colS = r.findIndex(v => norm(v) === 'saldo'); const q = rows[i + 1] || []; ter = txt(q[c]).replace(/\D/g, ''); hayTer = true; if (ter === NIT) tot = (tot || 0) + (num(q[colS]) || 0); i++; continue; }
+        if (i <= h) continue;
+        const doc = txt(g(r, 'doc')).toUpperCase(), cta = cuenta(g(r, 'cta')), s = num(g(r, 'sal'));
+        if (!/^[A-Z]+-?\d/.test(doc) || !cta || s == null) { if (r.some(v => v != null && v !== '')) omit++; continue; }
+        if (hayTer && ter !== NIT) { otros++; continue; }
+        out.push([doc, cta, date(g(r, 'fd')), date(g(r, 'fv')), r2(s)]);
+      }
+      const sum = r2(out.reduce((a, x) => a + x[4], 0));
+      if (!out.length) err.push(otros ? 'El archivo es de otro tercero: no trae el NIT ' + NIT + '.' : 'No encontré documentos con cuenta y saldo.');
+      if (tot != null && Math.abs(tot - sum) > 1) err.push(`Los documentos suman ${m(sum)}, pero el encabezado del archivo dice ${m(tot)}.`);
+      return { rows: out, omit, otros, total: sum, err };
+    }
+    if (tipo === 'horus') {
+      const by = new Map();
+      for (const r0 of rows.slice(h + 1)) {
+        // HORUS a veces entrega la fecha y la hora juntas y corre una columna a la izquierda todo lo que sigue.
+        const r = map.id > 0 && map.fr != null && map.id > map.fr && !/^\d{4,}(\.0)?$/.test(txt(r0[map.id])) && /^\d{4,}(\.0)?$/.test(txt(r0[map.id - 1])) ? [...r0.slice(0, map.fr + 1), null, ...r0.slice(map.fr + 1)] : r0;
+        let k = fac(g(r, 'fac')); const pre = txt(g(r, 'pre')).toUpperCase();
+        if (!k && /^(N41|T73|ESAL)$/.test(pre)) { const n = txt(g(r, 'fac')).replace(/\.0$/, ''); if (/^\d+$/.test(n)) k = pre + Number(n); }
+        if (!k) { if (r.some(v => v != null && v !== '')) omit++; continue; }
+        const x = [k, txt(g(r, 'id')).replace(/\.0$/, ''), date(g(r, 'fr')), num(g(r, 'vf')), txt(g(r, 'est')), num(g(r, 'gl')), num(g(r, 'av')), num(g(r, 'pg')), num(g(r, 'tr')), date(g(r, 'fe'))];
+        const o = by.get(k);
+        // Si una factura viene repetida, queda la del estado o radicado más reciente.
+        if (o) { otros++; if ((x[9] || x[2] || '') < (o[9] || o[2] || '')) continue; }
+        by.set(k, x);
+      }
+      out.push(...by.values());
+      if (!out.length) err.push('No encontré facturas N41, T73 o ESAL.');
+      return { rows: out, omit, otros, total: r2(out.reduce((a, x) => a + (x[3] || 0), 0)), err };
+    }
+    let act = null;
+    for (const r of rows.slice(h + 1)) {
+      const d = num(g(r, 'deb')) || 0, c = num(g(r, 'cre')) || 0;
+      let cta = cuenta(g(r, 'cta'));
+      if (map.cta == null || map.cta === '') { const x = r.map(v => txt(v).match(/(?:^|\s)(13\d{8,10})(?!\d)/)).find(Boolean); if (x) act = x[1]; cta = act; }
+      else if (cta) act = cta; else cta = act;
+      if (!d && !c) { if (r.some(v => v != null && v !== '')) omit++; continue; }
+      const nit = txt(g(r, 'nit')).replace(/\D/g, '');
+      if (nit && nit.length >= 6 && !nit.startsWith(NIT)) { otros++; continue; }
+      const k = fac(g(r, 'fac')) || fac(g(r, 'com')) || fac(g(r, 'det')) || r.map(v => typeof v === 'string' ? fac(v) : null).find(Boolean) || null;
+      if (!k && !date(g(r, 'fd'))) { omit++; continue; }
+      out.push([k, cta, date(g(r, 'fd')), txt(g(r, 'com')).slice(0, 60), txt(g(r, 'det')).slice(0, 140), r2(d), r2(c)]);
+    }
+    if (!out.length) err.push('No encontré movimientos con débito o crédito.');
+    return { rows: out, omit, otros, total: r2(out.reduce((a, x) => a + x[5] - x[6], 0)), sinFac: out.filter(x => !x[0]).length, err };
+  };
+
+  // Une auxiliares: en los meses que cubre una carga más nueva, sus movimientos reemplazan a los anteriores.
+  const combina = partes => partes.reduce((base, rows) => { const q = rows.map(a => a[2]).filter(Boolean).map(d => d.slice(0, 7)).sort(), a = q[0], b = q.at(-1); return a ? [...base.filter(x => !x[2] || x[2].slice(0, 7) < a || x[2].slice(0, 7) > b), ...rows] : base; }, []);
+
+  /* Cruce: seguimiento + documentos de SIIMED + HORUS + auxiliar -> ítems con causa y pasos */
+  const raiz = c => c.replace(/-\d+$/, ''), cita = a => `${a[3]} del ${f(a[2])}`;
+  const lista = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a.at(-1) : a[0] || '';
+  // Movimiento que pasó un valor de una factura a otra dentro de la misma nota
+  const traslado = (a, b) => { for (const x of a.x || []) if (x[5]) for (const y of b.x || []) if (raiz(x[3]) === raiz(y[3]) && Math.abs(x[5] - y[6]) <= 1) return x; return null; };
+  // Con el auxiliar se conoce el comprobante que causó cada diferencia: reemplaza la causa y los pasos generales.
+  const conAux = (D, by, aux, dif, nom, pn) => {
+    const fin = aux.reduce((t, a) => a[2] > t ? a[2] : t, '');
+    for (const o of D) {
+      const x = o.x || [], d = dif(o), deb = x.filter(a => a[5]), cre = x.filter(a => a[6]);
+      if (o.psi && o.cs === 'psi') {
+        o.pr = [`Este pago sin identificar por ${m(o.w)}, del ${f(o.fe)}, está en el seguimiento y no aparece en el auxiliar, que llega hasta el ${f(fin)}.`, `Registra el pago en SIIMED como crédito en CXC PJ (1302260630) por ${m(o.w)}, contra el banco donde entró.`, 'Cuando la Fiduprevisora entregue el detalle, aplica el pago a cada factura en los dos lados.'];
+        o.co = `Es el registro del pago del ${f(o.fe)}, que no está en el auxiliar.`; continue;
+      }
+      if (!x.length || Math.abs(o.xd) > 1) continue;
+      if (o.cs === 'cruz') {
+        const b = by[o.par], sobra = d < 0 ? o : b, falta = d < 0 ? b : o, t = traslado(sobra, falta); if (!t) continue; const v = m(t[5]);
+        o.pr = [`La nota ${raiz(t[3])} del ${f(t[2])} («${t[4]}») pasó ${v} de ${falta.id} a ${sobra.id}. El seguimiento coincide con lo que había antes de esa nota.`, 'Revisa el soporte de esa nota.', `Si no corresponde, revérsala en CXC PJ (1302260630): débito a ${nom(falta)} y crédito a ${nom(sobra)} por ${v}.`, 'Si la nota es correcta, no la reverses: haz el mismo cambio en los pagos del seguimiento.'];
+        o.co = `Es la reversión de la nota ${raiz(t[3])}; hacer juntas las dos facturas.`; continue;
+      }
+      if (o.cs === 'num') {
+        const q = by[o.par], a = o.solo ? q : o, b = o.solo ? o : q, nc = (a.x || []).filter(y => y[6]); if (!nc.length || Math.abs(a.xs) > 1) continue; const e = r2(b.s - a.w);
+        const paso = [`En SIIMED, ${a.id} se anuló con el comprobante ${cita(nc.at(-1))}. La que quedó viva es ${nom(b)}, por ${m(b.s)}.`, `Compara las dos contra la factura electrónica. Si se confirma, cambia ${a.id} por ${b.id} en el seguimiento${Math.abs(e) > 1 ? ` y su valor de ${m(a.w)} a ${m(b.s)}` : ''}.`, 'En SIIMED no hay que hacer nota.'];
+        o.pr = [...paso, ...(o.pr || []).filter(t => /^En HORUS/.test(t))]; o.sgx = `No hacer nota en SIIMED: cambiar en el seguimiento ${a.id} por ${b.id}${Math.abs(e) > 1 ? ` y dejar el valor en ${m(b.s)}` : ''}, después de confirmarlo con la factura electrónica.`; continue;
+      }
+      if (/^N-/.test(o.id) && o.cs === 'psi') {
+        const rev = cre.filter(a => /REVERSA/i.test(a[4])); if (!deb.length || rev.length < 2) { o.pr = [`Es un saldo de ${m(o.s)} que está en SIIMED y no en el seguimiento.`, `Lo forman ${lista(x.map(a => `${cita(a)} (${a[4]}, ${a[5] ? 'débito' : 'crédito'} ${m(a[5] || a[6])})`))}.`, 'Revisa el soporte y corrige el movimiento que no corresponda.']; continue; }
+        o.cs = 'prov'; const mal = rev.find(a => Math.abs(a[6] + o.s) <= 1), cta = `${CTA[x[0][1]] || 'la cuenta'} (${x[0][1]})`;
+        o.pr = [`No es un pago. Es la «${deb[0][4]}», registrada por ${m(deb.reduce((t, a) => t + a[5], 0))} con ${cita(deb[0])}.`, `Se reversó ${rev.length} veces: ${lista(rev.map(a => `${cita(a)} por ${m(a[6])}`))}. Por eso quedó un saldo a favor de ${m(o.s)}.`, `Corrige ${mal ? raiz(mal[3]) : 'el exceso'} con débito a ${cta} por ${m(o.s)}, contra la misma cuenta que usó la reversión.`, 'Resultado: la provisión queda en cero. No va en el seguimiento.'];
+        o.co = `Corrige la provisión reversada de más${mal ? ' en ' + raiz(mal[3]) : ''}.`; continue;
+      }
+      const nd = deb.filter(a => /^L-248-/.test(a[3]) || /(?:^|-)ND\s?\d/.test(a[4])), nc = cre.filter(a => /^(L-237|J)-/.test(a[3]));
+      if ((o.cs === 'dup' || o.cs === 'falta') && nd.length) {
+        const fv = o.vf || deb.filter(a => !nd.includes(a)).reduce((t, a) => t + a[5], 0), n = r2(nd.reduce((t, a) => t + a[5], 0)), veces = Math.round(n / nd.length / fv * 10) / 10, solo = o.cs === 'falta';
+        const hist = `La factura es de ${m(fv)}. ${nc.length ? `Se anuló con la nota crédito ${lista(nc.map(cita))} y luego` : 'No tiene nota crédito en el auxiliar, y aun así'} se cargó con ${nd.length > 1 ? 'las notas débito' : 'la nota débito'} ${lista(nd.map(a => `${cita(a)} por ${m(a[5])}`))}${veces >= 1.5 ? `, ${nd.length > 1 ? 'cada una ' : ''}cerca de ${String(veces).replace('.', ',')} veces la factura` : ''}.`;
+        o.cs = 'nd';
+        if (solo) { const real = r2(o.s - n); o.pr = [hist, `Sin ${nd.length > 1 ? 'esas notas' : 'esa nota'}, el saldo sería ${m(real)}. Revisa el soporte de cada nota débito.`, `Si no corresponden, reversa ${m(n)} con crédito a CXC PJ (1302260630).`, `Luego busca la factura en HORUS. Si sigue pendiente, agrégala al seguimiento por ${m(real)}. Si no es válida, acredita también ese saldo.`]; o.sgx = `Ajuste en SIIMED: hacer nota crédito por ${m(n)} en CXC PJ (1302260630), por el exceso de ${lista(nd.map(a => raiz(a[3])))}. Los ${m(real)} restantes se agregan al seguimiento si la factura sigue pendiente, o se acreditan si no es válida.`; }
+        else { o.pr = [hist, `Quedaron ${m(d)} de más.`, `Corrige ${lista(nd.map(a => raiz(a[3])))} con una nota: crédito a CXC PJ (1302260630) por ${m(d)}, contra la misma cuenta que usó la nota débito.`, `Resultado: la cartera baja de ${m(o.s)} a ${m(o.w || 0)}, igual al seguimiento.`]; o.co = `Es el exceso de la nota débito ${lista(nd.map(a => raiz(a[3])))}.`; }
+        continue;
+      }
+      if (o.cs === 'neg' && nc.length) {
+        const td = r2(deb.reduce((t, a) => t + a[5], 0)), tc = r2(nc.reduce((t, a) => t + a[6], 0)); if (tc <= td) continue; o.cs = 'nc';
+        o.pr = [`La factura se causó por ${m(td)} (${lista(deb.map(cita))}) y la nota crédito ${lista(nc.map(cita))} es por ${m(tc)}. Se acreditaron ${m(o.s)} de más.`, 'Revisa la nota crédito electrónica y la factura para saber cuál valor quedó mal en SIIMED.', `Corrige con débito a ${nom(o)} en CXC PJ (1302260630) por ${m(o.s)}.`, 'Resultado: el documento queda en cero y no va en el seguimiento.'];
+        o.co = `Es el exceso de la nota crédito ${lista(nc.map(a => raiz(a[3])))} sobre la factura.`; continue;
+      }
+      if (o.cs === 'rep') {
+        const par = D.filter(p => p !== o && !p.solo && p.s != null && Math.abs(p.s - o.s) <= 1 && !p.psi);
+        const p = par.find(p => (p.x || []).some(a => /^J-/.test(a[3])));
+        if (deb.every(a => /^DE-/.test(a[3])) && p) {
+          o.cs = 'ndr'; const j = p.x.find(a => /^J-/.test(a[3])), r = p.x.filter(a => a[5] && a[2] > j[2]).at(-1);
+          o.pr = [`No es una factura: es la nota débito ${raiz(deb[0][3])} del ${f(deb[0][2])}, por ${m(o.s)}.`, `Tiene el mismo valor de ${p.id}, que se anuló con ${cita(j)}${r ? ` y ya se volvió a cargar con ${cita(r)}` : ''}. La nota débito quedó hecha dos veces.`, `Confírmalo y anula ${raiz(deb[0][3])} en SIIMED con crédito a CXC PJ (1302260630) por ${m(o.s)}.`, 'No la agregues al seguimiento.'];
+          o.co = `Es la anulación de la nota débito ${raiz(deb[0][3])}, repetida para ${p.id}.`; continue;
+        }
+        if (!cre.length && par.length) o.pr = [`Está solo en SIIMED, causada el ${f(deb[0][2])}, y tiene el mismo valor que ${lista(par.map(p => `${p.id} (del ${f(p.x?.[0]?.[2] || p.fe)})`))}. En el auxiliar no tiene pagos ni nota crédito.`, ...o.pr.slice(1)];
+        continue;
+      }
+      if (o.cs === 'falta' && !cre.length) o.pr = [`Está en SIIMED por ${m(o.s)}, causada con ${lista(deb.map(cita))}, y no aparece en el seguimiento. En el auxiliar no tiene pagos ni notas.`, ...o.pr.slice(1)];
+    }
+  };
+  const cross = (seg, lin, hor, aux) => {
+    const D = seg.map(o => ({ ...o })), by = {}, doc = {};
+    for (const o of D) by[o.id] = o;
+    for (const l of lin) { const k = /^N-/.test(l[0]) ? l[0] : fac(l[0]) || l[0]; (doc[k] ??= []).push(l); }
+    const psi = D.filter(o => o.psi), tot = a => r2(a.reduce((t, x) => t + x[4], 0));
+    for (const k in doc) {
+      let o = by[k];
+      if (!o && /^N-/.test(k)) { const s = tot(doc[k]); o = psi.find(p => !p.l && Math.abs(p.w - s) <= 1); if (o) by[k] = o; }
+      if (!o) { const fe = doc[k].map(l => l[2]).filter(Boolean).sort()[0]; o = { id: k, c: 'SOLO EN SIIMED', solo: 1, fe, a: fe ? Number(fe.slice(0, 4)) : undefined }; D.push(o); by[k] = o; }
+      o.l = doc[k]; o.k = doc[k][0][0].replace(/^((?:F|L)-\d+-\d+)-\d+$/, '$1');
+    }
+    for (const o of D) {
+      if (!o.l) continue;
+      o.t = tot(o.l); o.s = 0;
+      for (const l of o.l) { const c = CAMPO[l[1]]; if (c) o[c] = r2((o[c] || 0) + l[4]); if (/^1302/.test(l[1])) o.s = r2(o.s + l[4]); }
+    }
+    if (hor) for (const h of hor) { const o = by[h[0]]; if (o) o.h = h; }
+    const HX = hor ? hor.filter(h => !by[h[0]]) : [];
+    const cset = new Set();
+    if (aux) for (const a of aux) { if (a[1]) cset.add(a[1]); const o = a[0] && by[a[0]]; if (o) (o.x ??= []).push(a); }
+    if (aux) for (const o of D) if (o.x) { o.xs = r2(o.x.reduce((t, a) => t + a[5] - a[6], 0)); o.xc = r2((o.l || []).filter(l => cset.size ? cset.has(l[1]) : /^1302/.test(l[1])).reduce((t, l) => t + l[4], 0)); o.xd = r2(o.xs - o.xc); }
+
+    const dif = o => r2((o.w || 0) - (o.s || 0)), nom = o => o.k && o.k !== o.id ? `${o.id} (${o.k})` : o.id;
+    const P = D.filter(o => Math.abs(dif(o)) > 1), dos = P.filter(o => o.w != null && o.s != null && !o.psi), S = P.filter(o => o.solo && !/^N-/.test(o.id)), F = P.filter(o => o.w != null && o.s == null && !o.psi);
+    const esDup = o => { const n = o.vf ? -dif(o) / o.vf : 0; return n > .5 && Math.abs(n - Math.round(n)) < 1e-4 ? Math.round(n) : 0; };
+    for (const o of D) { o.cs = 'ok'; o.pr = null; o.nt = []; }
+    // Pago aplicado a otra factura: dos diferencias iguales y contrarias
+    for (const a of dos) for (const b of dos) if (!a.par && !b.par && dif(a) < -1000 && Math.abs(dif(a) + dif(b)) <= 1 && !esDup(a)) { a.par = b.id; b.par = a.id; const v = m(dif(a)); a.cs = b.cs = 'cruz';
+      a.pr = b.pr = [`En SIIMED, ${a.id} tiene ${v} de más y a ${b.id} le falta el mismo valor. Todo indica que un pago quedó aplicado a la factura equivocada.`, `Ubica en el auxiliar de CXC PJ (1302260630) el pago por ${v} aplicado a ${b.id}.`, `Reclasifícalo con una nota: débito a ${nom(b)} y crédito a ${nom(a)} por ${v}, en la misma cuenta.`, `Resultado: ${a.id} queda en ${m(a.w)} y ${b.id} en ${m(b.w)}, igual al seguimiento.`]; }
+    // Misma factura con otro número: falta en un lado y sobra en el otro por un valor casi igual
+    for (const tol of [1, null]) for (const o of F) { if (o.par) continue;
+      const q = S.filter(x => !x.par && x.s > 0 && x.id.slice(0, 3) === o.id.slice(0, 3) && Math.abs(x.s - o.w) <= (tol ?? o.w * .0005)).sort((x, y) => Math.abs(x.s - o.w) - Math.abs(y.s - o.w))[0];
+      if (!q) continue; o.par = q.id; q.par = o.id; o.cs = q.cs = 'num'; const e = r2(o.w - q.s);
+      o.pr = q.pr = [`${o.id} está en el seguimiento por ${m(o.w)} y no en SIIMED. ${nom(q)} está en SIIMED por ${m(q.s)} y no en el seguimiento. Puede ser la misma factura con otro número.`, 'Compara las dos contra la factura electrónica y define cuál número es el correcto.', `Corrige el número donde esté errado: en SIIMED si el correcto es ${o.id}, o en el seguimiento si es ${q.id}.`, ...(Math.abs(e) > 1 ? [`Ajusta además la diferencia de ${m(e)} según la factura soporte.`] : []), ...(hor && !!o.h !== !!q.h ? [`En HORUS está radicada ${(o.h ? o : q).id}, no ${(o.h ? q : o).id}. Eso indica que el número correcto es ${(o.h ? o : q).id}.`] : [])]; }
+    const pn = D.filter(o => o.psi && !o.l), nn = P.filter(o => o.solo && /^N-/.test(o.id)), sp = r2(pn.reduce((t, o) => t - o.w, 0)), sn = r2(nn.reduce((t, o) => t - o.s, 0));
+    const lp = pn.map(o => o.id).join(', '), ln = nn.map(o => o.id).join(', ');
+    const val = {}; for (const o of D) if (o.w > 1e6 && o.s != null && !o.psi) (val[Math.round(o.w)] ??= []).push(o.id);
+    for (const o of P) {
+      if (o.cs !== 'ok') continue; const d = dif(o), n = esDup(o);
+      if (o.psi) { o.cs = 'psi'; o.pr = [`Este pago sin identificar por ${m(o.w)}, del ${f(o.fe)}, está en el seguimiento pero no en SIIMED.`, ...(ln ? [`Revisa primero ${ln} en SIIMED, por ${m(sn)}. Si corresponde a ${lp}, que suman ${m(sp)}, reclasifícala a CXC PJ (1302260630)${Math.abs(sp - sn) > 1 ? ` y ajusta la diferencia de ${m(sp - sn)}` : ''}.`] : []), 'Si no corresponde, registra el pago en SIIMED como crédito en CXC PJ (1302260630).', 'Cuando la Fiduprevisora entregue el detalle, aplica el pago a cada factura en los dos lados.']; }
+      else if (/^N-/.test(o.id)) { o.cs = 'psi'; o.pr = [`Es una nota por ${m(o.s)} con fecha ${f(o.fe)} que está en SIIMED, en ${o.l.map(l => CTA[l[1]] || l[1]).join(', ')}, y no en el seguimiento.`, ...(lp ? [`Revisa el soporte. Si corresponde a ${lp}, que suman ${m(sp)}, reclasifícala a CXC PJ (1302260630)${Math.abs(sp - sn) > 1 ? ` y ajusta la diferencia de ${m(sp - sn)}` : ''}.`] : []), 'Si es otro pago, agrégalo al seguimiento como pago sin identificar o aplícalo a sus facturas.']; }
+      else if (n) {
+        const de = (o.x || []).filter(a => Math.abs(a[5] - o.vf) <= 1); o.cs = 'dup';
+        o.pr = [`SIIMED tiene ${m(d)} de más, que es ${n} ${n === 1 ? 'vez' : 'veces'} el valor facturado (${m(o.vf)}). Probablemente la factura se causó ${n + 1} veces.`,
+          o.x ? (de.length > 1 ? `El auxiliar lo confirma: tiene ${de.length} débitos por ${m(o.vf)} (${de.map(a => [a[3], f(a[2])].filter(Boolean).join(', ')).join('; ')}). Deja uno y reversa los demás.` : `El auxiliar cargado muestra ${de.length === 1 ? 'un solo débito' : 'cero débitos'} por ese valor. Revisa si cubre todo el periodo de la factura.`) : `Abre el auxiliar de ${nom(o)} en CXC PJ (1302260630) y ubica las causaciones repetidas.`,
+          `Reversa con una nota: crédito a CXC PJ (1302260630) por ${m(d)}, contra la misma cuenta con la que se causaron.`, `Resultado: el saldo de cartera baja de ${m(o.s)} a ${m(o.w || 0)}, igual al seguimiento.`,
+          ...(/^ANULADA/.test(o.est || '') ? [`Ojo: el seguimiento la marca «${o.est}» y aún muestra ${m(o.w || 0)} pendientes. Haz la nota pendiente y lleva los dos lados al mismo saldo final.`] : [])]; }
+      else if (o.solo && o.s > 0 && val[Math.round(o.s)]) { o.cs = 'rep'; o.pr = [`Está solo en SIIMED y tiene el mismo valor que ${val[Math.round(o.s)].join(' y ')}, que ya está en los dos lados. Puede ser una factura repetida.`, 'Compara la factura electrónica y la radicación de ambas.', `Si está repetida, anúlala en SIIMED con crédito a CXC PJ (1302260630) por ${m(o.s)}.`, 'Si es una factura real y distinta, agrégala al seguimiento con su fecha y radicado.']; }
+      else if (o.solo && o.s > 0) { o.cs = 'falta'; o.pr = [`Está en SIIMED por ${m(o.s)} y no aparece en el seguimiento.`, ...(o.h ? [] : [hor ? 'No aparece en el archivo de HORUS cargado. Confirma si se radicó por otra plataforma.' : 'Busca la factura y su radicación en HORUS.']), 'Si es válida y sigue pendiente, agrégala al seguimiento.', `Si ya se pagó, aplica el pago en SIIMED. Si se anuló o reemplazó, registra la nota crédito en CXC PJ (1302260630) por ${m(o.s)}.`]; }
+      else if (o.solo) { o.cs = 'neg'; o.pr = [`Tiene un saldo a favor de ${m(o.s)} en SIIMED y no aparece en el seguimiento. Un saldo negativo indica un pago o una nota crédito aplicados de más.`, 'Ubica en el auxiliar de CXC PJ (1302260630) el movimiento que lo dejó en negativo.', `Reclasifica ${m(o.s)} a la factura que corresponda, con débito a ${nom(o)}. Si no la encuentras, llévalo a pagos sin identificar en los dos lados.`]; }
+      else if (o.s == null) { o.cs = 'nosi'; o.pr = [`Está en el seguimiento por ${m(o.w)} y no aparece en SIIMED.`, 'Confirma en la factura electrónica que sea válida.', `Si es válida, causa la factura en SIIMED con débito a CXC PJ (1302260630) por ${m(o.w)}. Si no, retírala del seguimiento.`]; }
+      else { o.cs = 'otro'; o.pr = [`Los dos lados difieren en ${m(d)}.`, 'Compara los pagos del seguimiento con los movimientos del auxiliar.', d < 0 ? `Si falta aplicar un pago en SIIMED, regístralo con crédito a CXC PJ (1302260630) por ${m(d)}.` : `Si SIIMED tiene un pago de más, reclasifícalo con débito a CXC PJ (1302260630) por ${m(d)}.`]; }
+    }
+    if (aux) conAux(D, by, aux, dif, nom, pn);
+    // Embargos y deterioro
+    const fal = D.filter(o => o.b_det && o.s + o.b_det > 1), usado = new Set();
+    for (const o of D) {
+      if (o.b_emb_s) o.nt.push(Math.abs(o.b_emb_s - (o.emb || 0)) <= 1 ? `SIIMED tiene ${m(o.b_emb_s)} en EMBARGOS (1319040601), el mismo valor que el seguimiento ya descuenta como plata retenida. Mantenlo en esa cuenta hasta que el juzgado lo aplique o lo devuelva.` : `SIIMED tiene ${m(o.b_emb_s)} en EMBARGOS (1319040601) y el seguimiento registra ${m(o.emb || 0)} de plata retenida. Revisa cuál es el correcto.`);
+      if (!o.b_det) continue; const ex = r2(-o.b_det - o.s);
+      if (o.w != null && ex > 1 && Math.abs(-o.b_det - o.w) <= 1) o.nt.push(`El DETERIORO (1320020601) ya es igual al saldo del seguimiento. No lo toques: queda cuadrado cuando corrijas la cartera.`);
+      else if (ex > 1) { const q = fal.find(x => !usado.has(x) && Math.abs(x.s + x.b_det - ex) <= 1); if (q) { usado.add(q); const t = `${(z => z ? `La cartera se movió con la nota ${raiz(z[3])} del ${f(z[2])}, pero el deterioro no. ` : '')(traslado(q, o))}Reclasifica ${m(ex)} de ${nom(o)} a ${nom(q)} dentro de la cuenta DETERIORO (1320020601).`; o.nt.push(`El DETERIORO supera el saldo de la factura en ${m(ex)}, justo lo que le falta a ${q.id}. ${t}`); q.nt.push(`Al DETERIORO le faltan ${m(ex)} para cubrir el saldo, justo lo que le sobra a ${o.id}. ${t}`); if (q.cs === 'ok') q.cs = 'det'; } else o.nt.push(`El DETERIORO (1320020601) supera el saldo de la factura en ${m(ex)}. Revisa si hubo un pago después de calcularlo y reversa el exceso.`); if (o.cs === 'ok') o.cs = 'det'; }
+      else if (!usado.has(o)) o.nt.push(`SIIMED tiene ${m(o.b_det)} en DETERIORO (1320020601). Es una provisión contable, no un pago: la factura no se ajusta por este valor.`);
+    }
+    // HORUS y auxiliar
+    for (const o of D) {
+      const h = o.h; o.hq = [];
+      if (h) {
+        o.hest = h[4]; o.hid = h[1];
+        o.nt.push(`HORUS: radicado ${h[1] || 'sin ID'}${h[2] ? ' del ' + f(h[2]) : ''}${h[3] != null ? ' por ' + m(h[3]) : ''}. Estado: ${h[4] || 'sin estado'}.${h[5] ? ` Glosa ${m(h[5])}.` : ''}${h[8] ? ` Saldo en trámite ${m(h[8])}.` : ''}`);
+        if (o.vf != null && h[3] != null && Math.abs(o.vf - h[3]) > 1) o.hq.push('valor');
+        if (o.vf != null && h[1] && String(o.rad ?? '') !== h[1]) o.hq.push(o.rad ? 'radicado' : 'sinrad');
+        if (o.vf != null && h[2] && !o.fr) o.hq.push('sinfecha');
+        if (o.hq.includes('valor')) o.nt.push(`El valor facturado es ${m(o.vf)} en el seguimiento y ${m(h[3])} en HORUS. Revisa la factura soporte.`);
+        if (o.hq.includes('radicado')) o.nt.push(`El ID de radicado es ${o.rad} en el seguimiento y ${h[1]} en HORUS. Corrige el seguimiento si HORUS es el correcto.`);
+        if (o.hq.includes('sinrad') || o.hq.includes('sinfecha')) o.nt.push(`Completa en el seguimiento el radicado ${h[1] || ''}${h[2] ? ' con fecha ' + f(h[2]) : ''}.`);
+      } else if (hor && o.vf != null) o.hq.push('no');
+      if (o.x && Math.abs(o.xd) > 1) o.nt.push(`El auxiliar suma ${m(o.xs)}${o.xs < 0 ? ' a favor' : ''} y la cartera de SIIMED muestra ${m(o.xc)}${o.xc < 0 ? ' a favor' : ''}. Carga los dos con la misma fecha de corte.`);
+    }
+    return { D, HX, sinAux: aux ? aux.filter(a => !a[0] || !by[a[0]]) : [] };
+  };
+  return { NIT, CTA, TIPOS, read, detect, extract, combina, cross, mapRow, num, date, fac, r2 };
+})();
+
+/* Guardado del módulo Cartera. En la página web usa la misma nube cifrada de la plataforma;
+   dentro de Claude, la base de datos del artifact; si no hay ninguna, este navegador. */
+const almacen=async P=>{
+ const DIR='historial/cartera/',F=DIR+'indice.enc.json',vac=()=>({ajustes:{},cargas:{}}),cl=o=>JSON.parse(JSON.stringify(o)),cbs=[],lista=(I,c)=>Object.entries(I[c]||{}).map(([id,v])=>({...v,_id:id}));
+ const hecho=(modo,lee,escribe,put,get)=>{let I=null,q=Promise.resolve();const avisa=()=>{for(const[c,f]of cbs)f(lista(I,c))};
+  const cambia=fn=>{const r=q.then(async()=>{I=await escribe(I,fn);avisa()});q=r.catch(()=>{});return r};
+  return{modo,async abre(){I=(await lee(true))||vac();return this},on(c,f){cbs.push([c,f]);setTimeout(()=>f(lista(I,c)))},
+   async ver(){const r=q.then(async()=>{const n=await lee(false);if(n){I=n;avisa()}});q=r.catch(()=>{});return r},
+   collection:c=>({add:v=>cambia(o=>{o[c][P.cpId()+Date.now().toString(36)]??=cl(v)})}),
+   doc:p=>{const[c,id]=p.split('/');return{set:v=>cambia(o=>{o[c][id]=cl(v)}),update:v=>cambia(o=>{Object.assign(o[c][id]??={},cl(v))})}},put,get}};
+ if(P.histGh()){let sha=null;
+  const lee=async f=>{const x=await P.ghGet(F);if(!x){sha=null;return f?vac():null}if(!f&&x.sha==sha)return null;const o={...vac(),...await P.histDec(x.u)};sha=x.sha;return o};
+  const escribe=async(I,fn)=>{for(let i=0;i<5;i++){const o=cl(I);fn(o);const r=await P.ghPut(F,await P.histEnc(o),sha,'Cartera: índice');if(!r.conflict){sha=r.sha;return o}I=(await lee(true))||vac()}throw Error('otra persona está guardando')};
+  try{return await hecho('gh',lee,escribe,async(id,v)=>{const r=await P.ghPut(DIR+id+'.enc.json',await P.histEnc(v),null,'Cartera: archivo cargado');if(r.conflict)throw Error('conflicto');return 1},async c=>{const x=await P.ghGet(DIR+c._id+'.enc.json');if(!x)throw Error('incompleta');return P.histDec(x.u)}).abre()}
+  catch(e){if(!window.claude?.use)throw e}}
+ const d=window.claude?.use?await window.claude.use('db').catch(()=>null):null;
+ if(d)return{modo:'claude',collection:c=>d.collection('car_'+c),doc:p=>d.doc('car_'+p),
+  on(c,f,e){d.collection('car_'+c).onSnapshot(s=>f(s.docs.map(x=>({...x.data(),_id:x.id}))),e||(()=>{}))},
+  async put(id,v){const s=JSON.stringify(v),n=Math.ceil(s.length/80000);for(let i=0;i<n;i++)await d.doc(`car_cargas/${id}/partes/p${i}`).set({j:s.slice(i*80000,i*80000+80000)});return n},
+  async get(c){const q=await Promise.all(Array.from({length:Math.min(500,Number(c.partes)||0)},(_,i)=>d.doc(`car_cargas/${c._id}/partes/p${i}`).get()));if(!q.length||q.some(x=>!x.exists))throw Error('incompleta');return JSON.parse(q.map(x=>x.data().j).join(''))}};
+ const lee=async f=>f?await P.kvDB('get','car:idx'):null;
+ return hecho('local',lee,async(I,fn)=>{const o=cl(I);fn(o);if(!await P.kvDB('put','car:idx',o))throw Error('el navegador no permite guardar');return o},async(id,v)=>{if(!await P.kvDB('put','car:'+id,v))throw Error('el navegador no permite guardar');return 1},async c=>{const v=await P.kvDB('get','car:'+c._id);if(!v)throw Error('incompleta');return v}).abre()};
+
+const carModulo=(P,host,visible)=>{const R=host.attachShadow({mode:'open'});R.append(document.getElementById('car-t').content.cloneNode(true));
+
+const $=i=>R.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const N0=new Intl.NumberFormat('es-CO',{maximumFractionDigits:0}),N2=new Intl.NumberFormat('es-CO',{minimumFractionDigits:0,maximumFractionDigits:2});
+const z=v=>Math.abs(v)<.005?0:v,m0=v=>v==null?'':(v<=-.5?'−':'')+'$'+N0.format(Math.abs(v)),m2=v=>v==null?'':(z(v)<0?'−':'')+'$'+N2.format(Math.abs(z(v)));
+const r2=v=>Math.round(v*100)/100,TD=(()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())})();
+const fd=s=>s?s.split('-').reverse().join('/'):'',days=s=>s?Math.round((TD-Date.parse(s))/864e5):null;
+const MES=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
+const MOT=['Nota crédito','Nota débito','Pago por aplicar','Embargo','Glosa u objeción','Error de registro','Factura anulada','Otro'];
+$('o-m').innerHTML=MOT.map(x=>`<option>${x}</option>`).join('');
+let SEG=[],LIN=[],AUX=[],AC=[],HX=[],SA=[],UP={cartera:null,horus:null,auxiliar:null,base:null},CG=[],pend=null,D=[],by={},MV=[],db=null,user=null,dl=null,uid=null,ready=false,names={},cur=null,page=0,sort=['ad',-1],cause='',view=[],busy=false,mt;
+const say=(t,k)=>{$('msg').textContent=t;clearTimeout(mt);if(!k)mt=setTimeout(()=>$('msg').textContent='',5000)};
+const K=Cruce.CTA;
+const C={ok:'Cartera igual en los dos lados',falta:'Están en SIIMED y faltan en el seguimiento',nd:'Nota débito de SIIMED por más del valor de la factura',ndr:'Nota débito hecha dos veces en SIIMED',nc:'Nota crédito mayor que la factura en SIIMED',prov:'Provisión reversada de más en SIIMED',dup:'Factura causada varias veces en SIIMED',psi:'Pagos sin identificar por registrar en SIIMED',rep:'Posible factura repetida en SIIMED',num:'Misma factura con otro número',neg:'Saldos a favor en SIIMED sin factura en el seguimiento',cruz:'Valor pasado a la factura equivocada',det:'Deterioro por revisar',nosi:'Están en el seguimiento y faltan en SIIMED',otro:'Otra diferencia'};
+const HOW={nd:['Abrir cada nota débito L-248 y compararla con su factura.','Corregir el exceso con crédito a CXC PJ, contra la misma cuenta que usó la nota débito.','En las que no están en el seguimiento, buscar además la factura en HORUS y agregarla si sigue pendiente.'],
+ndr:['Confirmar que cada nota débito DE-2 repite una que ya se hizo sobre la factura.','Anular la repetida en SIIMED con crédito a CXC PJ.','No agregarlas al seguimiento, porque no son facturas.'],
+nc:['Comparar la nota crédito electrónica con la factura.','Corregir el exceso con débito a CXC PJ en el mismo documento.','El documento queda en cero y no va en el seguimiento.'],
+prov:['Revisar las dos reversiones de la misma provisión.','Corregir la que sobra con débito a la cuenta de la provisión.','No llevarla al seguimiento, porque no es un pago.'],
+falta:['Buscar cada factura y su radicación en HORUS.','Si es válida y está pendiente, agregarla al seguimiento.','Si ya se pagó, aplicar el pago en SIIMED; si se anuló, registrar la nota crédito en CXC PJ.'],
+dup:['Abrir el auxiliar de cada factura y ubicar las causaciones repetidas.','Reversarlas con una nota: crédito a CXC PJ por el exceso, contra la misma cuenta con la que se causaron.','En las marcadas «ANULADA REALIZAR ND», hacer además la nota pendiente.'],
+psi:['Ubicar en el banco cada pago sin identificar del seguimiento.','Registrarlo en SIIMED como crédito en CXC PJ, por el mismo valor.','Aplicarlo a cada factura en los dos lados cuando la Fiduprevisora entregue el detalle.'],
+rep:['Comparar cada una con la factura del mismo valor que ya está en los dos lados.','Si está repetida, anularla en SIIMED con crédito a CXC PJ.','Si es una factura distinta, agregarla al seguimiento.'],
+num:['Comparar cada par de números contra la factura electrónica.','Corregir el número donde esté errado.','Si queda una diferencia de valor, ajustarla según la factura soporte.'],
+nosi:['Confirmar en la factura electrónica que cada una sea válida.','Si es válida, causarla en SIIMED con débito a CXC PJ.','Si no lo es, retirarla del seguimiento.'],
+neg:['Ubicar en CXC PJ el pago o la nota que dejó cada documento en negativo.','Reclasificar el valor a la factura que corresponda.','Si no se encuentra, llevarlo a pagos sin identificar en los dos lados.'],
+cruz:['Revisar en CXC PJ la nota o el pago que quedó en la factura equivocada.','Reclasificarlo dentro de la misma cuenta, con una nota débito en una factura y una nota crédito en la otra.','Las dos facturas quedan iguales al seguimiento.'],
+det:['La cartera de estas facturas ya coincide; solo se corrige la cuenta DETERIORO.','Donde a una factura le sobra lo mismo que a otra le falta, reclasificar entre las dos.','Donde solo sobra, revisar si hubo un pago posterior y reversar el exceso.'],otro:['Revisar el auxiliar de SIIMED y los pagos del seguimiento.']};
+const CO={nd:'Es el exceso de la nota débito.',ndr:'Es la anulación de la nota débito repetida.',nc:'Es el exceso de la nota crédito sobre la factura.',prov:'Corrige la provisión reversada de más.',falta:'Solo si ya se pagó, se anuló o no es válida; si sigue pendiente, agregarla al seguimiento y no hacer la nota.',rep:'Solo si se confirma que está repetida; si es otra factura, agregarla al seguimiento y no hacer la nota.',num:'Solo si el número correcto es el del seguimiento; si es el de SIIMED, corregir el seguimiento y no hacer la nota.',psi:'Confirmar antes con el soporte de la nota y de los pagos.',nosi:'Si la factura es válida, el débito es su causación; si no lo es, retirarla del seguimiento.',neg:'Hacer también la nota crédito por el mismo valor en la factura correcta.',cruz:'Hacer juntas las notas de las dos facturas, por el mismo valor.',dup:'Confirmar antes en el auxiliar las causaciones repetidas.',otro:'Confirmar antes la causa en el auxiliar.'};
+const viejo=v=>v.lado=='sii'&&UP.cartera&&Number(v.ts)<UP.cartera.ts;
+const calc=()=>{for(const o of D){o.ad=o.as=0;o.mv=[]}
+ for(const v of MV){const o=by[v.item];if(!o)continue;o.mv.push(v);if(!v.anulado&&v.tipo=='ajuste'&&!viejo(v)){const n=Number(v.valor)||0;if(v.lado=='sii')o.as+=n;else o.ad+=n}}
+ for(const o of D){o.wa=r2((o.w||0)+o.ad);o.sa=r2((o.s||0)+o.as);o.df=r2(o.wa-o.sa);o.ok=Math.abs(o.df)<=1;o.sg=o.ok?'':o.sgx&&!o.ad&&!o.as?o.sgx:`Ajuste en SIIMED: hacer ${o.df<0?'nota crédito':'nota débito'} por ${m2(Math.abs(o.df))} en ${o.b_ips?'CXC IPS (1302250610)':'CXC PJ (1302260630)'}. ${o.cs=='falta'&&o.h?`HORUS la tiene radicada${o.hid?' con el ID '+o.hid:''}: si sigue pendiente, agregarla al seguimiento y no hacer la nota.`:o.co||CO[o.cs]||CO.otro}`;o.pq=o.cs=='det'?C.det:o.ok?(o.cs=='ok'?'':'Igualada con ajuste'):o.cs=='ok'?C.otro:C[o.cs];o.aj=r2(o.ad+o.as);o.no=[o.obs,...o.mv.filter(v=>!v.anulado&&v.obs).map(v=>v.obs)].filter(Boolean)}};
+const H=[['id','Factura','name'],['c','Concepto','l w'],['per','Periodo','l w'],['est','Estado','l w'],['fe','Emisión'],['mora','Días'],['vf','Facturado'],['pp','Pagado'],['w','Pendiente'],['ad','Ajuste seguimiento'],['wa','Pendiente ajustado'],['s','Cartera SIIMED'],['as','Ajuste SIIMED'],['df','Diferencia'],['no','Observaciones','l w ob'],['pq','Qué pasa','l w'],['b_emb_s','Embargos'],['b_det','Deterioro'],['hest','Estado HORUS','l w'],['hid','Radicado HORUS','l'],['xs','Saldo auxiliar']],HV=()=>H.filter(h=>(h[0][0]!='h'||UP.horus)&&(h[0]!='xs'||UP.auxiliar));
+sort=['df',0];
+const sum=(a,k)=>r2(a.reduce((t,o)=>t+(o[k]||0),0));
+const QF={hno:o=>o.hq?.includes('no'),hva:o=>o.hq?.includes('valor'),hra:o=>o.hq?.some(x=>/rad|fecha/.test(x)),hfa:o=>o.solo&&!!o.h,aux:o=>Math.abs(o.xd||0)>1};
+const filt=skip=>{const q=$('q').value.trim().toLowerCase(),c=$('fc').value,a=$('fa').value,m=$('fm').value,e=$('fe').value,s=$('fs').value;
+ return D.filter(o=>(!q||o.tx.includes(q)||o.no.join(' ').toLowerCase().includes(q))&&(!c||o.c==c)&&(!a||o.a==a)&&(!m||o.mes==m)&&(!e||(e=='-'?!o.est:o.est==e))&&(!s||(s=='dif'?!o.ok:s=='ok'?o.ok:QF[s]?QF[s](o):s=='sal'?Math.abs(o.wa)>1:s=='aj'?o.mv.some(v=>v.tipo=='ajuste'&&!v.anulado):o.no.length))&&(skip||!cause||o.cs==cause))};
+const top3=()=>{const w=sum(D,'wa'),s=sum(D,'sa'),n=D.filter(o=>!o.ok).length,ad=sum(D,'ad'),as=sum(D,'as');
+ $('e1').textContent=m0(w);$('e2').textContent=m0(s);$('e3').textContent=m0(r2(w-s));
+ $('a1').textContent=ad?`Incluye ajustes por ${m0(ad)}`:'Sin ajustes';$('a2').textContent=as?`Incluye ajustes por ${m0(as)}`:'Sin ajustes';
+ $('a3').textContent=n?`${N0.format(n)} de ${N0.format(D.length)} ítems por igualar`:'Los dos lados están iguales';
+ const t=sum(D,'t'),e=sum(D,'b_emb_s'),x=sum(D,'b_det');$('brg').innerHTML=[['Saldo total SIIMED',t],['más DETERIORO',-x],['menos EMBARGOS',e],['= Cuentas de cartera',sum(D,'s')]].map(([a,b])=>`<span>${a} <b>${m0(b)}</b></span>`).join('')};
+const causes=()=>{const g=Object.keys(C).filter(k=>k!='ok'&&k!='det').map(k=>{const a=D.filter(o=>o.cs==k&&!o.ok);return[k,a.length,sum(a,'df')]}).filter(x=>x[1]||x[0]==cause).sort((a,b)=>Math.abs(b[2])-Math.abs(a[2])),mx=Math.max(1,...g.map(x=>Math.abs(x[2])));
+ $('causes').innerHTML=g.map(([k,n,v])=>`<button data-c="${k}" aria-pressed="${k==cause}"><span>${C[k]}</span><span class="n">${N0.format(n)}</span><span class="bw"><i class="bar${v<0?' k':''}" style="width:${Math.abs(v)/mx*100}%"></i></span><span class="n">${m0(v)}</span></button>`).join('')||'<p>SIIMED y el seguimiento están iguales.</p>'};
+const table=()=>{view=filt();const[k,d]=sort;if(d)view=[...view].sort((a,b)=>{const x=k=='no'?a.no.length:a[k],y=k=='no'?b.no.length:b[k];if(x==null||y==null)return(x==null)-(y==null);return(typeof x=='string'?x.localeCompare(y,'es',{numeric:true}):x-y)*d});
+ const P=50,pages=Math.max(1,Math.ceil(view.length/P));page=Math.min(page,pages-1);
+ $('hd').innerHTML=HV().map(h=>`<th class="${h[2]||''}" aria-sort="${k==h[0]&&d?(d>0?'ascending':'descending'):'none'}"><button data-s="${h[0]}">${h[1]}${k==h[0]&&d?(d>0?' ↑':' ↓'):''}</button></th>`).join('');
+ $('tb').innerHTML=view.slice(page*P,page*P+P).map(o=>'<tr>'+HV().map(([c,,l])=>{let v=o[c];const cl=l||'';
+  if(c=='id')return`<td class="name"><button data-id="${E(o.id)}">${E(o.id)}</button></td>`;
+  if(c=='fe')v=fd(v);else if(c=='no')v=[o.sg.split('. ')[0],o.no.length?o.no.at(-1).slice(0,90)+(o.no.length>1?` (+${o.no.length-1})`:''):''].filter(Boolean).map(E).join('<br>');else if(c=='mora')v=v??'';else if(l)v=E(v??'');else v=(c=='ad'||c=='as')&&!v?'':m0(v);
+  return`<td class="${cl}${c=='df'&&!o.ok?' red':''}">${v}</td>`}).join('')+'</tr>').join('')||`<tr><td class="l" colspan="${H.length}">Ninguna factura cumple estos filtros. Usa «Limpiar» para ver todas.</td></tr>`;
+ $('ft').innerHTML=HV().map(([c,,l])=>`<td class="${l||''}">${c=='id'?'Total lista':['vf','pp','w','ad','wa','s','as','df','b_emb_s','b_det','xs'].includes(c)?m0(sum(view,c)):''}</td>`).join('');
+ $('pi').textContent=`${N0.format(view.length)} ítems, página ${page+1} de ${pages}`;$('pv').disabled=!page;$('nx').disabled=page>=pages-1;save()};
+const resum=()=>{const g={};for(const o of D)(g[o.c]??=[]).push(o);
+ $('rc').innerHTML=Object.entries(g).sort((a,b)=>Math.abs(sum(b[1],'wa'))-Math.abs(sum(a[1],'wa'))).map(([c,a])=>{const d=sum(a,'df');return`<tr><td class="name">${E(c)}</td><td>${N0.format(a.length)}</td><td>${m0(sum(a,'vf'))}</td><td>${m0(sum(a,'pp'))}</td><td>${m0(sum(a,'wa'))}</td><td>${m0(sum(a,'sa'))}</td><td class="${Math.abs(d)>1?'red':''}">${m0(d)}</td></tr>`}).join('');
+ const B=[[0,30],[31,60],[61,90],[91,180],[181,360],[361,1e9]],F=D.filter(o=>o.vf!=null&&Math.abs(o.wa)>1),x=B.map(([a,b])=>{const l=F.filter(o=>Math.max(0,o.mora)>=a&&o.mora<=b);return[b>1e8?'Más de 360 días':`${a} a ${b} días`,sum(l,'wa'),l.length]}),mx=Math.max(1,...x.map(i=>i[1]));
+ $('ra').innerHTML=x.map(i=>`<div class="age"><span>${i[0]}</span><div><i class="bar k" style="width:${Math.max(0,i[1])/mx*100}%"></i></div><span>${m0(i[1])}</span><span class="mut">${N0.format(i[2])} fact.</span></div>`).join('')};
+const all=()=>{if(!D.length)return;calc();top3();causes();table();resum();plan();cargas();if(cur)drawer()};
+const plan=()=>{$('plan').innerHTML=Object.keys(HOW).map(k=>{const a=D.filter(o=>o.cs==k&&(k=='det'||!o.ok));return[k,a,sum(a,'df')]}).filter(x=>x[1].length).sort((a,b)=>Math.abs(b[2])-Math.abs(a[2])).map(([k,a,v])=>`<article class="pl"><div><h3 style="margin:0">${C[k]}</h3><strong>${k=='det'?'Cartera igual':m0(v)}</strong><span class="mut">${a.length} ítems. ${k=='det'?'No cambia la diferencia.':v<0?'SIIMED está por encima.':v>0?'SIIMED está por debajo.':'Se compensan entre sí.'}</span><br><button data-p="${k}">Ver los ítems</button></div><ol>${HOW[k].map(x=>`<li>${x}</li>`).join('')}</ol></article>`).join('')||'<p>No hay diferencias por subsanar.</p>';
+ const g={};for(const o of D)for(const l of o.l||[]){const x=g[l[1]]??=[0,0];x[0]++;x[1]+=l[4]}
+ $('rs').innerHTML=Object.keys(g).sort((a,b)=>Math.abs(g[b][1])-Math.abs(g[a][1])).map(k=>`<tr><td class="name">${E(K[k]||k)}<br><span class="mut">${E(k)}</span></td><td>${N0.format(g[k][0])}</td><td>${m0(g[k][1])}</td><td class="l w">${/^1302/.test(k)?'Se compara con el seguimiento.':k==1319040601?'Aparte: el seguimiento ya descuenta esa plata retenida.':'Aparte: es una provisión contable, no un pago.'}</td></tr>`).join('')};
+const save=()=>{try{localStorage.setItem('emco.car.f',JSON.stringify({q:$('q').value,fc:$('fc').value,fa:$('fa').value,fm:$('fm').value,fe:$('fe').value,fs:$('fs').value,cause,sort}))}catch{}};
+const who=v=>v||'Equipo',when=t=>new Date(t).toLocaleString('es-CO',{dateStyle:'medium',timeStyle:'short'}).replace(/\.$/,'');
+const L=[['c1','Concepto 1'],['c','Concepto'],['per','Periodo'],['est','Estado'],['fe','Fecha emisión','d'],['fr','Fecha radicación HORUS','d'],['rad','ID radicación HORUS'],['dep','Departamento'],['vd','Valor departamento','m'],['vf','Valor facturado','m'],['p1','Primer pago','m'],['fp1','Fecha pago','d'],['p2','Segundo pago','m'],['fp2','Fecha segundo pago','d'],['emb','Embargo, plata retenida','m'],['femb','Fecha del embargo','d'],['pp','Pago parcial','m'],['w','Pendiente de pago (columna W)','m'],['mora','Días desde la emisión'],['obs','Observación del Excel']];
+const drawer=()=>{const o=cur;$('dt').textContent=o.id;$('ds').textContent=(o.k?'Documento SIIMED: '+o.k+'. ':'')+(o.pq||C.ok)+'.';
+ $('todo').innerHTML=(!o.ok?`<div class="todo"><h3>Observación para ajustar en SIIMED</h3><p>${E(o.sg.replace('Ajuste en SIIMED: h','H'))}</p><h3 style="margin-top:14px">Paso a paso</h3><ol>${(o.pr||HOW.otro).map(x=>`<li>${E(x)}</li>`).join('')}</ol></div>`:'')+(o.nt||[]).map(x=>`<p class="mut">${E(x)}</p>`).join('');
+ $('deq').innerHTML=[['Seguimiento',o.wa],['Cartera SIIMED',o.sa],['Diferencia',o.df]].map(([a,b],i)=>`<div>${a}<b style="font-size:20px" class="${i==2&&!o.ok?'red':''}">${m2(b)}</b></div>`).join('');
+ $('hi').innerHTML=[...o.mv].sort((a,b)=>(b.ts||0)-(a.ts||0)).map(v=>`<div class="mv${v.anulado?' x':''}"><div><b>${v.tipo=='ajuste'?`${E(v.motivo)}: ${E(m2(Number(v.valor)||0))} en ${v.lado=='sii'?'SIIMED':'Seguimiento'}`:'Observación'}</b>${v.obs?`<p>${E(v.obs)}</p>`:''}<p class="mut">${E(who(v.autor))}, ${E(when(Number(v.ts)||0))}${v.anulado?'. Anulado por '+E(who(v.anuladoPor)):v.tipo=='ajuste'&&viejo(v)?'. Ya no suma: es anterior a la última cartera cargada':''}</p></div>${v.anulado||!db?'':`<button data-x="${E(v._id)}">Anular</button>`}</div>`).join('')||'<p class="mut">Aún no hay ajustes ni observaciones en esta plataforma.</p>';
+ $('dd').innerHTML=o.w==null?'<div><dd>Este documento no está en el seguimiento.</dd></div>':L.filter(f=>o[f[0]]!=null&&o[f[0]]!=='').map(f=>{const v=o[f[0]];return`<div><dt>${f[1]}</dt><dd>${E(f[2]=='d'?fd(v):f[2]=='m'&&typeof v=='number'?m2(v):v)}</dd></div>`}).join('');
+ $('sl').innerHTML=o.l?'<table><thead><tr><th class="l">Documento</th><th class="l">Cuenta</th><th>Fecha</th><th>Vence</th><th>Saldo</th></tr></thead><tbody>'+o.l.map(x=>`<tr><td class="l">${E(x[0])}</td><td class="l w">${E((K[x[1]]||'Cuenta')+' '+x[1])}</td><td>${E(fd(x[2]))}</td><td>${E(fd(x[3]))}</td><td>${m2(x[4])}</td></tr>`).join('')+'</tbody></table>':'<p class="mut">Este ítem no aparece en SIIMED.</p>';
+ $('ax').innerHTML=UP.auxiliar?'<h3>Movimientos del auxiliar</h3>'+(o.x?'<div class="scroll"><table><thead><tr><th class="l">Fecha</th><th class="l">Comprobante</th><th class="l">Detalle</th><th>Débito</th><th>Crédito</th></tr></thead><tbody>'+o.x.slice(0,200).map(a=>`<tr><td class="l">${E(fd(a[2]))}</td><td class="l">${E(a[3])}</td><td class="l w">${E(a[4])}</td><td>${a[5]?m2(a[5]):''}</td><td>${a[6]?m2(a[6]):''}</td></tr>`).join('')+`</tbody><tfoot><tr><td class="l" colspan="4">Saldo del auxiliar</td><td>${m2(o.xs)}</td></tr></tfoot></table></div>`:'<p class="mut">El auxiliar cargado no trae movimientos de este ítem.</p>'):'';
+ $('eqb').disabled=o.ok;$('sv').disabled=busy||!db||!ready};
+const parse=t=>{t=t.replace(/[^\d.,]/g,'');if(t.includes(',')){if(/,\d{3}(,|\.|$)/.test(t)&&!/\./.test(t.split(',')[0])&&(t.match(/,/g).length>1||t.includes('.')))t=t.replace(/,/g,'');else t=t.replace(/\./g,'').replace(',','.')}else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');const n=Number(t);return t&&isFinite(n)?r2(n):NaN};
+const form=()=>{const a=$('o-t').value=='ajuste';R.querySelectorAll('#fo .aj').forEach(e=>e.hidden=!a);const n=parse($('o-v').value);if(!a||isNaN(n)||!cur){$('pv2').textContent='';return}
+ const x=n*$('o-s').value,s=$('o-l').value=='sii';$('pv2').textContent=`${m2(x)}. La diferencia quedaría en ${m2(r2(cur.df+(s?-x:x)))}.`};
+const blank=()=>{$('o-v').value=$('o-o').value='';$('er').hidden=true;form()};
+const open=(id,keep)=>{const o=by[id];if(!o)return;cur=o;if(!keep)blank();drawer();form();if(!$('dg').open)$('dg').showModal();$('dg').scrollTop=0};
+const firma=t=>{uid=String(t||'').trim();if(uid)P.LS.set('car.quien',uid);return uid};
+const fail=t=>{$('er').textContent=t;$('er').hidden=false};
+const lose=e=>'No se pudo guardar'+(e?.message?' ('+e.message+')':'')+'. Revisa la conexión e inténtalo de nuevo.';
+$('fo').onsubmit=async e=>{e.preventDefault();if(busy||!db||!cur)return;$('er').hidden=true;const a=$('o-t').value=='ajuste',o=$('o-o').value.trim(),n=parse($('o-v').value);
+ if(a&&!(n>0))return fail('Escribe un valor mayor que cero.');if(!a&&!o)return fail('Escribe la observación.');if(!firma($('o-q').value))return fail('Escribe tu nombre, para saber quién registró el cambio.');
+ const v={item:cur.id,tipo:a?'ajuste':'observacion',obs:o,autor:uid,ts:Date.now(),anulado:false};if(a)Object.assign(v,{lado:$('o-l').value,motivo:$('o-m').value,valor:r2(n*$('o-s').value)});
+ busy=true;$('sv').disabled=true;$('sv').textContent='Guardando…';try{await db.collection('ajustes').add(v);blank();say('Guardado en '+v.item+'.')}catch(x){fail(lose(x))}busy=false;$('sv').textContent='Guardar';if(cur)drawer()};
+$('hi').onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;if(!b.dataset.s){b.dataset.s=1;b.textContent='¿Confirmar?';return}b.disabled=true;try{await db.doc('ajustes/'+b.dataset.x).update({anulado:true,anuladoPor:uid,anuladoTs:Date.now()});say('Registro anulado; queda en el historial.')}catch(x){say(lose(x));b.disabled=false}};
+$('eqb').onclick=()=>{const s=$('o-l').value=='sii',x=s?cur.df:-cur.df;$('o-s').value=x<0?'-1':'1';if(s)$('o-m').value=x<0?'Nota crédito':'Nota débito';$('o-v').value=N2.format(Math.abs(x));form()};
+for(const i of['o-t','o-l','o-s','o-v'])$(i).addEventListener('input',form);
+$('dx').onclick=()=>$('dg').close();$('dg').onclose=()=>{cur=null};$('dg').onclick=e=>{if(e.target==$('dg'))$('dg').close()};
+$('tb').onclick=e=>{const b=e.target.closest('[data-id]');if(b)open(b.dataset.id)};
+$('causes').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cause=cause==b.dataset.c?'':b.dataset.c;$('fs').value=cause?'dif':'';page=0;causes();table()}};
+$('plan').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;for(const i of['q','fc','fa','fm','fe'])$(i).value='';cause=b.dataset.p;$('fs').value=cause=='det'?'':'dif';page=0;causes();table();ir('facturas');$('tb').closest('.scroll').scrollIntoView()};
+$('hd').onclick=e=>{const b=e.target.closest('[data-s]');if(b){const k=b.dataset.s;sort=[k,sort[0]==k&&sort[1]==-1?1:-1];page=0;table();$('hd').querySelector(`[data-s="${k}"]`).focus()}};
+for(const i of['q','fc','fa','fm','fe','fs'])$(i).addEventListener('input',()=>{page=0;table()});
+$('clr').onclick=()=>{for(const i of['q','fc','fa','fm','fe','fs'])$(i).value='';cause='';sort=['df',0];page=0;causes();table()};
+$('pv').onclick=()=>{page--;table()};$('nx').onclick=()=>{page++;table()};
+let vista='facturas';const ir=v=>{vista=v;route()};const route=()=>{const r=vista=='resumen',q=vista=='plan',u=vista=='cargas';$('v1').hidden=r||q||u;$('v3').hidden=!q;$('v4').hidden=!u;$('v2').hidden=!r;for(const[i,x]of[['n1',!r&&!q&&!u],['n2',r],['n3',q],['n4',u]])x?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current')};R.querySelector('nav').onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();ir(a.dataset.v)}};route();
+let xl;const lib=()=>xl??=new Promise((r,j)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';s.onload=()=>r(window.ExcelJS);s.onerror=()=>{xl=null;j(Error('lib'))};document.head.append(s)});
+const dt=s=>s?new Date(s+'T00:00:00Z'):null;
+const book=async rows=>{const X=await lib(),wb=new X.Workbook(),M='#,##0.00;[Red]-#,##0.00',DF='dd/mm/yyyy';
+ const sheet=(n,cols)=>{const s=wb.addWorksheet(n,{views:[{state:'frozen',ySplit:1,xSplit:1}]});s.columns=cols.map(c=>({header:c[0],width:c[1]||16,style:c[2]?{numFmt:c[2]}:{}}));const h=s.getRow(1);h.height=32;h.eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF003386'}};c.alignment={wrapText:true,vertical:'middle'}});return s};
+ const n=rows.length+1,R=wb.addWorksheet('Resumen');R.columns=[{width:48},{width:24,style:{numFmt:M}},{width:24,style:{numFmt:M}},{width:24,style:{numFmt:M}}];
+ const s=sheet('Cartera',[['FRA NRO',18],['CONCEPTO1',20],['CONCEPTO',30],['MES',14],['AÑO',8],['ESTADO',18],['FECHA EMISION FACTURA',14,DF],['FECHA RADICACION HORUS',14,DF],['ID RADICACION HORUS',14],['DEPARTAMENTO',16],['VALOR DEPARTAMENTO',20,M],['VALOR FACTURADO',20,M],['PRIMER PAGO',20,M],['FECHA PAGO',14,DF],['SEGUNDO PAGO',20,M],['FECHA SEGUNDO PAGO',14,DF],['EMBARGO PLATA RETENIDA',20,M],['FECHA EMBARGO',14,DF],['PAGO PARCIAL',20,M],['VALOR PENDIENTE DE PAGO',20,M],['DIAS DESDE EMISION',12],['AJUSTE SEGUIMIENTO',20,M],['PENDIENTE AJUSTADO',20,M],['DOCUMENTO SIIMED',18],['CXC PJ 1302260630',20,M],['CXC IPS 1302250610',20,M],['CXC DIFICIL COBRO 130226069007',20,M],['CARTERA SIIMED',20,M],['AJUSTE SIIMED',20,M],['SIIMED AJUSTADO',20,M],['DIFERENCIA',20,M],['EMBARGOS 1319040601',20,M],['DETERIORO 1320020601',20,M],['SALDO TOTAL SIIMED',20,M],['QUE PASA',44],['PROCESO PARA IGUALAR',90],['OBSERVACION',60]]);
+ rows.forEach((o,i)=>{const r=i+2;s.addRow([o.id,o.c1,o.c,o.mes,o.a,o.est,dt(o.fe),dt(o.fr),o.rad,o.dep,o.vd,o.vf,o.p1,dt(o.fp1),o.p2,dt(o.fp2),o.emb,dt(o.femb),o.vf!=null?{formula:`M${r}+O${r}+Q${r}`,result:o.pp||0}:null,o.vf!=null?{formula:`L${r}-S${r}`,result:o.w}:o.w??null,o.mora,r2(o.ad),{formula:`T${r}+V${r}`,result:o.wa},o.k,o.b_pj??null,o.b_ips??null,o.b_dif??null,{formula:`Y${r}+Z${r}+AA${r}`,result:o.s||0},r2(o.as),{formula:`AB${r}+AC${r}`,result:o.sa},{formula:`W${r}-AD${r}`,result:o.df},o.b_emb_s??null,o.b_det??null,{formula:`AB${r}+AF${r}+AG${r}`,result:o.t||0},o.pq||C.ok,[...(o.ok?[]:o.pr||[]),...(o.nt||[])].join(' '),[o.sg,...o.no].filter(Boolean).join(' | ')])});
+ s.autoFilter={from:'A1',to:{row:n,column:37}};
+ const t=s.addRow(['TOTAL']);for(const[c,k]of[['L','vf'],['M','p1'],['O','p2'],['Q','emb'],['S','pp'],['T','w'],['V','ad'],['W','wa'],['Y','b_pj'],['Z','b_ips'],['AA','b_dif'],['AB','s'],['AC','as'],['AD','sa'],['AE','df'],['AF','b_emb_s'],['AG','b_det'],['AH','t']])s.getCell(c+t.number).value={formula:`SUBTOTAL(109,${c}2:${c}${n})`,result:sum(rows,k)};t.font={bold:true};
+ const y=sheet('Plan para igualar',[['FRA NRO',22],['DOCUMENTO SIIMED',18],['QUE PASA',46],['SEGUIMIENTO',20,M],['CARTERA SIIMED',20,M],['DIFERENCIA',20,M],['OBSERVACION PARA AJUSTAR EN SIIMED',70],['PROCESO PARA IGUALAR',120],['RESPONSABLE',22],['FECHA COMPROMISO',16,DF],['REALIZADO',14]]);
+ rows.filter(o=>!o.ok||o.cs=='det').sort((a,b)=>Math.abs(b.df)-Math.abs(a.df)).forEach((o,i)=>{const w=y.addRow([o.id,o.k,o.pq,o.wa,o.sa,{formula:`D${i+2}-E${i+2}`,result:o.df},o.sg||'Sin nota en cartera; revisar solo el deterioro.',[...(o.pr||[]).map((x,j)=>`${j+1}. ${x}`),...(o.nt||[])].join('\n')]);w.alignment={vertical:'top',wrapText:true}});
+ const a=sheet('Ajustes y observaciones',[['FRA NRO',18],['TIPO',14],['APLICADO A',14],['MOTIVO',20],['VALOR',20,M],['OBSERVACION',70],['USUARIO',26],['FECHA',20,'dd/mm/yyyy hh:mm'],['SITUACION',14]]);
+ const loc=t=>{const d=new Date(t);return new Date(t-d.getTimezoneOffset()*6e4)};
+ for(const o of rows)for(const v of o.mv)a.addRow([o.id,v.tipo=='ajuste'?'Ajuste':'Observación',v.tipo=='ajuste'?(v.lado=='sii'?'SIIMED':'SEGUIMIENTO'):'',v.motivo||'',v.tipo=='ajuste'?Number(v.valor)||0:null,v.obs||'',who(v.autor),loc(Number(v.ts)||0),v.anulado?'Anulado':v.tipo=='ajuste'&&viejo(v)?'Anterior a la cartera cargada':'Vigente']);
+ const b=sheet('Movimientos SIIMED',[['DOCUMENTO',18],['FRA NRO',22],['CUENTA',16],['DESCRIPCION',46],['FECHA DOCUMENTO',14,DF],['FECHA VENCIMIENTO',14,DF],['SALDO',20,M]]);
+ for(const o of rows)for(const x of o.l||[])b.addRow([x[0],o.id,x[1],K[x[1]]||'',dt(x[2]),dt(x[3]),x[4]]);
+ if(UP.horus){const e=sheet('Cruce HORUS',[['FRA NRO',18],['VALOR SEGUIMIENTO',20,M],['VALOR HORUS',20,M],['DIFERENCIA',20,M],['ID SEGUIMIENTO',16],['ID HORUS',16],['FECHA RADICACION SEGUIMIENTO',16,DF],['FECHA RADICACION HORUS',16,DF],['ESTADO HORUS',34],['GLOSA',18,M],['AVALADO PARA PAGO',18,M],['PAGADO SEGUN HORUS',18,M],['SALDO EN TRAMITE',18,M],['RESULTADO',60]]);let i=1;const T={no:'No está en el HORUS cargado',valor:'Valor distinto',radicado:'ID de radicado distinto',sinrad:'Falta el ID en el seguimiento',sinfecha:'Falta la fecha en el seguimiento'};
+  for(const o of rows){if(o.vf==null&&!o.h)continue;i++;const h=o.h||[];e.addRow([o.id,o.vf??null,h[3]??null,o.vf!=null&&h[3]!=null?{formula:`B${i}-C${i}`,result:r2(o.vf-h[3])}:null,o.rad||'',h[1]||'',dt(o.fr),dt(h[2]),h[4]||'',h[5]??null,h[6]??null,h[7]??null,h[8]??null,o.solo?'Está en HORUS y SIIMED; falta en el seguimiento':o.hq.map(x=>T[x]).join('; ')||'Coincide'])}
+  if(rows.length==D.length)for(const h of HX)e.addRow([h[0],null,h[3],null,'',h[1],null,dt(h[2]),h[4],h[5],h[6],h[7],h[8],'Está solo en HORUS'])}
+ if(UP.auxiliar){const e=sheet('Cruce auxiliar',[['FRA NRO',18],['CARTERA SIIMED',20,M],['AUXILIAR SIIMED',20,M],['DIFERENCIA',20,M],['MOVIMIENTOS',14]]),g=sheet('Movimientos auxiliar',[['FRA NRO',18],['CUENTA',16],['FECHA',14,DF],['COMPROBANTE',22],['DETALLE',60],['DEBITO',20,M],['CREDITO',20,M]]);let i=1;
+  for(const o of rows)if(o.x){i++;e.addRow([o.id,o.xc,o.xs,{formula:`C${i}-B${i}`,result:o.xd},o.x.length]);for(const a of o.x)g.addRow([o.id,a[1],dt(a[2]),a[3],a[4],a[5],a[6]])}
+  if(rows.length==D.length)for(const a of SA)g.addRow([a[0]||'Sin factura',a[1],dt(a[2]),a[3],a[4],a[5],a[6]])}
+
+ const q=(l,k,c)=>[l,{formula:`SUM(Cartera!${c}2:${c}${n})`,result:sum(rows,k)}],bold=r=>{r.font={bold:true}};
+ bold(R.addRow(['Cartera Fiduprevisora, NIT 830053105']));R.addRow([(rows.length==D.length?'Todos los ítems':`Lista filtrada: ${rows.length} de ${D.length} ítems`)+'. Generado el '+new Date().toLocaleString('es-CO')]);R.addRow([]);
+ R.addRow(q('Pendiente en el seguimiento (columna W)','w','T'));R.addRow(q('Ajustes al seguimiento','ad','V'));bold(R.addRow(q('Pendiente ajustado','wa','W')));R.addRow(q('SIIMED: CXC PJ (1302260630)','b_pj','Y'));R.addRow(q('SIIMED: CXC IPS (1302250610)','b_ips','Z'));R.addRow(q('SIIMED: CXC DIFICIL COBRO (130226069007)','b_dif','AA'));bold(R.addRow(q('Cartera SIIMED','s','AB')));R.addRow(q('Ajustes a SIIMED','as','AC'));bold(R.addRow(q('Cartera SIIMED ajustada','sa','AD')));bold(R.addRow(q('Diferencia por subsanar','df','AE')));R.addRow([]);R.addRow(q('Aparte: EMBARGOS (1319040601)','b_emb_s','AF'));R.addRow(q('Aparte: DETERIORO (1320020601)','b_det','AG'));R.addRow(q('Saldo total SIIMED','t','AH'));
+ R.addRow([]);bold(R.addRow(['Concepto','Pendiente ajustado','Cartera SIIMED ajustada','Diferencia']));
+ for(const c of[...new Set(rows.map(o=>o.c))].sort()){const g=rows.filter(o=>o.c==c),f=(k,l)=>({formula:`SUMIF(Cartera!$C$2:$C$${n},$A${R.rowCount+1},Cartera!${l}$2:${l}$${n})`,result:sum(g,k)});R.addRow([c,f('wa','W'),f('sa','AD'),f('df','AE')])}
+ return wb.xlsx.writeBuffer()};
+const down=async(b,rows,n)=>{if(!rows.length)return say('La lista está vacía.');const t=b.textContent;b.disabled=true;b.textContent='Preparando…';try{const d=new Date(),p=x=>String(x).padStart(2,'0');const buf=await book(rows);await P.saveFile(`${n}_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.xlsx`,buf);say('Excel generado.')}catch(e){say(e?.code=='declined'?'Descarga cancelada.':'No se pudo generar el Excel. Inténtalo de nuevo.');console.error(e)}b.disabled=false;b.textContent=t};
+$('xall').onclick=e=>down(e.currentTarget,D,'Cartera_Fiduprevisora');$('xfil').onclick=e=>down(e.currentTarget,view,'Cartera_Fiduprevisora_filtro');
+const warn=t=>{$('dbw').textContent=t;$('dbw').hidden=!t};
+const unir=()=>{const rows=Cruce.combina([AUX,...[...AC].sort((a,b)=>a.ts-b.ts).map(c=>c.rows)]);UP.auxiliar={rows,filas:rows.length,hasta:rows.reduce((t,a)=>a[2]>t?a[2]:t,'')}};
+let build=()=>{const x=Cruce.cross(SEG,UP.cartera?.rows||LIN,UP.horus?.rows,UP.auxiliar?.rows);D=x.D;HX=x.HX;SA=x.sinAux;by={};
+ for(const o of D){by[o.id]=o;o.per=[o.mes,o.a].filter(Boolean).join(' ');if(o.w!=null&&!o.psi)o.mora=days(o.fe);o.tx=[o.id,o.k,o.rad,o.hid,o.dep,o.est,...(o.l||[]).map(x=>x[0])].join(' ').toLowerCase()}
+ const v=['fc','fa','fm','fe'].map(i=>$(i).value);
+ const opt=(i,t,a)=>$(i).innerHTML=`<option value="">${t}</option>`+a.map(x=>`<option value="${E(x[0]??x)}">${E(x[1]??x)}</option>`).join(''),u=k=>[...new Set(D.map(o=>o[k]).filter(Boolean))],mi=x=>{const i=MES.indexOf(x);return i<0?99:i};
+ opt('fc','Todos',u('c').sort());opt('fa','Todos',u('a').sort().map(x=>[x,x]));opt('fm','Todos',u('mes').sort((a,b)=>mi(a)-mi(b)||a.localeCompare(b)));opt('fe','Todos',[...u('est').sort().map(x=>[x,x]),['-','Sin estado']]);
+ ['fc','fa','fm','fe'].forEach((i,n)=>{$(i).value=v[n];if($(i).selectedIndex<0)$(i).value=''});
+ if(cur)cur=by[cur.id]||null;if(!cur&&$('dg').open)$('dg').close();
+ $('cor').textContent=UP.cartera?`SIIMED cargado el ${when(UP.cartera.ts)}. Auxiliar hasta el ${fd(UP.auxiliar.hasta)}.`:`Seguimiento y SIIMED, corte ${fd(UP.base?.rows[0].corte)}. Auxiliar hasta el ${fd(UP.auxiliar.hasta)}.`};
+const TP={horus:'Estado, ID y fecha de radicado, glosa y valores de cada factura.',cartera:'Reemplaza los saldos de SIIMED y recalcula todas las diferencias.',auxiliar:'Débitos y créditos por factura, para confirmar causaciones repetidas y pagos mal aplicados.'},CN={horus:'Radicado de HORUS',cartera:'Cartera de SIIMED',auxiliar:'Auxiliar de SIIMED',base:'Datos base'};
+let puede=true,leyendo='';
+const cargas=()=>{
+ $('up').innerHTML=Object.keys(TP).map(t=>{const u=UP[t],c=CG.find(c=>c.tipo==t&&!c.anulado);return`<article><h3>${CN[t]}</h3><p>${TP[t]}</p><p class="mut">${t=='auxiliar'?u?`En uso: ${N0.format(u.filas)} movimientos, hasta el ${fd(u.hasta)}. ${AC.length?`Incluye ${N0.format(AC.length)} ${AC.length==1?'carga':'cargas'} sobre los auxiliares de los datos base.`:'Son los auxiliares de los datos base.'} Puedes elegir varios años a la vez; los meses que traiga el archivo nuevo reemplazan a los anteriores.`:'':u?`${E(u.archivo)}, ${N0.format(u.filas)} filas. Cargado el ${E(when(u.ts))}.`:c?'Leyendo la última carga…':t=='cartera'?'En uso: el archivo de los datos base.':'Aún no se ha cargado.'}</p><button class="pri" data-t="${t}"${!db||!puede||leyendo?' disabled':''}>${leyendo==t?'Leyendo…':t=='auxiliar'?'Cargar actualizado':u?'Cargar uno nuevo':'Elegir archivo'}</button></article>`}).join('');
+ const L=[];if(UP.horus)L.push(['hfa','Radicadas en HORUS y en SIIMED, pero faltan en el seguimiento'],['hva','El valor de la factura es distinto en HORUS'],['hra','El radicado se debe corregir o completar en el seguimiento'],['hno','Están en el seguimiento y no en el HORUS cargado']);if(UP.auxiliar)L.push(['aux','El auxiliar no suma lo mismo que la cartera de SIIMED']);
+ $('cr').innerHTML=L.length?L.map(([k,t])=>{const a=D.filter(QF[k]);return`<button data-q="${k}"${a.length?'':' disabled'}><span>${t}</span><span class="n">${N0.format(a.length)}</span><span class="bw"></span><span class="n">${a.length?'Ver ítems':''}</span></button>`}).join(''):'<p>Carga HORUS para ver aquí los resultados. La cartera nueva se refleja en las pestañas Facturas y Plan para igualar.</p>';
+ $('hx').innerHTML=(UP.horus&&HX.length?`<h3>Están solo en HORUS: ${N0.format(HX.length)}</h3><p class="mut">Radicadas, pero no están ni en el seguimiento ni en SIIMED.${HX.length>100?' Aquí van las primeras 100; el Excel las trae todas.':''}</p><div class="scroll"><table><thead><tr><th class="name">Factura</th><th class="l">Radicado</th><th>Fecha</th><th>Valor</th><th class="l">Estado</th></tr></thead><tbody>${HX.slice(0,100).map(h=>`<tr><td class="name">${E(h[0])}</td><td class="l">${E(h[1])}</td><td>${E(fd(h[2]))}</td><td>${h[3]==null?'':m0(h[3])}</td><td class="l w">${E(h[4])}</td></tr>`).join('')}</tbody></table></div>`:'')+(UP.auxiliar&&SA.length?`<p class="mut">${N0.format(SA.length)} movimientos del auxiliar son de documentos que hoy no están en esta cartera. Entre todos suman ${m0(z(r2(SA.reduce((t,a)=>t+a[5]-a[6],0))))}. Están en el Excel, en la hoja «Movimientos auxiliar».</p>`:'');
+ $('lg').innerHTML=CG.length?CG.map(c=>`<div class="mv${c.anulado?' x':''}"><div><b>${E(CN[c.tipo]||c.tipo)}: ${E(c.archivo)}</b><p class="mut">${E(who(c.autor))}, ${E(when(Number(c.ts)||0))}. ${N0.format(Number(c.filas)||0)} filas.${c.anulado?' Quitada.':(c.tipo=='auxiliar'?AC.some(a=>a._id==c._id):UP[c.tipo]?._id==c._id)?' En uso.':''}</p></div>${c.anulado||!db||!puede?'':`<button data-r="${E(c._id)}">Quitar</button>`}</div>`).join(''):'<p class="mut">Todavía no hay cargas.</p>'};
+const sjs=async()=>{if(!window.XLSX)throw Error('lib');return window.XLSX};
+const prev=()=>{const p=pend;$('pr').hidden=!p;if(!p)return;const s=p.varios?null:p.sheets[p.i],hdr=s?.rows[p.h]||[],T=Cruce.TIPOS[p.t];if(s){p.ok=T.c.every(c=>!c[2]||p.map[c[0]]!=null);p.x=p.ok?Cruce.extract(p.t,s.rows,p.h,p.map):null}const x=p.x;let r='';
+ if(x&&x.rows.length){const n=x.rows.length;if(p.t=='cartera')r=`${N0.format(n)} documentos por ${m0(x.total)}. La cartera en uso tiene ${N0.format((UP.cartera?.rows||LIN).length)} por ${m0(r2((UP.cartera?.rows||LIN).reduce((a,l)=>a+l[4],0)))}.`;
+  else if(p.t=='horus'){const e=x.rows.filter(h=>by[h[0]]).length;r=`${N0.format(n)} facturas por ${m0(x.total)}. ${N0.format(e)} ya están en la plataforma y ${N0.format(n-e)} no.`}
+  else{const e=x.rows.filter(a=>by[a[0]]).length;const me=x.rows.map(a=>a[2]).filter(Boolean).sort();r=`${N0.format(n)} movimientos, del ${fd(me[0])} al ${fd(me.at(-1))}, con saldo ${m0(x.total)}. ${N0.format(e)} corresponden a ítems de la plataforma${x.sinFac?` y ${N0.format(x.sinFac)} no traen número de factura`:''}.`}
+  if(x.otros)r+=p.t=='horus'?` Filas repetidas: ${N0.format(x.otros)}; quedó la más reciente.`:` Filas de otros terceros que quedaron por fuera: ${N0.format(x.otros)}.`}
+ $('pr').innerHTML=`<h3 style="margin:0">${CN[p.t]}: ${E(p.n)}</h3><p>${E(r)||'Elige las columnas para poder leer el archivo.'}</p>${(x?.err||[]).map(e=>`<p class="er">${E(e)}</p>`).join('')}${!s?'':`<details${p.ok&&x.rows.length?'':' open'}><summary>Revisar hoja y columnas</summary><div class="mp"><label>Hoja<select id="p-i">${p.sheets.map((s,i)=>`<option value="${i}"${i==p.i?' selected':''}>${E(s.n)}</option>`).join('')}</select></label><label>Fila de encabezados<input id="p-h" type="number" min="1" max="${s.rows.length}" value="${p.h+1}"></label>${T.c.map(c=>`<label>${c[1]}${c[2]?' (obligatorio)':''}<select id="p-c-${c[0]}" data-c="${c[0]}"><option value="">No está</option>${Array.from(hdr,(v,i)=>v==null||v===''?'':`<option value="${i}"${p.map[c[0]]===i?' selected':''}>${E(String(v).slice(0,50))}</option>`).join('')}</select></label>`).join('')}</div></details>`}<div class="act"><button class="pri" id="p-ok"${p.ok&&x.rows.length&&!p.g?'':' disabled'}>${p.g?'Guardando…':'Aplicar y cruzar'}</button><button id="p-no"${p.g?' disabled':''}>Cancelar</button></div>`};
+$('up').onclick=e=>{const b=e.target.closest('[data-t]');if(b){$('fi').dataset.t=b.dataset.t;$('fi').multiple=b.dataset.t=='auxiliar';$('fi').value='';$('fi').click()}};
+$('fi').onchange=async()=>{const fs=[...$('fi').files],file=fs[0],t=$('fi').dataset.t;if(!file)return;leyendo=t;pend=null;prev();cargas();inicio();
+ if(t=='base'){try{const j=JSON.parse(await file.text());if(j.tipo!='cartera-base'||!Array.isArray(j.seg)||!j.seg.length||!Array.isArray(j.lin)||!Array.isArray(j.aux))throw Error('formato');const id='base-'+Date.now().toString(36)+P.cpId(),meta={tipo:'base',archivo:file.name.slice(0,200),filas:j.seg.length,total:0,autor:uid,ts:Date.now(),anulado:false};leyendo='guardando';inicio();meta.partes=await db.put(id,[j]);await db.doc('cargas/'+id).set(meta);say('Datos base guardados.')}catch(x){console.error(x);say(x instanceof SyntaxError||x.message=='formato'?'Ese archivo no es el de datos base de cartera.':lose(x),1)}leyendo='';inicio();return}
+ try{const X=await sjs();
+  if(fs.length>1){const L=[];for(const f of fs){const q=Cruce.read(X,await f.arrayBuffer());await new Promise(r=>setTimeout(r,30));const b=q.length?Cruce.detect(t,q).best:null,x=b?.ok?Cruce.extract(t,q[b.i].rows,b.h,b.map):null;L.push({n:f.name,x})}
+   const bien=L.filter(l=>l.x?.rows.length),mal=L.filter(l=>!l.x?.rows.length).map(l=>`No pude leer los movimientos de ${l.n}. Cárgalo solo para revisar sus columnas.`),S=k=>bien.reduce((a,l)=>a+l.x[k],0),rows=bien.flatMap(l=>l.x.rows),me=l=>l.x.rows.map(a=>(a[2]||'').slice(0,7)).filter(Boolean).sort();
+   for(let i=0;i<bien.length;i++)for(let k=0;k<i;k++){const a=me(bien[i]),b=me(bien[k]);if(a[0]<=b.at(-1)&&b[0]<=a.at(-1))mal.push(`${bien[k].n} y ${bien[i].n} traen los mismos meses. Elige solo uno.`)}
+   pend={t,n:fs.map(f=>f.name).join(', '),varios:1,ok:!mal.length&&rows.length>0,x:{rows,total:r2(S('total')),sinFac:S('sinFac'),otros:S('otros'),err:mal}}}
+  else{const buf=await file.arrayBuffer();await new Promise(r=>setTimeout(r,30));const sheets=Cruce.read(X,buf);if(!sheets.length)throw Error('vacío');const{best}=Cruce.detect(t,sheets);pend={t,n:file.name,sheets,i:best.i,h:best.h,map:best.map}}}
+ catch(x){console.error(x);say(x.message=='lib'?'No se pudo cargar el lector de Excel. Inténtalo de nuevo.':'No pude leer ese archivo. Guárdalo como .xlsx y vuelve a intentarlo.')}
+ leyendo='';cargas();prev();if(pend)$('pr').scrollIntoView({block:'nearest'})};
+$('pr').onchange=e=>{const p=pend,i=e.target.id;if(i=='p-i'){p.i=+e.target.value;const b=Cruce.detect(p.t,[p.sheets[p.i]]).best;p.h=b.h;p.map=b.map}else if(i=='p-h'){p.h=Math.max(0,Math.min(p.sheets[p.i].rows.length-1,(+e.target.value||1)-1));p.map=Cruce.mapRow(p.t,p.sheets[p.i].rows[p.h]).map}else if(e.target.dataset.c){if(e.target.value==='')delete p.map[e.target.dataset.c];else p.map[e.target.dataset.c]=+e.target.value}prev();if(i)$(i)?.closest('details')?.setAttribute('open','')};
+$('pr').onclick=async e=>{if(e.target.id=='p-no'){pend=null;prev();return}if(e.target.id!='p-ok'||!pend||pend.g||!db)return;const p=pend;p.g=true;prev();
+ try{const id=p.t+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),meta={tipo:p.t,archivo:p.n.slice(0,200),filas:p.x.rows.length,total:p.x.total,autor:uid,ts:Date.now(),anulado:false};
+  meta.partes=await db.put(id,p.x.rows);
+  const n0=D.filter(o=>!o.ok).length,d0=sum(D,'df');await db.doc('cargas/'+id).set(meta);if(p.t=='auxiliar'){if(!AC.some(a=>a._id==id))AC.push({...meta,_id:id,rows:p.x.rows});unir()}else UP[p.t]={...meta,_id:id,rows:p.x.rows};pend=null;build();all();
+  const n1=D.filter(o=>!o.ok).length;say(p.t=='cartera'?`Cartera aplicada. Ítems por igualar: ${N0.format(n0)} antes, ${N0.format(n1)} ahora. Diferencia: ${m0(d0)} antes, ${m0(sum(D,'df'))} ahora.`:CN[p.t]+' aplicado. El cruce ya está actualizado.')}
+ catch(x){console.error(x);p.g=false;say(lose(x))}prev()};
+$('lg').onclick=async e=>{const b=e.target.closest('[data-r]');if(!b)return;if(!b.dataset.s){b.dataset.s=1;b.textContent='¿Confirmar?';return}b.disabled=true;try{await db.doc('cargas/'+b.dataset.r).update({anulado:true});say('Carga quitada. Se usan los datos anteriores.')}catch(x){say(lose(x));b.disabled=false}};
+$('cr').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;for(const i of['q','fc','fa','fm','fe'])$(i).value='';cause='';$('fs').value=b.dataset.q;page=0;causes();table();ir('facturas');$('tb').closest('.scroll').scrollIntoView()};
+const partes=c=>db.get(c);
+let turno=0;const traer=async()=>{const yo=++turno;let ch=false;for(const c of CG.filter(c=>c.tipo=='auxiliar'&&!c.anulado&&!AC.some(a=>a._id==c._id))){try{const rows=await partes(c);if(yo!=turno)return;if(!AC.some(a=>a._id==c._id))AC.push({...c,ts:Number(c.ts)||0,rows});unir();ch=true}catch(x){console.error(x);say('No se pudo leer un auxiliar cargado. Recarga la página.',1)}}
+ {const n=AC.length;AC=AC.filter(a=>CG.some(c=>c._id==a._id&&!c.anulado));if(n!=AC.length){unir();ch=true}}
+ for(const t of ['cartera','horus','base']){const c=CG.find(c=>c.tipo==t&&!c.anulado);if((c?._id||null)==(UP[t]?._id||null))continue;if(!c){UP[t]=null;ch=true;continue}
+  try{const rows=await partes(c);if(yo!=turno)return;UP[t]={...c,ts:Number(c.ts)||0,filas:Number(c.filas)||0,rows};if(t=='base')poner();ch=true}catch(x){console.error(x);say(`No se pudo leer la última carga de ${CN[t]}. Recarga la página.`,1)}}
+ listo=true;if(ch&&SEG.length){build();all()}else cargas();inicio()};
+let listo=false;const poner=()=>{const b=UP.base?.rows[0];SEG=b?.seg||[];LIN=b?.lin||[];AUX=b?.aux||[];unir()};
+const inicio=()=>{const v=!SEG.length;$('todoel').hidden=v;$('xall').disabled=$('xfil').disabled=v;$('ini').hidden=!v;if(!v)return;
+ $('ini').innerHTML=!listo?'<p>Leyendo la cartera guardada en la nube…</p>':`<h2>Falta cargar los datos base</h2><p>Se hace una sola vez. Elige el archivo «Datos_cartera_Fiduprevisora.json»: trae el seguimiento, la cartera de SIIMED y los auxiliares. Queda guardado ${db?.modo=='local'?'solo en este navegador':'en la nube de la plataforma'}${db?.modo=='gh'?', cifrado, y lo ve todo el equipo que entra con la clave':''}.</p><button class="pri" id="ib"${leyendo?' disabled':''}>${leyendo?'Guardando…':'Elegir archivo de datos base'}</button>`;
+ const b=$('ib');if(b)b.onclick=pideBase};
+const pideBase=()=>{const i=$('fi');i.dataset.t='base';i.multiple=false;i.value='';i.click()};$('rb').onclick=pideBase;
+const nube=t=>$('nube').textContent=t;
+const start=async()=>{unir();
+ let s;try{s=JSON.parse(localStorage.getItem('emco.car.f'))}catch{}
+ uid=P.LS.get('car.quien','');$('o-q').value=uid;inicio();
+ const f0=()=>{if(!s)return;for(const i of['q','fc','fa','fm','fe','fs']){$(i).value=s[i]||'';if($(i).selectedIndex<0)$(i).value=''}if(C[s.cause])cause=s.cause;if(Array.isArray(s.sort)&&H.some(x=>x[0]==s.sort[0]))sort=s.sort;s=null};
+ const b0=build;build=()=>{b0();f0()};
+ try{db=await almacen(P)}catch(e){console.error(e);listo=false;$('ini').innerHTML='<p>No se pudo leer la nube de la plataforma. Revisa la conexión y recarga la página.</p>';return}
+ nube(db.modo=='gh'?'☁ Conectado a la nube de la plataforma: los cambios los ve todo el equipo.':db.modo=='claude'?'Esta copia dentro de Claude guarda aparte: lo que registres aquí no se ve en la página web de la plataforma.':'⚠ Sin conexión a la nube: lo que hagas queda solo en este navegador.');
+ db.on('ajustes',L=>{MV=L;ready=true;all()});
+ db.on('cargas',L=>{CG=L.filter(c=>UP[c.tipo]!==undefined).sort((a,b)=>b.ts-a.ts);traer()},()=>say('No se pudieron leer los archivos cargados. Recarga la página.',1));
+ setInterval(()=>{if(visible()&&document.visibilityState=='visible')db.ver?.().catch(()=>{})},20000)};
+start();
+};
+</script>
 <script id="seed" type="application/json">/*DATA*/</script>
 <script>
 {
@@ -1177,7 +1790,7 @@ $('cfgf').addEventListener('change',e=>{
  all();
 });
 $('loadf').addEventListener('submit',e=>e.preventDefault());
-const BUILD='22-dic-2026 · 08:45';
+const BUILD='30-dic-2026 · 09:15';
 {let lastV=0;const chk=async()=>{if(!/github\.io$/.test(location.hostname)||Date.now()-lastV<120000)return;lastV=Date.now();try{const t=await (await fetch(location.pathname+'?nv='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!$('nvbar')){const d=document.createElement('div');d.id='nvbar';d.className='nvbar';d.innerHTML='<b>Hay una versión nueva de la plataforma.</b> <span>Actualiza para que todo se guarde y se vea igual en todos los equipos.</span> <button type="button" class="pri">Actualizar ahora</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?v='+Date.now()+location.hash)};document.body.prepend(d)}}catch(e){}};chk();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setInterval(chk,600000)}
 // barra del cargue: un chip por archivo y el corte; el panel se abre solo si no hay balance
 let LDT=0;function ldChips(){const c=$('ldc');if(!c)return;if(!LDT&&$('ld'))$('ld').open=!S.cur.rows.length;const sf=f=>{try{return f()}catch(e){return false}};const t=id=>($(id)||{}).textContent||'',ok=id=>t(id)&&!/^Sin cargar/i.test(t(id));
@@ -2773,8 +3386,9 @@ $('f2h').addEventListener('change',e=>{if(e.target.value)histPrvLoad(e.target.va
 clrBtn('eclr',()=>{S.cur={rows:[],name:''};S.prv={rows:[],name:''};try{PLP.bal=null;LS.set('plp',PLP);AUD=null;localStorage.removeItem('emco.audrf');$('f3n').textContent=$('f4n').textContent='Sin cargar'}catch(_){}try{localStorage.removeItem('emco.cur');localStorage.removeItem('emco.prv')}catch(x){}for(const id of ['f1','f2'])$(id).value='';$('f1n').textContent='Sin cargar · desde el 1 de enero hasta el corte';$('f2n').textContent='Sin cargar · desde el 1 de enero hasta el mismo corte';all();cfgUI();$('msg').textContent='Archivos quitados. Lo guardado en el historial sigue disponible abajo.'});
 clrBtn('cp-clr',()=>{CP.rev=[];$('cp-rev').innerHTML='';for(const id of ['cp-imp','cp-pdf','cp-pimp'])if($(id))$(id).value='';$('cp-msg').textContent='Carga limpia. Tus declaraciones y pagos siguen guardados.'});
 
-const MODS=['estados','impuestos','supersalud','exogena'];
-function goMod(m,push){if(!MODS.includes(m))m='estados';setTimeout(cpStQ,0);for(const x of MODS){$('m-'+x).hidden=x!==m}for(const b of $('mods').querySelectorAll('button'))b.setAttribute('aria-selected',b.dataset.m===m);LS.set('mod',m);if(push&&location.hash!=='#'+m)try{history.replaceState(null,'','#'+m)}catch(e){}if(m==='estados')requestAnimationFrame(drawWF);if(push)window.scrollTo(0,0)}
+let carOk=false,carM=null;function carAbrir(){if(carOk&&!carM&&!$('m-cartera').hidden){carM=1;carModulo({PF,LS,ghGet,ghPut,histEnc,histDec,histGh,kvDB,saveFile,cpId},$('car'),()=>!$('m-cartera').hidden)}}
+const MODS=['estados','impuestos','supersalud','exogena','cartera'];
+function goMod(m,push){if(!MODS.includes(m))m='estados';setTimeout(cpStQ,0);for(const x of MODS){$('m-'+x).hidden=x!==m}for(const b of $('mods').querySelectorAll('button'))b.setAttribute('aria-selected',b.dataset.m===m);LS.set('mod',m);if(push&&location.hash!=='#'+m)try{history.replaceState(null,'','#'+m)}catch(e){}if(m==='estados')requestAnimationFrame(drawWF);if(m==='cartera')carAbrir();if(push)window.scrollTo(0,0)}
 $('mods').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goMod(b.dataset.m,1)});
 $('mods').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const bs=[...$('mods').querySelectorAll('button')];const i=bs.indexOf(document.activeElement);if(i<0)return;const n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];n.focus();goMod(n.dataset.m,1)});
 window.addEventListener('hashchange',()=>goMod(location.hash.slice(1)));
@@ -2782,7 +3396,7 @@ const abh=()=>document.documentElement.style.setProperty('--abh',$('appbar').off
 goMod((location.hash||'').slice(1)||LS.get('mod','estados'));
 if(S.cur.name)$('f1n').textContent='Cargado: '+S.cur.name;if(S.prv.name)$('f2n').textContent='Cargado: '+S.prv.name;
 all();cfgUI();
-pfLock().then(ok=>{if(ok){const b=$('pf-salir');b.hidden=false;b.onclick=pfSalir}return cpDbInit()}).catch(()=>{}).then(()=>cpFixAtt()).catch(()=>{}).then(()=>{histView('eeff');histView('reteica');histView('retefuente');histView('ft001');histView('ft018');return histRestore()}).then(()=>{histPrvAuto();plpEnsure()});if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DLN=d||null}).catch(()=>{});
+pfLock().then(ok=>{if(ok){const b=$('pf-salir');b.hidden=false;b.onclick=pfSalir}carOk=true;carAbrir();return cpDbInit()}).catch(()=>{}).then(()=>cpFixAtt()).catch(()=>{}).then(()=>{histView('eeff');histView('reteica');histView('retefuente');histView('ft001');histView('ft018');return histRestore()}).then(()=>{histPrvAuto();plpEnsure()});if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DLN=d||null}).catch(()=>{});
 
 {const g=id=>document.getElementById(id),dz=g('dz');
  g('dz-open').onclick=()=>{dzUI();dz.hidden=false;g('dz-close').focus()};

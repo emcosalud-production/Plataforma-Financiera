@@ -7,6 +7,7 @@ Módulos:
 2. **Impuestos** (en construcción): retención en la fuente, ReteICA, IVA, ICA y renta.
 3. **Supersalud FT** (en construcción): FT001, FT003, FT004, FT006, FT008, FT010, FT018, FT025 y GT010.
 4. **Exógena** (en construcción): DIAN, distrital y municipal.
+5. **Cartera**: cruce por factura del seguimiento con la cartera y el auxiliar de SIIMED y con HORUS, con la causa y el proceso para corregir cada diferencia, ajustes, observaciones y descarga en Excel. Los datos no van en este repositorio: se cargan en la página y se guardan cifrados en el historial del equipo.
 
 ## Privacidad
 La página no contiene datos contables. Cada usuario carga sus archivos de Excel y estos se procesan solo en su navegador; no se envían a ningún servidor. Los parámetros del mes (porción no corriente, IPC, firmas, textos de notas) se comparten con el botón **Exportar parámetros a Excel** de Ajustes.
